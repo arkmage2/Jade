@@ -6,7 +6,14 @@
 
 ---
 
-
+<p align="center">
+  <img src="screenshots/IE8_XP64.png" width="49%" alt="Windows XP IE8" />
+  <img src="screenshots/IE9_Vista.png" width="49%" alt="Windows Vista IE9" />
+  <img src="screenshots/IE11_Win7.png" width="49%" alt="Windows 7 IE11" />
+  <img src="screenshots/IE11_Win8.png" width="49%" alt="Windows 8.1 IE11" />
+  <img src="screenshots/IE7_Vista_SP1.png" width="49%" alt="Windows Vista SP1 IE7" />
+  <img src="screenshots/Jade_Options.png" width="49%" alt="Jade Options" />
+</p>
 
 
 **Jade** is a native Internet Explorer ActiveX Document (`DocObject`) and MIME Filter host layer that embeds the modern **Vega** (based on Chromium `160`) lightweight rendering engine directly inside Internet Explorer, keeping IE's native UI chrome intact.
