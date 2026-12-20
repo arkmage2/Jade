@@ -1,0 +1,13 @@
+diff --git a/src/base/time.cc b/src/base/time.cc
+index fbd9a231351446ab8218bba0047b5945980a36c2..e2ddb73b0d77c362cf364e0cfc76af10ebaaa5e0 100644
+--- a/src/base/time.cc
++++ b/src/base/time.cc
+@@ -124,7 +124,7 @@ TimeNanos GetWallTimeNs() {
+ }
+ 
+ TimeNanos GetThreadCPUTimeNs() {
+-#if PERFETTO_BUILDFLAG(PERFETTO_ARCH_CPU_ARM64)
++#if 1
+   // QueryThreadCycleTime versus TSCTicksPerSecond doesn't have much relation to
+   // actual elapsed time on Windows on Arm, because QueryThreadCycleTime is
+   // backed by the actual number of CPU cycles executed, rather than a

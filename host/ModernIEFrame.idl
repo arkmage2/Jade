@@ -1,0 +1,43 @@
+import "oaidl.idl";
+import "ocidl.idl";
+
+[
+    uuid(F6638D90-63B5-465A-81FD-8C90BC440A0F),
+    version(1.0)
+]
+library ModernIEFrameLib
+{
+    importlib("stdole2.tlb");
+    [
+        object, dual, oleautomation,
+        uuid(92769279-F954-4507-81D9-FA0CC252749F),
+        pointer_default(unique)
+    ]
+    interface IModernIEFrame : IDispatch
+    {
+    };
+
+    [uuid(E33D5D5E-4474-4D47-91DD-D1CE11EE55C9)]
+    coclass ModernIEFrameBho
+    {
+        [default] interface IObjectWithSite;
+    };
+
+    [uuid(C3A5449C-8E88-4FCD-AC41-AB8B492474F1), control]
+    coclass ModernIEFrameControl
+    {
+        [default] interface IModernIEFrame;
+    };
+
+    [uuid(7B2F5A8E-3B74-4D3E-8E65-2E8C6D4F19A2)]
+    coclass ModernIEMimeFilter
+    {
+        [default] interface IUnknown;
+    };
+
+    [uuid(D94E2C1B-6A45-4F12-9B3C-5E7A8D9C10F4)]
+    coclass ModernIEProtocol
+    {
+        [default] interface IUnknown;
+    };
+};

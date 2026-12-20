@@ -1,0 +1,615 @@
+diff --git a/aom_ports/aom_once.h b/aom_ports/aom_once.h
+index 44081a1a2fd1ebf7f19a6da5c9b2092bf5b2261e..b676ccfd3421a4bbfa75dad526ccaf8bf3a4e023 100644
+--- a/aom_ports/aom_once.h
++++ b/aom_ports/aom_once.h
+@@ -42,22 +42,56 @@
+ #undef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN
+ #include <windows.h>
++#include <stdlib.h>
+ /* Declare a per-compilation-unit state variable to track the progress
+  * of calling func() only once. This must be at global scope because
+  * local initializers are not thread-safe in MSVC prior to Visual
+  * Studio 2015.
++ *
++ * As a static, aom_once_state will be zero-initialized as program start.
+  */
+-static INIT_ONCE aom_init_once = INIT_ONCE_STATIC_INIT;
+-
++static LONG aom_once_state;
+ static void aom_once(void (*func)(void)) {
+-  BOOL pending;
+-  InitOnceBeginInitialize(&aom_init_once, 0, &pending, NULL);
+-  if (!pending) {
+-    // Initialization has already completed.
++  /* Try to advance aom_once_state from its initial value of 0 to 1.
++   * Only one thread can succeed in doing so.
++   */
++  if (InterlockedCompareExchange(&aom_once_state, 1, 0) == 0) {
++    /* We're the winning thread, having set aom_once_state to 1.
++     * Call our function. */
++    func();
++    /* Now advance aom_once_state to 2, unblocking any other threads. */
++    InterlockedIncrement(&aom_once_state);
+     return;
+   }
+-  func();
+-  InitOnceComplete(&aom_init_once, 0, NULL);
++
++  /* We weren't the winning thread, but we want to block on
++   * the state variable so we don't return before func()
++   * has finished executing elsewhere.
++   *
++   * Try to advance aom_once_state from 2 to 2, which is only possible
++   * after the winning thead advances it from 1 to 2.
++   */
++  while (InterlockedCompareExchange(&aom_once_state, 2, 2) != 2) {
++    /* State isn't yet 2. Try again.
++     *
++     * We are used for singleton initialization functions,
++     * which should complete quickly. Contention will likewise
++     * be rare, so it's worthwhile to use a simple but cpu-
++     * intensive busy-wait instead of successive backoff,
++     * waiting on a kernel object, or another heavier-weight scheme.
++     *
++     * We can at least yield our timeslice.
++     */
++    Sleep(0);
++  }
++
++  /* We've seen aom_once_state advance to 2, so we know func()
++   * has been called. And we've left aom_once_state as we found it,
++   * so other threads will have the same experience.
++   *
++   * It's safe to return now.
++   */
++  return;
+ }
+ 
+ #elif CONFIG_MULTITHREAD && HAVE_PTHREAD_H
+diff --git a/aom_util/aom_pthread.h b/aom_util/aom_pthread.h
+index a4628172def1091d0800e2430253d5fa99b84052..1688a4a8c853538c4f59728e3fdbe545d9d104c2 100644
+--- a/aom_util/aom_pthread.h
++++ b/aom_util/aom_pthread.h
+@@ -34,12 +34,428 @@ extern "C" {
+ #include <windows.h>  // NOLINT
+ typedef HANDLE pthread_t;
+ typedef int pthread_attr_t;
+-typedef SRWLOCK pthread_mutex_t;
++//
++// Push lock definitions
++//
++typedef struct _EX_PUSH_LOCK {
++
++#define EX_PUSH_LOCK_WAITING   0x1
++#define EX_PUSH_LOCK_EXCLUSIVE 0x2
++#define EX_PUSH_LOCK_SHARE_INC 0x4
++
++    union {
++        struct {
++            ULONG_PTR Waiting : 1;
++            ULONG_PTR Exclusive : 1;
++            ULONG_PTR Shared : sizeof (ULONG_PTR) * 8 - 2;
++        };
++        ULONG_PTR Value;
++        PVOID Ptr;
++    };
++} EX_PUSH_LOCK, *PEX_PUSH_LOCK;
++
++
++//
++// This is a block held on the local stack of the waiting threads.
++//
++
++typedef  struct _EX_PUSH_LOCK_WAIT_BLOCK *PEX_PUSH_LOCK_WAIT_BLOCK;
++
++typedef struct _EX_PUSH_LOCK_WAIT_BLOCK {
++    HANDLE WakeEvent;
++    PEX_PUSH_LOCK_WAIT_BLOCK Next;
++    PEX_PUSH_LOCK_WAIT_BLOCK Last;
++    PEX_PUSH_LOCK_WAIT_BLOCK Previous;
++    ULONG ShareCount;
++    BOOLEAN Exclusive;
++} EX_PUSH_LOCK_WAIT_BLOCK;
++
++#undef ASSERT
++#define ASSERT(x)
++
++static
++void
++ExInitializePushLock (
++     PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Initialize a push lock structure
++
++Arguments:
++
++    PushLock - Push lock to be initialized
++
++Return Value:
++
++    None
++
++--*/
++{
++    PushLock->Value = 0;
++}
++
++static
++void
++ExfAcquirePushLockExclusive (
++     PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Acquire a push lock exclusively
++
++Arguments:
++
++    PushLock - Push lock to be acquired
++
++Return Value:
++
++    None
++
++--*/
++{
++    EX_PUSH_LOCK OldValue, NewValue;
++    EX_PUSH_LOCK_WAIT_BLOCK WaitBlock;
++
++    OldValue = *PushLock;
++    while (1) {
++        //
++        // If the lock is already held exclusively/shared or there are waiters then
++        // we need to wait.
++        //
++        if (OldValue.Value == 0) {
++            NewValue.Value = OldValue.Value + EX_PUSH_LOCK_EXCLUSIVE;
++            NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                              NewValue.Ptr,
++                                                              OldValue.Ptr);
++            if (NewValue.Ptr == OldValue.Ptr) {
++                break;
++            }
++        } else {
++            WaitBlock.WakeEvent = CreateEvent ( NULL, FALSE, FALSE, NULL );
++            WaitBlock.Exclusive = TRUE;
++            WaitBlock.Last = NULL;
++            WaitBlock.Previous = NULL;
++            //
++            // Move the sharecount to our wait block if need be.
++            //
++            if (OldValue.Waiting) {
++                WaitBlock.Next = (PEX_PUSH_LOCK_WAIT_BLOCK)
++                                     (OldValue.Value - EX_PUSH_LOCK_WAITING);
++                WaitBlock.ShareCount = 0;
++            } else {
++                WaitBlock.Next = NULL;
++                WaitBlock.ShareCount = (ULONG) OldValue.Shared;
++            }
++            NewValue.Ptr = ((PUCHAR) &WaitBlock) + EX_PUSH_LOCK_WAITING;
++            ASSERT ((NewValue.Value & EX_PUSH_LOCK_WAITING) != 0);
++            NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                              NewValue.Ptr,
++                                                              OldValue.Ptr);
++            if (NewValue.Ptr == OldValue.Ptr) {
++                WaitForSingleObject(WaitBlock.WakeEvent, INFINITE);
++                ASSERT ((WaitBlock.ShareCount == 0) && (WaitBlock.Next == NULL));
++                CloseHandle(WaitBlock.WakeEvent);
++                break;
++            }
++            CloseHandle(WaitBlock.WakeEvent);
++
++        }
++        OldValue = NewValue;
++    }
++}
++
++static
++void
++ExfReleasePushLock (
++     PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Release a push lock that was acquired exclusively or shared
++
++Arguments:
++
++    PushLock - Push lock to be released
++
++Return Value:
++
++    None
++
++--*/
++{
++    EX_PUSH_LOCK OldValue, NewValue;
++    PEX_PUSH_LOCK_WAIT_BLOCK WaitBlock, NextWaitBlock, ReleaseWaitList, Previous;
++    PEX_PUSH_LOCK_WAIT_BLOCK LastWaitBlock, FirstWaitBlock;
++    ULONG ShareCount;
++#if 0
++    KIRQL OldIrql;
++#endif
++
++    OldValue = *PushLock;
++    while (1) {
++        if (!OldValue.Waiting) {
++            //
++            // Either we hold the lock exclusive or shared but not both.
++            //
++            ASSERT (OldValue.Exclusive ^ (OldValue.Shared > 0));
++
++            //
++            // We must hold the lock exclusive or shared. We make the assuption that
++            // the exclusive bit is just below the share count here.
++            //
++            NewValue.Value = (OldValue.Value - EX_PUSH_LOCK_EXCLUSIVE) &
++                             ~EX_PUSH_LOCK_EXCLUSIVE;
++            NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                              NewValue.Ptr,
++                                                              OldValue.Ptr);
++            if (NewValue.Ptr == OldValue.Ptr) {
++                break;
++            }
++            //
++            // Either we gained a new waiter or another shared owner arrived or left
++            //
++            ASSERT (NewValue.Waiting || (NewValue.Shared > 0 && !NewValue.Exclusive));
++            OldValue = NewValue;
++        } else {
++            //
++            // There are waiters chained to the lock. We have to release the share count,
++            // last exclusive or last chain of shared waiters.
++            //
++            WaitBlock = (PEX_PUSH_LOCK_WAIT_BLOCK)
++                           (OldValue.Value - EX_PUSH_LOCK_WAITING);
++
++            FirstWaitBlock = WaitBlock;
++            ReleaseWaitList = WaitBlock;
++            Previous = NULL;
++            LastWaitBlock = NULL;
++            ShareCount = 0;
++            do {
++
++                if (WaitBlock->Last != NULL) {
++                    LastWaitBlock = WaitBlock;
++                    WaitBlock = WaitBlock->Last;
++                    Previous = WaitBlock->Previous;
++                    ReleaseWaitList = WaitBlock;
++                    ASSERT (WaitBlock->Next == NULL);
++                    ASSERT (Previous != NULL);
++                    ShareCount = 0;
++                }
++
++                if (WaitBlock->Exclusive) {
++                    //
++                    // This is an exclusive waiter. If this was the first exclusive waited to a shared acquire
++                    // then it will have the saved share count. If we acquired the lock shared then the count
++                    // must contain a bias for this thread. Release that and if we are not the last shared
++                    // accessor then exit. A later shared release thread will wake the exclusive
++                    // waiter.
++                    //
++                    if (WaitBlock->ShareCount != 0) {
++                        if (InterlockedDecrement ((PLONG)&WaitBlock->ShareCount) != 0) {
++                            return;
++                        }
++                    }
++                    //
++                    // Reset count of share acquires waiting.
++                    //
++                    ShareCount = 0;
++                } else {
++                    //
++                    // This is a shared waiter. Record the number of these to update the head or the
++                    // previous exclusive waiter.
++                    //
++                    ShareCount++;
++                }
++                NextWaitBlock = WaitBlock->Next;
++                if (NextWaitBlock != NULL) {
++
++                    NextWaitBlock->Previous = WaitBlock;
++
++                    if (NextWaitBlock->Exclusive) {
++                        //
++                        // The next block is exclusive. This may be the entry to free.
++                        //
++                        Previous = WaitBlock;
++                        ReleaseWaitList = NextWaitBlock;
++                    } else {
++                        //
++                        // The next block is shared. If the chain start is exclusive then skip to this one
++                        // as the exclusive isn't the thread we will wake up.
++                        //
++                        if (ReleaseWaitList->Exclusive) {
++                            Previous = WaitBlock;
++                            ReleaseWaitList = NextWaitBlock;
++                        }
++                    }
++                }
++
++                WaitBlock = NextWaitBlock;
++            } while (WaitBlock != NULL);
++
++            //
++            // If our release chain is everything then we have to update the header
++            //
++            if (Previous == NULL) {
++                NewValue.Value = 0;
++                NewValue.Exclusive = ReleaseWaitList->Exclusive;
++                NewValue.Shared = ShareCount;
++                ASSERT (((ShareCount > 0) ^ (ReleaseWaitList->Exclusive)) && !NewValue.Waiting);
+ 
+-#if _WIN32_WINNT < 0x0600
+-#error _WIN32_WINNT must target Windows Vista / Server 2008 or newer.
++                NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                                  NewValue.Ptr,
++                                                                  OldValue.Ptr);
++                if (NewValue.Ptr != OldValue.Ptr) {
++                    //
++                    // We are releasing so we could have only gained another waiter
++                    //
++                    ASSERT (NewValue.Waiting);
++                    OldValue = NewValue;
++                    continue;
++                }
++            } else {
++
++                if (LastWaitBlock != NULL) {
++                    LastWaitBlock->Last = NULL;
++                }
++                //
++                // Truncate the chain at this position and save the share count for all the shared owners to
++                // decrement later.
++                //
++                Previous->Next = NULL;
++                ASSERT (Previous->ShareCount == 0);
++                Previous->ShareCount = ShareCount;
++
++                //
++                // Add a pointer to make future searches faster
++                //
++                if (Previous->Exclusive && FirstWaitBlock != Previous) {
++                    FirstWaitBlock->Last = Previous;
++                    ASSERT (Previous->Previous != NULL);
++                }
++                //
++                // We are either releasing multiple share accessors or a single exclusive
++                //
++                ASSERT ((ShareCount > 0) ^ ReleaseWaitList->Exclusive);
++            }
++
++#if 0
++            //
++            // If we are waking more than one thread then raise to DPC level to prevent us
++            // getting rescheduled part way through the operation
++            //
++
++            OldIrql = DISPATCH_LEVEL;
++            if (ShareCount > 1) {
++                KeRaiseIrql (DISPATCH_LEVEL, &OldIrql);
++            }
+ #endif
++
++            //
++            //
++            // Release the chain of threads we located.
++            //
++            do {
++                NextWaitBlock = ReleaseWaitList->Next;
++                //
++                // All the chain should have the same type (Exclusive/Shared).
++                //
++                ASSERT (NextWaitBlock == NULL || (ReleaseWaitList->Exclusive == NextWaitBlock->Exclusive));
++                ASSERT (!ReleaseWaitList->Exclusive || (ReleaseWaitList->ShareCount == 0));
++#if 0
++                KeSetEventBoostPriority (&ReleaseWaitList->WakeEvent, NULL);
++#endif
++                SetEvent (ReleaseWaitList->WakeEvent);
++                ReleaseWaitList = NextWaitBlock;
++            } while (ReleaseWaitList != NULL);
++
++#if 0
++            if (OldIrql != DISPATCH_LEVEL) {
++                KeLowerIrql (OldIrql);
++            }
++#endif
++
++
++            break;
++        }
++    }
++}
++
++static
++void
++ExAcquirePushLockExclusive (
++     PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Acquire a push lock exclusively
++
++Arguments:
++
++    PushLock - Push lock to be acquired
++
++Return Value:
++
++    None
++
++--*/
++{
++    if (InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                           (PVOID)EX_PUSH_LOCK_EXCLUSIVE,
++                                           NULL) != NULL) {
++        ExfAcquirePushLockExclusive (PushLock);
++    }
++}
++
++static
++void
++ExReleasePushLockExclusive (
++     PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Release a push lock that was acquired exclusively
++
++Arguments:
++
++    PushLock - Push lock to be released
++
++Return Value:
++
++    None
++
++--*/
++{
++    ASSERT (PushLock->Value & (EX_PUSH_LOCK_WAITING|EX_PUSH_LOCK_EXCLUSIVE));
++
++    if (InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                           NULL,
++                                           (PVOID)EX_PUSH_LOCK_EXCLUSIVE) != (PVOID)EX_PUSH_LOCK_EXCLUSIVE) {
++        ExfReleasePushLock (PushLock);
++    }
++}
++
++typedef EX_PUSH_LOCK pthread_mutex_t;
++
++#if 0
++#define USE_WINDOWS_CONDITION_VARIABLE
+ typedef CONDITION_VARIABLE pthread_cond_t;
++#else
++typedef struct {
++  HANDLE waiting_sem_;
++  HANDLE received_sem_;
++  HANDLE signal_event_;
++} pthread_cond_t;
++#endif  // _WIN32_WINNT >= 0x600
+ 
+ #ifndef WINAPI_FAMILY_PARTITION
+ #define WINAPI_PARTITION_DESKTOP 1
+@@ -117,17 +533,17 @@ static inline int pthread_join(pthread_t thread, void **value_ptr) {
+ static inline int pthread_mutex_init(pthread_mutex_t *const mutex,
+                                      void *mutexattr) {
+   (void)mutexattr;
+-  InitializeSRWLock(mutex);
++  ExInitializePushLock((PEX_PUSH_LOCK)mutex);
+   return 0;
+ }
+ 
+ static inline int pthread_mutex_lock(pthread_mutex_t *const mutex) {
+-  AcquireSRWLockExclusive(mutex);
++  ExAcquirePushLockExclusive((PEX_PUSH_LOCK)mutex);
+   return 0;
+ }
+ 
+ static inline int pthread_mutex_unlock(pthread_mutex_t *const mutex) {
+-  ReleaseSRWLockExclusive(mutex);
++  ExReleasePushLockExclusive((PEX_PUSH_LOCK)mutex);
+   return 0;
+ }
+ 
+@@ -138,30 +554,85 @@ static inline int pthread_mutex_destroy(pthread_mutex_t *const mutex) {
+ 
+ // Condition
+ static inline int pthread_cond_destroy(pthread_cond_t *const condition) {
++  int ok = 1;
++#ifdef USE_WINDOWS_CONDITION_VARIABLE
+   (void)condition;
+-  return 0;
++#else
++  ok &= (CloseHandle(condition->waiting_sem_) != 0);
++  ok &= (CloseHandle(condition->received_sem_) != 0);
++  ok &= (CloseHandle(condition->signal_event_) != 0);
++#endif
++  return !ok;
+ }
+ 
+ static inline int pthread_cond_init(pthread_cond_t *const condition,
+                                     void *cond_attr) {
+   (void)cond_attr;
++#ifdef USE_WINDOWS_CONDITION_VARIABLE
+   InitializeConditionVariable(condition);
++#else
++  condition->waiting_sem_ = CreateSemaphore(NULL, 0, 0x7fffffff, NULL);
++  condition->received_sem_ = CreateSemaphore(NULL, 0, 0x7fffffff, NULL);
++  condition->signal_event_ = CreateEvent(NULL, FALSE, FALSE, NULL);
++  if (condition->waiting_sem_ == NULL || condition->received_sem_ == NULL ||
++      condition->signal_event_ == NULL) {
++    pthread_cond_destroy(condition);
++    return 1;
++  }
++#endif
+   return 0;
+ }
+ 
+ static inline int pthread_cond_signal(pthread_cond_t *const condition) {
++  int ok = 1;
++#ifdef USE_WINDOWS_CONDITION_VARIABLE
+   WakeConditionVariable(condition);
+-  return 0;
++#else
++  if (WaitForSingleObject(condition->waiting_sem_, 0) == WAIT_OBJECT_0) {
++    // a thread is waiting in pthread_cond_wait: allow it to be notified
++    ok = SetEvent(condition->signal_event_);
++    // wait until the event is consumed so the signaler cannot consume
++    // the event via its own pthread_cond_wait.
++    ok &= (WaitForSingleObject(condition->received_sem_, INFINITE) !=
++           WAIT_OBJECT_0);
++  }
++#endif
++  return !ok;
+ }
+ 
+ static inline int pthread_cond_broadcast(pthread_cond_t *const condition) {
++  int ok = 1;
++#ifdef USE_WINDOWS_CONDITION_VARIABLE
+   WakeAllConditionVariable(condition);
+-  return 0;
++#else
++  while (WaitForSingleObject(condition->waiting_sem_, 0) == WAIT_OBJECT_0) {
++    // a thread is waiting in pthread_cond_wait: allow it to be notified
++    ok &= SetEvent(condition->signal_event_);
++    // wait until the event is consumed so the signaler cannot consume
++    // the event via its own pthread_cond_wait.
++    ok &= (WaitForSingleObject(condition->received_sem_, INFINITE) !=
++           WAIT_OBJECT_0);
++  }
++#endif
++  return !ok;
+ }
+ 
+ static inline int pthread_cond_wait(pthread_cond_t *const condition,
+                                     pthread_mutex_t *const mutex) {
++#ifdef USE_WINDOWS_CONDITION_VARIABLE
+   const int ok = SleepConditionVariableSRW(condition, mutex, INFINITE, 0);
++#else
++  int ok;
++  // note that there is a consumer available so the signal isn't dropped in
++  // pthread_cond_signal
++  if (!ReleaseSemaphore(condition->waiting_sem_, 1, NULL)) return 1;
++  // now unlock the mutex so pthread_cond_signal may be issued
++  pthread_mutex_unlock(mutex);
++  ok = (WaitForSingleObject(condition->signal_event_, INFINITE) ==
++        WAIT_OBJECT_0);
++  ok &= ReleaseSemaphore(condition->received_sem_, 1, NULL);
++  pthread_mutex_lock(mutex);
++#endif
+   return !ok;
+ }
+ #else                 // _WIN32

@@ -1,0 +1,10 @@
+/out/
+/work/
+/certs/private/
+*.pfx
+*.p12
+*.dpapi
+*.pvk
+
+__pycache__/
+*.pyc

@@ -1,0 +1,19 @@
+#include <winresrc.h>
+#include "resource.h"
+#define JADE_HOST
+#include "JadeVersion.rc"
+IDR_TYPELIB TYPELIB "ModernIEFrame.tlb"
+IDR_BHO REGISTRY "Bho.rgs"
+IDR_CONTROL REGISTRY "Control.rgs"
+#ifndef BUILD_LEGACY_IE6
+IDR_PREAPPROVED REGISTRY "PreApproved.rgs"
+IDR_MIMEFILTER REGISTRY "MimeFilter.rgs"
+#ifndef BUILD_LEGACY_X64
+105 REGISTRY "Epm.rgs"
+#endif
+#endif
+540 RCDATA "JadeChromiumLocales.tsv"
+128 ICON "../vega_rebuild_stuff/vega.ico"
+#include "JadeOptions.rc"
+LANGUAGE 9,1
+HOSTPAGE HTML "host.htm"

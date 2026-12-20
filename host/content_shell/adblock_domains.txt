@@ -1,0 +1,5 @@
+# Starter rules used before the first successful list update.
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adnxs.com

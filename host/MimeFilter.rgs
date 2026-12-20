@@ -1,0 +1,46 @@
+HKCR
+{
+    NoRemove CLSID
+    {
+        ForceRemove {7B2F5A8E-3B74-4D3E-8E65-2E8C6D4F19A2} = s 'Jade MIME Filter'
+        {
+            InprocServer32 = s '%MODULE%'
+            {
+                val ThreadingModel = s 'Apartment'
+            }
+        }
+        ForceRemove {D94E2C1B-6A45-4F12-9B3C-5E7A8D9C10F4} = s 'Jade Protocol Handler'
+        {
+            InprocServer32 = s '%MODULE%'
+            {
+                val ThreadingModel = s 'Apartment'
+            }
+        }
+    }
+}
+HKLM
+{
+    NoRemove Software
+    {
+        NoRemove Classes
+        {
+            NoRemove PROTOCOLS
+            {
+                NoRemove Filter
+                {
+                    ForceRemove 'text/html' = s 'Jade HTML Filter'
+                    {
+                        val CLSID = s '{7B2F5A8E-3B74-4D3E-8E65-2E8C6D4F19A2}'
+                    }
+                }
+                NoRemove Handler
+                {
+                    ForceRemove 'modernie' = s 'Jade Fallback Protocol'
+                    {
+                        val CLSID = s '{D94E2C1B-6A45-4F12-9B3C-5E7A8D9C10F4}'
+                    }
+                }
+            }
+        }
+    }
+}

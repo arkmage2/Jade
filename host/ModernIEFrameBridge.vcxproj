@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Modern|Win32"><Configuration>Modern</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Modern|x64"><Configuration>Modern</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Legacy-x64|x64"><Configuration>Legacy-x64</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Legacy|Win32"><Configuration>Legacy</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3C52D3E2-0339-4EBC-B68D-CAF733FBD4EB}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfAtl>false</UseOfAtl>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildProjectDirectory)\out\$(Configuration)-$(Platform)\</OutDir>
+    <IntDir>$(OutDir)obj\bridge\</IntDir>
+    <IgnoreImportLibrary>true</IgnoreImportLibrary>
+    <VariantDefine Condition="'$(Configuration)'=='Legacy'">BUILD_LEGACY_IE6</VariantDefine>
+    <VariantDefine Condition="'$(Configuration)'=='Legacy-x64'">BUILD_LEGACY_X64</VariantDefine>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>$(VariantDefine);_CRT_SECURE_NO_WARNINGS;_ATL_STATIC_REGISTRY;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <EnableEnhancedInstructionSet Condition="'$(Platform)'=='Win32'">StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
+      <ConformanceMode>false</ConformanceMode>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <WarningLevel>Level4</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <AdditionalOptions>/Zc:threadSafeInit- %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>$(VariantDefine);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);$(MSBuildProjectDirectory);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Link>
+      <!-- COM starts -Embedding itself, outside our CreateProcess flags.
+           Keep the wide CRT argument parser without allocating a console. -->
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>wmainCRTStartup</EntryPointSymbol>
+      <AdditionalDependencies>advapi32.lib;ole32.lib;gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <MinimumRequiredVersion Condition="'$(PlatformToolset)'=='v141_xp' and '$(Platform)'=='Win32'">5.01</MinimumRequiredVersion>
+      <MinimumRequiredVersion Condition="'$(PlatformToolset)'=='v141_xp' and '$(Platform)'=='x64'">5.02</MinimumRequiredVersion>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ResourceCompile Include="JadeVersion.rc" />
+    <ClCompile Include="BridgeMain.cpp" />
+    <ClCompile Include="TicketStore.cpp" />
+    <ClInclude Include="Platform.h" />
+    <ClInclude Include="TicketStore.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  
+</Project>
+

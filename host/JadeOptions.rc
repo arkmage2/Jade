@@ -1,0 +1,260 @@
+﻿LANGUAGE 9, 1
+520 DIALOGEX 0, 0, 316, 296
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Jade Options"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    COMBOBOX 521, 8,8,296,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,25,296,54,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Enable Cat",523,8,85,136,13
+    LTEXT "",537,147,85,157,13
+    LTEXT "Preferred website theme",535,8,100,84,22
+    COMBOBOX 524,93,103,211,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Video codecs",-1,8,126,82,12
+    COMBOBOX 525,93,123,211,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Clear browsing data",536,8,146,296,70
+    AUTOCHECKBOX "Cookies and site storage",526,17,161,271,11
+    AUTOCHECKBOX "Temporary files and cache",527,17,177,271,11
+    PUSHBUTTON "Clear selected data",528,16,193,148,15
+    PUSHBUTTON "Manage userscripts…",530,8,248,112,16
+    PUSHBUTTON "Export…",531,124,248,87,16
+    PUSHBUTTON "Import…",532,215,248,89,16
+    PUSHBUTTON "Copy report",533,8,268,142,16
+    PUSHBUTTON "Open logs",534,154,268,150,16
+    PUSHBUTTON "Update lists now",529,8,226,98,15
+    DEFPUSHBUTTON "Save",IDOK,176,226,60,15
+    PUSHBUTTON "Cancel",IDCANCEL,242,226,62,15
+END
+STRINGTABLE
+BEGIN
+    600 "Jade Options"
+    601 "Native IE mode"
+    602 "Cat domain exceptions"
+    603 "Cat page exceptions"
+    604 "Mobile sites"
+    605 "Enable Cat"
+    606 "Preferred website theme"
+    607 "Video codecs"
+    608 "Light"
+    609 "Dark"
+    610 "Follow Windows High Contrast"
+    611 "Prefer H.264 / VP9"
+    612 "Allow AV1"
+    613 "Clear browsing data"
+    614 "Cookies and site storage"
+    615 "Temporary files and cache"
+    616 "Clear selected data"
+    620 "Could not request a list update."
+    621 "Rules dated"
+    622 "Rules unavailable"
+    617 "Save"
+    618 "Cancel"
+END
+LANGUAGE 21, 1
+520 DIALOGEX 0, 0, 316, 296
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Opcje Jade"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    COMBOBOX 521, 8,8,296,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,25,296,54,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Włącz Cat",523,8,85,136,13
+    LTEXT "",537,147,85,157,13
+    LTEXT "Preferowany motyw stron",535,8,100,84,22
+    COMBOBOX 524,93,103,211,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Kodeki wideo",-1,8,126,82,12
+    COMBOBOX 525,93,123,211,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Wyczyść dane przeglądania",536,8,146,296,70
+    AUTOCHECKBOX "Pliki cookie i dane witryn",526,17,161,271,11
+    AUTOCHECKBOX "Pliki tymczasowe i pamięć podręczna",527,17,177,271,11
+    PUSHBUTTON "Wyczyść wybrane dane",528,16,193,148,15
+    PUSHBUTTON "Skrypty użytkownika…",530,8,248,112,16
+    PUSHBUTTON "Eksportuj…",531,124,248,87,16
+    PUSHBUTTON "Importuj…",532,215,248,89,16
+    PUSHBUTTON "Kopiuj raport",533,8,268,142,16
+    PUSHBUTTON "Otwórz dzienniki",534,154,268,150,16
+    PUSHBUTTON "Aktualizuj listy",529,8,226,98,15
+    DEFPUSHBUTTON "Zapisz",IDOK,176,226,60,15
+    PUSHBUTTON "Anuluj",IDCANCEL,242,226,62,15
+END
+STRINGTABLE
+BEGIN
+    600 "Opcje Jade"
+    601 "Tryb natywny IE"
+    602 "Wyjątki Cat dla domen"
+    603 "Wyjątki Cat dla stron"
+    604 "Witryny mobilne"
+    605 "Włącz Cat"
+    606 "Preferowany motyw stron"
+    607 "Kodeki wideo"
+    608 "Jasny"
+    609 "Ciemny"
+    610 "Zgodnie z ustawieniem Wysoki kontrast systemu"
+    611 "Preferuj H.264 / VP9"
+    612 "Zezwalaj na AV1"
+    613 "Wyczyść dane przeglądania"
+    614 "Pliki cookie i dane witryn"
+    615 "Pliki tymczasowe i pamięć podręczna"
+    616 "Wyczyść wybrane dane"
+    620 "Nie udało się zlecić aktualizacji list."
+    621 "Lista z dnia"
+    622 "Brak listy reguł"
+    617 "Zapisz"
+    618 "Anuluj"
+END
+LANGUAGE 7, 1
+520 DIALOGEX 0, 0, 316, 296
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Jade-Optionen"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    COMBOBOX 521, 8,8,296,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,25,296,54,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Cat aktivieren",523,8,85,136,13
+    LTEXT "",537,147,85,157,13
+    LTEXT "Bevorzugtes Website-Design",535,8,100,84,22
+    COMBOBOX 524,93,103,211,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Videocodecs",-1,8,126,82,12
+    COMBOBOX 525,93,123,211,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Browserdaten löschen",536,8,146,296,70
+    AUTOCHECKBOX "Cookies und Websitedaten",526,17,161,271,11
+    AUTOCHECKBOX "Temporäre Dateien und Cache",527,17,177,271,11
+    PUSHBUTTON "Ausgewählte Daten löschen",528,16,193,148,15
+    PUSHBUTTON "Benutzerskripte…",530,8,248,112,16
+    PUSHBUTTON "Exportieren…",531,124,248,87,16
+    PUSHBUTTON "Importieren…",532,215,248,89,16
+    PUSHBUTTON "Bericht kopieren",533,8,268,142,16
+    PUSHBUTTON "Protokolle öffnen",534,154,268,150,16
+    PUSHBUTTON "Listen aktualisieren",529,8,226,98,15
+    DEFPUSHBUTTON "Speichern",IDOK,176,226,60,15
+    PUSHBUTTON "Abbrechen",IDCANCEL,242,226,62,15
+END
+STRINGTABLE
+BEGIN
+    600 "Jade-Optionen"
+    601 "Nativer IE-Modus"
+    602 "Cat-Ausnahmen für Domains"
+    603 "Cat-Ausnahmen für Seiten"
+    604 "Mobile Websites"
+    605 "Cat aktivieren"
+    606 "Bevorzugtes Website-Design"
+    607 "Videocodecs"
+    608 "Hell"
+    609 "Dunkel"
+    610 "Windows-Kontrasteinstellung übernehmen"
+    611 "H.264 / VP9 bevorzugen"
+    612 "AV1 zulassen"
+    613 "Browserdaten löschen"
+    614 "Cookies und Websitedaten"
+    615 "Temporäre Dateien und Cache"
+    616 "Ausgewählte Daten löschen"
+    620 "Die Aktualisierung konnte nicht angefordert werden."
+    621 "Liste vom"
+    622 "Keine Regelliste verfügbar"
+    617 "Speichern"
+    618 "Abbrechen"
+END
+LANGUAGE 25, 1
+520 DIALOGEX 0, 0, 316, 296
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Настройки Jade"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    COMBOBOX 521, 8,8,296,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,25,296,54,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Включить Cat",523,8,85,136,13
+    LTEXT "",537,147,85,157,13
+    LTEXT "Предпочитаемая тема сайтов",535,8,100,84,22
+    COMBOBOX 524,93,103,211,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Видеокодеки",-1,8,126,82,12
+    COMBOBOX 525,93,123,211,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Очистить данные браузера",536,8,146,296,70
+    AUTOCHECKBOX "Файлы cookie и данные сайтов",526,17,161,271,11
+    AUTOCHECKBOX "Временные файлы и кеш",527,17,177,271,11
+    PUSHBUTTON "Очистить выбранные данные",528,16,193,148,15
+    PUSHBUTTON "Пользовательские скрипты…",530,8,248,112,16
+    PUSHBUTTON "Экспорт…",531,124,248,87,16
+    PUSHBUTTON "Импорт…",532,215,248,89,16
+    PUSHBUTTON "Копировать отчёт",533,8,268,142,16
+    PUSHBUTTON "Журналы",534,154,268,150,16
+    PUSHBUTTON "Обновить списки",529,8,226,98,15
+    DEFPUSHBUTTON "Сохранить",IDOK,176,226,60,15
+    PUSHBUTTON "Отмена",IDCANCEL,242,226,62,15
+END
+STRINGTABLE
+BEGIN
+    600 "Настройки Jade"
+    601 "Режим Internet Explorer"
+    602 "Исключения Cat для доменов"
+    603 "Исключения Cat для страниц"
+    604 "Мобильные сайты"
+    605 "Включить Cat"
+    606 "Предпочитаемая тема сайтов"
+    607 "Видеокодеки"
+    608 "Светлое"
+    609 "Тёмное"
+    610 "По настройкам контрастности Windows"
+    611 "Предпочитать H.264 / VP9"
+    612 "Разрешить AV1"
+    613 "Очистить данные браузера"
+    614 "Файлы cookie и данные сайтов"
+    615 "Временные файлы и кеш"
+    616 "Очистить выбранные данные"
+    620 "Не удалось запустить обновление списков."
+    621 "Список от"
+    622 "Список правил недоступен"
+    617 "Сохранить"
+    618 "Отмена"
+END
+
+LANGUAGE 9,1
+550 DIALOGEX 0,0,292,146
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Userscripts"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LISTBOX 551,8,8,276,88,LBS_NOTIFY | WS_BORDER | WS_TABSTOP | WS_VSCROLL
+    PUSHBUTTON "Add…",552,8,102,88,16
+    PUSHBUTTON "Enable / disable",553,101,102,88,16
+    PUSHBUTTON "Remove",554,195,102,89,16
+    DEFPUSHBUTTON "Close",IDOK,195,124,89,16
+END
+
+LANGUAGE 21,1
+550 DIALOGEX 0,0,292,146
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Skrypty użytkownika"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LISTBOX 551,8,8,276,88,LBS_NOTIFY | WS_BORDER | WS_TABSTOP | WS_VSCROLL
+    PUSHBUTTON "Dodaj…",552,8,102,88,16
+    PUSHBUTTON "Włącz / wyłącz",553,101,102,88,16
+    PUSHBUTTON "Usuń",554,195,102,89,16
+    DEFPUSHBUTTON "Zamknij",IDOK,195,124,89,16
+END
+
+LANGUAGE 7,1
+550 DIALOGEX 0,0,292,146
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Benutzerskripte"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LISTBOX 551,8,8,276,88,LBS_NOTIFY | WS_BORDER | WS_TABSTOP | WS_VSCROLL
+    PUSHBUTTON "Hinzufügen…",552,8,102,88,16
+    PUSHBUTTON "Ein / aus",553,101,102,88,16
+    PUSHBUTTON "Entfernen",554,195,102,89,16
+    DEFPUSHBUTTON "Schließen",IDOK,195,124,89,16
+END
+
+LANGUAGE 25,1
+550 DIALOGEX 0,0,292,146
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Пользовательские скрипты"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LISTBOX 551,8,8,276,88,LBS_NOTIFY | WS_BORDER | WS_TABSTOP | WS_VSCROLL
+    PUSHBUTTON "Добавить…",552,8,102,88,16
+    PUSHBUTTON "Вкл. / выкл.",553,101,102,88,16
+    PUSHBUTTON "Удалить",554,195,102,89,16
+    DEFPUSHBUTTON "Закрыть",IDOK,195,124,89,16
+END

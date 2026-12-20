@@ -1,0 +1,14 @@
+diff --git a/googlemock/include/gmock/internal/gmock-port.h b/googlemock/include/gmock/internal/gmock-port.h
+index 46c6cd8f2e33aea714ad1dee49c7ab4b1ba54d85..700385b64734766e952cc4cc46f760112eb9404b 100644
+--- a/googlemock/include/gmock/internal/gmock-port.h
++++ b/googlemock/include/gmock/internal/gmock-port.h
+@@ -65,7 +65,8 @@
+ // For MS Visual C++, check the compiler version. At least VS 2022 is
+ // required to compile Google Mock (_MSC_VER >= 1930). We use a slightly lower
+ // version for internal toolchains lagging behind.
+-#if defined(_MSC_VER) && _MSC_VER < 1925
++// clang-cl can intentionally report an older MSVC ABI compatibility version.
++#if defined(_MSC_VER) && !defined(__clang__) && _MSC_VER < 1925
+ #error "At least Visual C++ 2022 (17.0) is required to compile Google Mock."
+ #endif
+ 

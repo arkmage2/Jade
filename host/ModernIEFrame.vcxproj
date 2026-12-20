@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Modern|Win32"><Configuration>Modern</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Modern|x64"><Configuration>Modern</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Legacy-x64|x64"><Configuration>Legacy-x64</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Legacy|Win32"><Configuration>Legacy</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{80AD28C4-2991-4810-8AD4-1B137BDAE82F}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfAtl>Static</UseOfAtl>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildProjectDirectory)\out\$(Configuration)-$(Platform)\</OutDir>
+    <IntDir>$(OutDir)obj\dll\</IntDir>
+    <IgnoreImportLibrary>true</IgnoreImportLibrary>
+    <VariantDefine Condition="'$(Configuration)'=='Legacy'">BUILD_LEGACY_IE6</VariantDefine>
+    <VariantDefine Condition="'$(Configuration)'=='Legacy-x64'">BUILD_LEGACY_X64</VariantDefine>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>$(VariantDefine);_CRT_SECURE_NO_WARNINGS;_ATL_STATIC_REGISTRY;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <EnableEnhancedInstructionSet Condition="'$(Platform)'=='Win32'">StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
+      <ConformanceMode>false</ConformanceMode>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <WarningLevel>Level4</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <AdditionalOptions>/Zc:threadSafeInit- %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>$(VariantDefine);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);$(MSBuildProjectDirectory);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <ModuleDefinitionFile>ModernIEFrame.def</ModuleDefinitionFile>
+      <AdditionalDependencies>ole32.lib;oleaut32.lib;uuid.lib;version.lib;shlwapi.lib;shell32.lib;advapi32.lib;user32.lib;gdi32.lib;urlmon.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <MinimumRequiredVersion Condition="'$(PlatformToolset)'=='v141_xp' and '$(Platform)'=='Win32'">5.01</MinimumRequiredVersion>
+      <MinimumRequiredVersion Condition="'$(PlatformToolset)'=='v141_xp' and '$(Platform)'=='x64'">5.02</MinimumRequiredVersion>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Module.cpp" />
+    <ClCompile Include="History.cpp" />
+    <ClCompile Include="JadeOptions.cpp" />
+    <ClCompile Include="Bho.cpp" />
+    <ClCompile Include="Control.cpp" />
+    <ClCompile Include="MimeFilter.cpp" />
+    <ClCompile Include="BrowserFeatures.cpp" />
+    <ClCompile Include="Support.cpp" />
+    <ClCompile Include="TicketStore.cpp" />
+    <ResourceCompile Include="ModernIEFrame.rc" />
+    <ClInclude Include="Frame.h" />
+    <ClInclude Include="TicketStore.h" />
+    <ClInclude Include="resource.h" />
+    <None Include="ModernIEFrame.idl" />
+    <None Include="ModernIEFrame.def" />
+    <None Include="Bho.rgs" />
+    <None Include="Control.rgs" />
+    <None Include="MimeFilter.rgs" />
+    <None Include="PreApproved.rgs" />
+    <None Include="host.htm" />
+    <ProjectReference Include="ModernIEFrameBridge.vcxproj">
+      <Project>{3C52D3E2-0339-4EBC-B68D-CAF733FBD4EB}</Project>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <ClInclude Include="Platform.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="BuildInterface" BeforeTargets="ClCompile;ResourceCompile"
+          Inputs="$(MSBuildProjectDirectory)\ModernIEFrame.idl"
+          Outputs="$(IntDir)ModernIEFrame_h.h;$(IntDir)ModernIEFrame.tlb">
+    <MakeDir Directories="$(IntDir)" />
+    <Midl Source="ModernIEFrame.idl"
+          HeaderFileName="ModernIEFrame_h.h"
+          TypeLibraryName="ModernIEFrame.tlb"
+          InterfaceIdentifierFileName="ModernIEFrame_i.c"
+          ProxyFileName="ModernIEFrame_p.c"
+          DLLDataFileName="dlldata.c"
+          OutputDirectory="$(IntDir)"
+          TargetEnvironment="$(Platform)" />
+  </Target>
+  <Target Name="BuildInterfaceIds" BeforeTargets="ClCompile" DependsOnTargets="BuildInterface">
+    <ItemGroup><ClCompile Include="$(IntDir)ModernIEFrame_i.c" /></ItemGroup>
+  </Target>
+</Project>
+

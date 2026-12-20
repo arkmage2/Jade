@@ -1,0 +1,13 @@
+diff --git a/include/vk_mem_alloc.h b/include/vk_mem_alloc.h
+index 34bf6ae1fd5543e0b05188f4ca5334d1d0b64955..dbb92213cd91aeb078900b188f3530a3444e403e 100644
+--- a/include/vk_mem_alloc.h
++++ b/include/vk_mem_alloc.h
+@@ -2951,7 +2951,7 @@ static void vma_aligned_free(void* VMA_NULLABLE ptr)
+             std::shared_mutex m_Mutex;
+         };
+         #define VMA_RW_MUTEX VmaRWMutex
+-    #elif defined(_WIN32) && defined(WINVER) && WINVER >= 0x0600
++    #elif defined(_WIN32) && defined(WINVER) && 0
+         // Use SRWLOCK from WinAPI.
+         // Minimum supported client = Windows Vista, server = Windows Server 2008.
+         class VmaRWMutex

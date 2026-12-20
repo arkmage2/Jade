@@ -1,0 +1,20 @@
+HKCR
+{
+    NoRemove CLSID
+    {
+        NoRemove {E33D5D5E-4474-4D47-91DD-D1CE11EE55C9}
+        {
+            NoRemove 'Implemented Categories'
+            {
+                ForceRemove {59FB2056-D625-48D0-A944-1A85B5AB2640}
+            }
+        }
+        NoRemove {C3A5449C-8E88-4FCD-AC41-AB8B492474F1}
+        {
+            NoRemove 'Implemented Categories'
+            {
+                ForceRemove {59FB2056-D625-48D0-A944-1A85B5AB2640}
+            }
+        }
+    }
+}

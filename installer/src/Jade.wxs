@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Jade" Manufacturer="Make It Shine Solutions" Language="1033"
+           Version="$(var.Version)" UpgradeCode="F4EF1D92-34F7-4FBC-9B22-74CB2736BC31">
+    <Package InstallerVersion="301" Compressed="yes" InstallScope="perMachine"
+             InstallPrivileges="elevated" Description="Jade for Internet Explorer" SummaryCodepage="1252"/>
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Jade is installed."/>
+    <Media Id="1" Cabinet="win32.cab" EmbedCab="yes" CompressionLevel="mszip"/>
+    <?if $(var.Arch) = x64 ?>
+      <Media Id="2" Cabinet="native.cab" EmbedCab="yes" CompressionLevel="mszip"/>
+      <Media Id="3" Cabinet="nt52.cab" EmbedCab="yes" CompressionLevel="mszip"/>
+      <Condition Message="This package requires x64 Windows.">Installed OR VersionNT64</Condition>
+      <?define Native = "CA64" ?>
+      <?define Agreement = "JadeLicenseDlg" ?>
+    <?else?>
+      <Condition Message="Use Jade-Setup-x64.msi on 64-bit Windows.">Installed OR NOT VersionNT64</Condition>
+      <?define Native = "CA32" ?>
+      <?define Agreement = "LicenseAgreementDlg" ?>
+    <?endif?>
+    <Property Id="JADE_DEFAULT" Secure="yes"/>
+    <Property Id="JADE_SEARCH_GOOGLE" Secure="yes"/>
+    <Property Id="JADE_SEARCH_DUCK" Secure="yes"/>
+    <Property Id="JADE_SEARCH_YAHOO" Secure="yes"/>
+    <Property Id="JADE_SEARCH_YANDEX" Secure="yes"/>
+    <Property Id="JADE_SEARCH_BAIDU" Secure="yes"/>
+    <Property Id="JADE_SEARCH_BRAVE" Secure="yes"/>
+    <Property Id="JADE_SEARCH_QWANT" Secure="yes"/>
+    <Property Id="JADE_SEARCH_WIKI" Secure="yes"/>
+    <Property Id="PickGOOGLE" Value="1"/>
+    <Property Id="PickDUCK" Value="1"/>
+    <Property Id="DefaultPick" Value="KEEP"/>
+    <Property Id="SOURCELIST" Secure="yes"/>
+    <Condition Message="Sorry, Jade does not support Windows 10 and 11">Installed OR VersionNT &lt; 604</Condition>
+    <Property Id="JADE_TRUST" Secure="yes"/>
+    <Property Id="JADE_CLOSE_APPS" Secure="yes"/>
+    <!-- Registration verifies the exact signed host, even for equal file versions. -->
+    <Property Id="REINSTALLMODE" Value="amus"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Icon Id="Jade.ico" SourceFile="..\vega_rebuild_stuff\vega.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="Jade.ico"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="CommonFilesFolder">
+        <Directory Id="Jade32" Name="Jade">
+          <Directory Id="Vega32" Name="vega"><Directory Id="Locale32" Name="locales"/></Directory>
+        </Directory>
+      </Directory>
+      <?if $(var.Arch) = x64 ?>
+      <Directory Id="CommonFiles64Folder">
+        <Directory Id="Jade64" Name="Jade">
+          <Directory Id="Vega64" Name="vega"><Directory Id="Locale64" Name="locales"/></Directory>
+        </Directory>
+      </Directory>
+      <?endif?>
+    </Directory>
+    <?include Payload.wxi ?>
+    <Binary Id="$(var.Native)" SourceFile="work\$(var.Arch)\JadeInstallerCA.dll"/>
+    <CustomAction Id="JadeStageSource" BinaryKey="$(var.Native)" DllEntry="StageSource" Execute="firstSequence" Return="check"/>
+    <CustomAction Id="JadeDetectProviders" BinaryKey="$(var.Native)" DllEntry="DetectProviders" Execute="immediate" Return="check"/>
+    <CustomAction Id="JadeGate" BinaryKey="$(var.Native)" DllEntry="Gate" Execute="immediate" Return="check"/>
+    <CustomAction Id="JadeConsent" BinaryKey="$(var.Native)" DllEntry="Consent" Execute="immediate" Return="check"/>
+    <CustomAction Id="JadeClose" BinaryKey="$(var.Native)" DllEntry="PrepareClose" Execute="immediate" Return="check"/>
+    <CustomAction Id="JadePlan" BinaryKey="$(var.Native)" DllEntry="PlanTrust" Execute="immediate" Return="check"/>
+    <CustomAction Id="StopApps" BinaryKey="$(var.Native)" DllEntry="StopApps" Execute="deferred" Impersonate="no" Return="check"/>
+    <CustomAction Id="TrustAdd" BinaryKey="$(var.Native)" DllEntry="AddTrust" Execute="deferred" Impersonate="no" Return="check"/>
+    <CustomAction Id="UndoTrustAdd" BinaryKey="$(var.Native)" DllEntry="RemoveTrust" Execute="rollback" Impersonate="no" Return="ignore"/>
+    <CustomAction Id="TrustRemove" BinaryKey="$(var.Native)" DllEntry="RemoveTrust" Execute="deferred" Impersonate="no" Return="check"/>
+    <CustomAction Id="UndoTrustRemove" BinaryKey="$(var.Native)" DllEntry="AddTrust" Execute="rollback" Impersonate="no" Return="ignore"/>
+    <!-- The native x64 action services both Common Files directories. -->
+    <?foreach Bit in 32;64 ?>
+      <?if ($(var.Bit) = 32 AND $(var.Arch) = x86) OR ($(var.Bit) = 64 AND $(var.Arch) = x64) ?>
+        <CustomAction Id="GrantRX$(var.Bit)" BinaryKey="CA$(var.Bit)" DllEntry="GrantRuntimeAccess" Execute="deferred" Impersonate="no" Return="check"/>
+        <CustomAction Id="UndoGrantRX$(var.Bit)" BinaryKey="CA$(var.Bit)" DllEntry="RevokeRuntimeAccess" Execute="rollback" Impersonate="no" Return="ignore"/>
+        <CustomAction Id="RevokeRX$(var.Bit)" BinaryKey="CA$(var.Bit)" DllEntry="RevokeRuntimeAccess" Execute="deferred" Impersonate="no" Return="check"/>
+        <CustomAction Id="UndoRevokeRX$(var.Bit)" BinaryKey="CA$(var.Bit)" DllEntry="GrantRuntimeAccess" Execute="rollback" Impersonate="no" Return="ignore"/>
+      <?endif?>
+    <?endforeach?>
+    <?include Actions.wxi ?>
+    <InstallUISequence>
+      <Custom Action="JadeDetectProviders" After="CostFinalize">NOT Installed AND UILevel = 5</Custom>
+      <!-- Override WixUI's relative ProgressDlg row so the copy follows
+           confirmation, even when other actions precede ExecuteAction. -->
+      <Show Dialog="ProgressDlg" Before="JadeStageSource" />
+      <Custom Action="JadeStageSource" Before="ExecuteAction">NOT Installed AND NOT REMOVE</Custom>
+      <Custom Action="JadeGate" Before="LaunchConditions">NOT Installed OR REINSTALL</Custom>
+      <Custom Action="JadeConsent" Before="ExecuteAction">NOT Installed OR REINSTALL</Custom>
+    </InstallUISequence>
+    <InstallExecuteSequence>
+      <Custom Action="JadeStageSource" Before="CostInitialize">NOT Installed AND NOT REMOVE</Custom>
+      <Custom Action="JadeGate" Before="LaunchConditions">NOT Installed OR REINSTALL</Custom>
+      <Custom Action="JadeConsent" Before="JadeClose">NOT Installed OR REINSTALL</Custom>
+      <Custom Action="JadeClose" Before="InstallValidate">1</Custom>
+      <Custom Action="JadePlan" Sequence="3150">1</Custom>
+      <Custom Action="StopApps" Sequence="3160">1</Custom>
+      <?include Sequence.wxi ?>
+      <?if $(var.Arch) = x86 ?>
+      <Custom Action="UndoRevokeRX32" Sequence="3240">VersionNT &gt;= 602 AND REMOVE="ALL"</Custom>
+      <Custom Action="RevokeRX32" Sequence="3241">VersionNT &gt;= 602 AND REMOVE="ALL"</Custom>
+      <Custom Action="UndoGrantRX32" Sequence="4010">VersionNT &gt;= 602 AND NOT Installed</Custom>
+      <Custom Action="GrantRX32" Sequence="4011">VersionNT &gt;= 602 AND NOT (REMOVE="ALL")</Custom>
+      <?else?>
+      <Custom Action="UndoRevokeRX64" Sequence="3242">VersionNT &gt;= 602 AND REMOVE="ALL"</Custom>
+      <Custom Action="RevokeRX64" Sequence="3243">VersionNT &gt;= 602 AND REMOVE="ALL"</Custom>
+      <Custom Action="UndoGrantRX64" Sequence="4012">VersionNT &gt;= 602 AND NOT Installed</Custom>
+      <Custom Action="GrantRX64" Sequence="4013">VersionNT &gt;= 602 AND NOT (REMOVE="ALL")</Custom>
+      <?endif?>
+      <Custom Action="UndoTrustRemove" Sequence="3250">REMOVE="ALL"</Custom>
+      <Custom Action="TrustRemove" Sequence="3260">REMOVE="ALL"</Custom>
+      <Custom Action="UndoTrustAdd" Sequence="4050">NOT (REMOVE="ALL")</Custom>
+      <Custom Action="TrustAdd" Sequence="4060">NOT (REMOVE="ALL")</Custom>
+    </InstallExecuteSequence>
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf"/>
+    <UI Id="JadeUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8"/>
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12"/>
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes"/>
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal"/>
+      <Property Id="WixUI_Mode" Value="InstallDir"/>
+      <?if $(var.Arch) = x64 ?>
+      <!-- The stock Print button pulls in the x86 WixUIWixca DLL. -->
+      <Dialog Id="$(var.Agreement)" Width="370" Height="270" Title="[ProductName] Setup">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="yes" Text="WixUI_Bmp_Banner"/>
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="320" Height="15" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}End-User License Agreement"/>
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="15" Transparent="yes" NoPrefix="yes" Text="Please read the following license agreement carefully."/>
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0"/>
+        <Control Id="LicenseText" Type="ScrollableText" X="20" Y="60" Width="330" Height="140" Sunken="yes"><Text SourceFile="License.rtf"/></Control>
+        <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="20" Y="207" Width="330" Height="18" Property="LicenseAccepted" CheckBoxValue="1" Text="I &amp;accept the terms in the License Agreement"/>
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0"/>
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Back"/>
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="&amp;Next">
+          <Condition Action="disable">LicenseAccepted &lt;&gt; "1"</Condition>
+          <Condition Action="enable">LicenseAccepted = "1"</Condition>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+        </Control>
+      </Dialog>
+      <?endif?>
+      <Dialog Id="SearchProvidersDlg" Width="370" Height="270" Title="[ProductName] Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="yes" Text="WixUI_Bmp_Banner"/>
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="320" Height="15" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Search Providers"/>
+        <Control Id="Summary" Type="Text" X="25" Y="23" Width="310" Height="15" Transparent="yes" NoPrefix="yes" Text="Choose optional search engines to add to Internet Explorer."/>
+        <Control Id="Rule" Type="Line" X="0" Y="44" Width="370" Height="0"/>
+        <Control Id="Description" Type="Text" X="20" Y="52" Width="330" Height="44" NoPrefix="yes" Text="Since the Internet Explorer Gallery is retired, there is no easy way to add search providers other than Bing, which is the default in IE. Choose the search engines you want to include with Jade to use directly from the Address bar or Search bar:"/>
+        <Control Id="ScopeGOOGLE" Type="CheckBox" X="25" Y="99" Width="150" Height="16" Property="PickGOOGLE" CheckBoxValue="1" Text="Google">
+          <Condition Action="disable">IdenticalGOOGLE = "1"</Condition>
+        </Control>
+        <Control Id="ScopeDUCK" Type="CheckBox" X="25" Y="118" Width="150" Height="16" Property="PickDUCK" CheckBoxValue="1" Text="DuckDuckGo">
+          <Condition Action="disable">IdenticalDUCK = "1"</Condition>
+        </Control>
+        <Control Id="ScopeYAHOO" Type="CheckBox" X="25" Y="137" Width="150" Height="16" Property="PickYAHOO" CheckBoxValue="1" Text="Yahoo!">
+          <Condition Action="disable">IdenticalYAHOO = "1"</Condition>
+        </Control>
+        <Control Id="ScopeYANDEX" Type="CheckBox" X="25" Y="156" Width="150" Height="16" Property="PickYANDEX" CheckBoxValue="1" Text="Yandex">
+          <Condition Action="disable">IdenticalYANDEX = "1"</Condition>
+        </Control>
+        <Control Id="ScopeBAIDU" Type="CheckBox" X="190" Y="99" Width="150" Height="16" Property="PickBAIDU" CheckBoxValue="1" Text="Baidu">
+          <Condition Action="disable">IdenticalBAIDU = "1"</Condition>
+        </Control>
+        <Control Id="ScopeBRAVE" Type="CheckBox" X="190" Y="118" Width="150" Height="16" Property="PickBRAVE" CheckBoxValue="1" Text="Brave Search">
+          <Condition Action="disable">IdenticalBRAVE = "1"</Condition>
+        </Control>
+        <Control Id="ScopeQWANT" Type="CheckBox" X="190" Y="137" Width="150" Height="16" Property="PickQWANT" CheckBoxValue="1" Text="Qwant">
+          <Condition Action="disable">IdenticalQWANT = "1"</Condition>
+        </Control>
+        <Control Id="ScopeWIKI" Type="CheckBox" X="190" Y="156" Width="150" Height="16" Property="PickWIKI" CheckBoxValue="1" Text="Wikipedia">
+          <Condition Action="disable">IdenticalWIKI = "1"</Condition>
+        </Control>
+        <Control Id="DefaultLabel" Type="Text" X="25" Y="182" Width="112" Height="15" Text="Default search provider:"/>
+        <Control Id="DefaultScope" Type="ComboBox" X="140" Y="179" Width="202" Height="87" Property="DefaultPick" ComboList="yes">
+          <ComboBox Property="DefaultPick">
+            <ListItem Value="KEEP" Text="Keep my current default"/>
+            <ListItem Value="GOOGLE" Text="Google"/>
+            <ListItem Value="DUCK" Text="DuckDuckGo"/>
+            <ListItem Value="YAHOO" Text="Yahoo!"/>
+            <ListItem Value="YANDEX" Text="Yandex"/>
+            <ListItem Value="BAIDU" Text="Baidu"/>
+            <ListItem Value="BRAVE" Text="Brave Search"/>
+            <ListItem Value="QWANT" Text="Qwant"/>
+            <ListItem Value="WIKI" Text="Wikipedia"/>
+          </ComboBox>
+        </Control>
+        <Control Id="Hint" Type="Text" X="25" Y="203" Width="320" Height="24" Text="Choosing a new default also adds that provider. Search suggestions send typed text to the provider."/>
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0"/>
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Back">
+          <Publish Event="NewDialog" Value="$(var.Agreement)">1</Publish>
+        </Control>
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="&amp;Next">
+          <Publish Property="JADE_SEARCH_GOOGLE" Value="0" Order="1">NOT ((PickGOOGLE = "1" AND NOT ExternalGOOGLE) OR DefaultPick = "GOOGLE")</Publish>
+          <Publish Property="JADE_SEARCH_GOOGLE" Value="1" Order="2">(PickGOOGLE = "1" AND NOT ExternalGOOGLE) OR DefaultPick = "GOOGLE"</Publish>
+          <Publish Property="JADE_SEARCH_DUCK" Value="0" Order="3">NOT ((PickDUCK = "1" AND NOT ExternalDUCK) OR DefaultPick = "DUCK")</Publish>
+          <Publish Property="JADE_SEARCH_DUCK" Value="1" Order="4">(PickDUCK = "1" AND NOT ExternalDUCK) OR DefaultPick = "DUCK"</Publish>
+          <Publish Property="JADE_SEARCH_YAHOO" Value="0" Order="5">NOT ((PickYAHOO = "1" AND NOT ExternalYAHOO) OR DefaultPick = "YAHOO")</Publish>
+          <Publish Property="JADE_SEARCH_YAHOO" Value="1" Order="6">(PickYAHOO = "1" AND NOT ExternalYAHOO) OR DefaultPick = "YAHOO"</Publish>
+          <Publish Property="JADE_SEARCH_YANDEX" Value="0" Order="7">NOT ((PickYANDEX = "1" AND NOT ExternalYANDEX) OR DefaultPick = "YANDEX")</Publish>
+          <Publish Property="JADE_SEARCH_YANDEX" Value="1" Order="8">(PickYANDEX = "1" AND NOT ExternalYANDEX) OR DefaultPick = "YANDEX"</Publish>
+          <Publish Property="JADE_SEARCH_BAIDU" Value="0" Order="9">NOT ((PickBAIDU = "1" AND NOT ExternalBAIDU) OR DefaultPick = "BAIDU")</Publish>
+          <Publish Property="JADE_SEARCH_BAIDU" Value="1" Order="10">(PickBAIDU = "1" AND NOT ExternalBAIDU) OR DefaultPick = "BAIDU"</Publish>
+          <Publish Property="JADE_SEARCH_BRAVE" Value="0" Order="11">NOT ((PickBRAVE = "1" AND NOT ExternalBRAVE) OR DefaultPick = "BRAVE")</Publish>
+          <Publish Property="JADE_SEARCH_BRAVE" Value="1" Order="12">(PickBRAVE = "1" AND NOT ExternalBRAVE) OR DefaultPick = "BRAVE"</Publish>
+          <Publish Property="JADE_SEARCH_QWANT" Value="0" Order="13">NOT ((PickQWANT = "1" AND NOT ExternalQWANT) OR DefaultPick = "QWANT")</Publish>
+          <Publish Property="JADE_SEARCH_QWANT" Value="1" Order="14">(PickQWANT = "1" AND NOT ExternalQWANT) OR DefaultPick = "QWANT"</Publish>
+          <Publish Property="JADE_SEARCH_WIKI" Value="0" Order="15">NOT ((PickWIKI = "1" AND NOT ExternalWIKI) OR DefaultPick = "WIKI")</Publish>
+          <Publish Property="JADE_SEARCH_WIKI" Value="1" Order="16">(PickWIKI = "1" AND NOT ExternalWIKI) OR DefaultPick = "WIKI"</Publish>
+          <Publish Property="JADE_DEFAULT" Value="[DefaultPick]" Order="17">1</Publish>
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="18">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+        </Control>
+      </Dialog>
+      <DialogRef Id="DiskCostDlg"/><DialogRef Id="ErrorDlg"/><DialogRef Id="FatalError"/>
+      <DialogRef Id="FilesInUse"/><DialogRef Id="MsiRMFilesInUse"/><DialogRef Id="PrepareDlg"/>
+      <DialogRef Id="ProgressDlg"/><DialogRef Id="ResumeDlg"/><DialogRef Id="UserExit"/>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999">1</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="$(var.Agreement)">NOT Installed</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg">Installed AND PATCH</Publish>
+      <Publish Dialog="$(var.Agreement)" Control="Back" Event="NewDialog" Value="WelcomeDlg">1</Publish>
+      <Publish Dialog="$(var.Agreement)" Control="Next" Event="NewDialog" Value="SearchProvidersDlg">LicenseAccepted="1"</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="SearchProvidersDlg" Order="1">NOT Installed</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" Order="2">Installed AND NOT PATCH</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="3">Installed AND PATCH</Publish>
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg">1</Publish>
+    </UI>
+    <UIRef Id="WixUI_Common"/>
+  </Product>
+</Wix>

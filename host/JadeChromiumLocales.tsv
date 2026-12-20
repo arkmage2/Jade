@@ -1,0 +1,1805 @@
+en-US	Allow	Allow
+en-US	Appearance	Appearance
+en-US	Block	Block
+en-US	Both	%ORIGIN% wants to use your camera and microphone
+en-US	Camera	%ORIGIN% wants to use your camera
+en-US	Clipboard	%ORIGIN% wants to see text and images copied to the clipboard
+en-US	Dark	Dark
+en-US	DeleteData	Delete browsing data
+en-US	EntireScreen	Entire screen
+en-US	Find	&Find...
+en-US	IdleDetection	%ORIGIN% wants to know when you're actively using this device
+en-US	Inspect	I&nspect
+en-US	Light	Light
+en-US	Location	%ORIGIN% wants to use your device's location
+en-US	Mic	%ORIGIN% wants to use your microphone
+en-US	MidiSysEx	%ORIGIN% wants to control and reprogram your MIDI devices
+en-US	Notifications	%ORIGIN% wants to send you notifications
+en-US	Print	&Print...
+en-US	Reset	Reset to default
+en-US	Screen	%ORIGIN% wants to share the contents of your screen.
+en-US	SiteSettings	Site settings
+en-US	Stop	Stop sharing
+en-US	WindowManagement	%ORIGIN% wants to manage windows on all your displays
+af	Allow	Laat toe
+af	Appearance	Voorkoms
+af	Block	Blokkeer
+af	Both	%ORIGIN% wil jou kamera en mikrofoon gebruik
+af	Camera	%ORIGIN% wil jou kamera gebruik
+af	Clipboard	%ORIGIN% wil teks en prente wat na die knipbord gekopieer is, sien
+af	Dark	Donker
+af	DeleteData	Vee blaaierdata uit
+af	EntireScreen	Hele skerm
+af	Find	Vind …
+af	IdleDetection	%ORIGIN% wil weet wanneer jy hierdie toestel aktief gebruik
+af	Inspect	Ondersoek
+af	Light	Lig
+af	Location	%ORIGIN% wil jou rekenaar se ligging gebruik
+af	Mic	%ORIGIN% wil jou mikrofoon gebruik
+af	MidiSysEx	%ORIGIN% wil jou MIDI-toestelle beheer en herprogrammeer
+af	Print	Druk uit …
+af	Reset	Stel terug na verstek
+af	Screen	%ORIGIN% wil jou skerm se inhoud deel.
+af	SiteSettings	Werfinstellings
+af	Stop	Hou op deel
+af	WindowManagement	%ORIGIN% wil die vensters op jou al jou skerms bestuur
+am	Allow	ፍቀድ
+am	Appearance	ገጽታ
+am	Block	አግድ
+am	Both	%ORIGIN% ካሜራዎን እና ማይክሮፎንዎን መጠቀም ይፈልጋል
+am	Camera	%ORIGIN% ካሜራዎን መጠቀም ይፈልጋል
+am	Clipboard	%ORIGIN% ወደ ቅንጥብ ሰሌዳው የተቀዱ ጽሑፍን እና ምስሎችን መመልከት ይፈልጋል
+am	Dark	ጨለማ
+am	DeleteData	የአሰሳ ውሂብን ይሰርዙ
+am	EntireScreen	መላው ማያ ገፅ
+am	Find	&አግኝ…
+am	IdleDetection	እርስዎ ይህን መሣሪያ መቼ በንቃት እየተጠቀሙ እንደሆነ %ORIGIN% ማወቅ ይፈልጋል
+am	Inspect	&መርምር
+am	Light	ብርሃን
+am	Location	%ORIGIN% የኮምፒውተርዎን አካባቢ መጠቀም ይፈልጋል
+am	Mic	%ORIGIN% ማይክሮፎንዎን መጠቀም ይፈልጋል
+am	MidiSysEx	%ORIGIN% የእርስዎን MIDI መሣሪያዎች መቆጣጠር እና ዳግም ፕሮግራም ማድረግ ይፈልጋል
+am	Print	&አትም…
+am	Reset	ወደ ነባሪ ዳግም አስጀምር
+am	Screen	%ORIGIN% የማያ ገጽዎን ይዘቶች ማጋራት ይፈልጋል።
+am	SiteSettings	የጣቢያ ቅንብሮች
+am	Stop	ማጋራት አቁም
+am	WindowManagement	%ORIGIN% በሁሉም የእርስዎ ማሳያዎች ላይ መስኮቶችን ማስተዳደር ይፈልጋል
+ar	Allow	سماح
+ar	Appearance	المظهر
+ar	Block	حظر
+ar	Both	يريد %ORIGIN% استخدام الكاميرا والميكروفون.
+ar	Camera	يريد %ORIGIN% استخدام الكاميرا.
+ar	Clipboard	يريد %ORIGIN% الاطلاع على النصوص والصور التي تم نسخها إلى الحافظة.
+ar	Dark	داكن
+ar	DeleteData	حذف بيانات التصفّح
+ar	EntireScreen	الشاشة بكاملها
+ar	Find	&بحث...
+ar	IdleDetection	يريد الموقع الإلكتروني %ORIGIN% رصد استخدامك النشط لهذا الجهاز.
+ar	Inspect	ف&حص
+ar	Light	فاتح
+ar	Location	يريد %ORIGIN% استخدام الموقع الجغرافي لجهاز الكمبيوتر.
+ar	Mic	يريد %ORIGIN% استخدام الميكروفون.
+ar	MidiSysEx	‏يريد الموقع الإلكتروني %ORIGIN% التحكُّم في أجهزة MIDI وإعادة برمجتها.
+ar	Print	ط&باعة...
+ar	Reset	إعادة الضبط على الإعداد التلقائي
+ar	Screen	يريد %ORIGIN% مشاركة محتوى شاشتك.
+ar	SiteSettings	إعدادات الموقع الإلكتروني
+ar	Stop	إيقاف المشاركة
+ar	WindowManagement	يريد %ORIGIN% إدارة النوافذ على جميع شاشات أجهزتك
+as	Allow	অনুমতি দিয়ক
+as	Appearance	ৰূপ
+as	Block	অৱৰোধ কৰক
+as	Both	%ORIGIN%এ আপোনাৰ কেমেৰা আৰু মাইক্ৰ’ফ’ন ব্যৱহাৰ কৰিব বিচাৰে
+as	Camera	%ORIGIN%এ আপোনাৰ কেমেৰা ব্যৱহাৰ কৰিব বিচাৰিছে
+as	Clipboard	%ORIGIN%এ ক্লিপব'ৰ্ডলৈ কপি কৰা পাঠ আৰু প্ৰতিচ্ছবি চাব বিচাৰে
+as	Dark	গাঢ়
+as	DeleteData	ব্ৰাউজিঙৰ ডেটা মচক
+as	EntireScreen	সম্পূৰ্ণ স্ক্ৰীন
+as	Find	&বিচাৰক…
+as	IdleDetection	আপুনি এই ডিভাইচটো সক্ৰিয়ভাৱে ব্যৱহাৰ কৰি থকাৰ বিষয়ে %ORIGIN%এ জানিব বিচাৰে
+as	Inspect	প&ৰীক্ষা কৰক
+as	Light	পাতল
+as	Location	%ORIGIN%এ আপোনাৰ কম্পিউটাৰৰ অৱস্থান জানিব খোজে
+as	Mic	%ORIGIN%এ আপোনাৰ মাইক্ৰ'ফ'ন ব্যৱহাৰ কৰিব খোজে
+as	MidiSysEx	%ORIGIN%এ আপোনাৰ MIDI ডিভাইচ নিয়ন্ত্ৰণ আৰু ৰিপ্ৰ’গ্ৰাম কৰিব বিচাৰে
+as	Print	&প্ৰিণ্ট কৰক...
+as	Reset	ডিফ’ল্টলৈ ৰিছেট কৰক
+as	Screen	%ORIGIN%এ আপোনাৰ স্ক্ৰীনত থকা সমল শ্বেয়াৰ কৰিবলৈ বিচাৰিছে।
+as	SiteSettings	ছাইটৰ ছেটিংসমূহ
+as	Stop	শ্বেয়াৰ কৰা কার্য বন্ধ কৰক
+as	WindowManagement	%ORIGIN%এ আপোনাৰ আটাইবোৰ ডিছপ্লে’ত থকা ৱিণ্ড’সমূহ পৰিচালনা কৰিব বিচাৰে
+az	Allow	İcazə verin
+az	Appearance	Görünüş
+az	Block	Bloklayın
+az	Both	%ORIGIN% kameranızı və mikrofonunuzu istifadə etmək istəyir
+az	Camera	%ORIGIN% kameranızı istifadə etmək istəyir
+az	Clipboard	%ORIGIN% buferə kopylanan mətn və şəkillərə baxmaq istəyir
+az	Dark	Tünd
+az	DeleteData	Baxış datasını silin
+az	EntireScreen	Bütün ekran
+az	Find	Tapın...
+az	IdleDetection	%ORIGIN% bu cihazdan nə zaman aktiv şəkildə istifadə etdiyinizi bilmək istədyir
+az	Inspect	Yoxlayın
+az	Light	İşıqlı
+az	Location	%ORIGIN% kompüterinizin məkanından istifadə etmək istəyir
+az	Mic	%ORIGIN% mikrofonunuzu istifadə etmək istəyir
+az	MidiSysEx	%ORIGIN% MIDI cihazlarını idarə etmək və təkrar proqramlaşdırmaq istəyir
+az	Print	&Çap edin...
+az	Reset	Defolta sıfırlayın
+az	Screen	%ORIGIN% ekranınızın məzmununu paylaşmaq istəyir.
+az	SiteSettings	Sayt ayarları
+az	Stop	Paylaşımı dayandırın
+az	WindowManagement	%ORIGIN% bütün displeylərinizdə pəncərələri idarə etmək istəyir
+be	Allow	Дазволіць
+be	Appearance	Выгляд
+be	Block	Заблакіраваць
+be	Both	%ORIGIN% запытвае доступ да камеры і мікрафона
+be	Camera	%ORIGIN% запытвае доступ да камеры
+be	Clipboard	Сайт %ORIGIN% запытвае доступ на прагляд тэкстаў і відарысаў, скапіраваных у буфер абмену
+be	Dark	Цёмная
+be	DeleteData	Выдаліць даныя пра работу ў браўзеры
+be	EntireScreen	Увесь экран
+be	Find	&Пошук...
+be	IdleDetection	Сайт %ORIGIN% запытвае дазвол на атрыманне інфармацыі пра тое, калі вы карыстаецеся гэтай прыладай
+be	Inspect	Пра&верыць
+be	Light	Светлая
+be	Location	%ORIGIN% запытвае доступ да вашага месцазнаходжання
+be	Mic	%ORIGIN% запытвае дазвол на выкарыстанне мікрафона
+be	MidiSysEx	Сайт %ORIGIN% запытвае дазвол на кіраванне вашымі прыладамі MIDI і іх перапраграміраванне
+be	Print	&Друк...
+be	Reset	Скінуць налады да стандартных значэнняў
+be	Screen	Праграма "%ORIGIN%" запытвае дазвол на абагульванне змесціва экрана.
+be	SiteSettings	Налады сайтаў
+be	Stop	Спыніць абагульванне
+be	WindowManagement	Сайт %ORIGIN% запытвае дазвол кіраваць вокнамі на ўсіх дысплэях
+bg	Allow	Разрешаване
+bg	Appearance	Облик
+bg	Block	Блокиране
+bg	Both	%ORIGIN% иска да използва камерата и микрофона ви
+bg	Camera	%ORIGIN% иска да използва камерата ви
+bg	Clipboard	%ORIGIN% иска да преглежда текста и изображенията, копирани в буферната памет
+bg	Dark	Тъмна
+bg	DeleteData	Данни за сърфир.: Изтриване
+bg	EntireScreen	Цял екран
+bg	Find	&Търсене...
+bg	IdleDetection	%ORIGIN% иска да знае кога това устройство се използва активно
+bg	Inspect	И&нспектиране
+bg	Light	Светла
+bg	Location	%ORIGIN% иска да използва местоположението на компютъра ви
+bg	Mic	%ORIGIN% иска да използва микрофона ви
+bg	MidiSysEx	%ORIGIN% иска да контролира и препрограмира MIDI устройствата ви
+bg	Print	&Печат...
+bg	Reset	Възстановяване на настройката по подразбиране
+bg	Screen	%ORIGIN% иска да сподели съдържанието на екрана ви.
+bg	SiteSettings	Настройки за сайта
+bg	Stop	Спиране на споделянето
+bg	WindowManagement	%ORIGIN% иска разрешение за управление на прозорците на всичките ви екрани
+bn	Allow	অনুমতি দিন
+bn	Appearance	উপস্থিতি
+bn	Block	ব্লক করুন
+bn	Both	%ORIGIN% আপনার ক্যামেরা ও মাইক্রোফোন ব্যবহার করতে চায়
+bn	Camera	%ORIGIN% আপনার ক্যামেরা ব্যবহার করতে চায়
+bn	Clipboard	%ORIGIN% আপনার ক্লিপবোর্ডে কপি করা টেক্সট এবং ছবি দেখতে চায়
+bn	Dark	ডার্ক
+bn	DeleteData	ব্রাউজ করা ডেটা মুছে দিন
+bn	EntireScreen	সম্পূর্ণ স্ক্রিন
+bn	Find	&সন্ধান করুন...
+bn	IdleDetection	%ORIGIN% জানতে চায় আপনি সক্রিয়ভাবে কখন এই ডিভাইস ব্যবহার করেন
+bn	Inspect	স&তর্কভাবে পরীক্ষা করুন
+bn	Light	লাইট
+bn	Location	%ORIGIN% আপনার কম্পিউটারের লোকেশন ব্যবহার করতে চায়
+bn	Mic	%ORIGIN% আপনার মাইক্রোফোন ব্যবহার করতে চায়
+bn	MidiSysEx	%ORIGIN% আপনার MIDI ডিভাইস কন্ট্রোল ও এটি রিপ্রোগ্রাম করতে চায়
+bn	Print	&প্রিন্ট...
+bn	Reset	ডিফল্টে রিসেট করুন
+bn	Screen	%ORIGIN% আপনার স্ক্রিনের কন্টেন্ট শেয়ার করতে চাইছে।
+bn	SiteSettings	সাইটের সেটিংস
+bn	Stop	শেয়ার করা বন্ধ করুন
+bn	WindowManagement	%ORIGIN% আপনার সব ডিসপ্লেতে উইন্ডো ম্যানেজ করার অনুমতি চায়
+bs	Allow	Dozvoli
+bs	Appearance	Izgled
+bs	Block	Blokiraj
+bs	Both	%ORIGIN% želi koristiti vašu kameru i mikrofon
+bs	Camera	%ORIGIN% želi koristiti vašu kameru
+bs	Clipboard	%ORIGIN% želi vidjeti tekst i slike kopirane u međumemoriju
+bs	Dark	Tamno
+bs	DeleteData	Izbriši podatke pregledanja
+bs	EntireScreen	Cijeli ekran
+bs	Find	&Traži...
+bs	IdleDetection	%ORIGIN% želi pristupiti informacijama o vašem aktivnom korištenju ovog uređaja
+bs	Inspect	P&rovjeri
+bs	Light	Svijetlo
+bs	Location	%ORIGIN% želi koristiti lokaciju vašeg računara
+bs	Mic	%ORIGIN% želi koristiti vaš mikrofon
+bs	MidiSysEx	%ORIGIN% želi kontrolirati i reprogramirati vaše MIDI uređaje
+bs	Print	Štam&panje...
+bs	Reset	Vrati na zadano
+bs	Screen	%ORIGIN% želi dijeliti sadržaj vašeg ekrana.
+bs	SiteSettings	Postavke web lokacije
+bs	Stop	Zaustavi dijeljenje
+bs	WindowManagement	%ORIGIN% želi upravljati prozorima na svim vašim ekranima
+ca	Allow	Permet
+ca	Appearance	Aparença
+ca	Block	Bloqueja
+ca	Both	%ORIGIN% vol utilitzar la càmera i el micròfon
+ca	Camera	%ORIGIN% vol utilitzar la càmera
+ca	Clipboard	%ORIGIN% vol veure el text i les imatges copiats al porta-retalls
+ca	Dark	Fosc
+ca	DeleteData	Suprimeix dades de navegació
+ca	EntireScreen	Tota la pantalla
+ca	Find	&Cerca...
+ca	IdleDetection	%ORIGIN% vol saber quan estàs utilitzant aquest dispositiu de manera activa
+ca	Inspect	I&nspecciona
+ca	Light	Clar
+ca	Location	%ORIGIN% vol utilitzar la ubicació de l'ordinador
+ca	Mic	%ORIGIN% vol utilitzar el micròfon
+ca	MidiSysEx	%ORIGIN% vol controlar i reprogramar els teus dispositius MIDI
+ca	Print	&Imprimeix...
+ca	Reset	Restableix els valors predeterminats
+ca	Screen	%ORIGIN% vol compartir el contingut de la teva pantalla.
+ca	SiteSettings	Configuració del lloc web
+ca	Stop	Deixa de compartir
+ca	WindowManagement	%ORIGIN% vol gestionar finestres en totes les pantalles
+cs	Allow	Povolit
+cs	Appearance	Vzhled
+cs	Block	Blokovat
+cs	Both	Web %ORIGIN% chce použít váš mikrofon a kameru
+cs	Camera	Webová stránka %ORIGIN% chce použít vaši kameru
+cs	Clipboard	%ORIGIN% chce získat přístup k textu a obrázkům zkopírovaným do schránky
+cs	Dark	Tmavý
+cs	DeleteData	Vymazat údaje o prohlížení
+cs	EntireScreen	Celá obrazovka
+cs	Find	&Najít...
+cs	IdleDetection	Web %ORIGIN% chce zjišťovat, kdy aktivně používáte toto zařízení
+cs	Inspect	&Prozkoumat
+cs	Light	Světlý
+cs	Location	Web %ORIGIN% chce použít polohu vašeho počítače
+cs	Mic	Stránka %ORIGIN% chce použít váš mikrofon
+cs	MidiSysEx	%ORIGIN% chce ovládat a přeprogramovat vaše zařízení MIDI
+cs	Print	Tisk...
+cs	Reset	Výchozí nastavení
+cs	Screen	Aplikace %ORIGIN% chce sdílet obsah vaší obrazovky.
+cs	SiteSettings	Nastavení webu
+cs	Stop	Ukončit sdílení
+cs	WindowManagement	Web %ORIGIN% chce spravovat okna na všech obrazovkách
+cy	Allow	Caniatáu
+cy	Appearance	Gwedd
+cy	Block	Rhwystro
+cy	Both	Mae %ORIGIN% eisiau defnyddio'ch camera a'ch meicroffon
+cy	Camera	Mae %ORIGIN% eisiau defnyddio'ch camera
+cy	Clipboard	Mae %ORIGIN% eisiau gweld testun a lluniau sydd wedi'u copïo i'r clipfwrdd
+cy	Dark	Tywyll
+cy	DeleteData	Dileu data pori
+cy	EntireScreen	Sgrîn gyfan
+cy	Find	&Chwilio...
+cy	IdleDetection	Mae %ORIGIN% eisiau gwybod pan fyddwch wrthi'n defnyddio'r ddyfais hon
+cy	Inspect	A&rchwilio
+cy	Light	Golau
+cy	Location	Mae %ORIGIN% eisiau defnyddio lleoliad eich cyfrifiadur
+cy	Mic	Mae %ORIGIN% eisiau defnyddio'ch meicroffon
+cy	MidiSysEx	Mae %ORIGIN% eisiau rheoli ac ailraglennu eich dyfeisiau MIDI
+cy	Print	&Argraffu...
+cy	Reset	Ailosod i'r thema ddiofyn
+cy	Screen	Mae %ORIGIN% eisiau rhannu cynnwys eich sgrîn.
+cy	SiteSettings	Gosodiadau gwefan
+cy	Stop	Stopio rhannu
+cy	WindowManagement	Mae %ORIGIN% eisiau rheoli ffenestri ar eich holl sgriniau
+da	Allow	Tillad
+da	Appearance	Udseende
+da	Block	Bloker
+da	Both	%ORIGIN% anmoder om at bruge dit kamera og din mikrofon
+da	Camera	%ORIGIN% anmoder om at bruge dit kamera
+da	Clipboard	%ORIGIN% vil gerne se tekst og billeder, der er kopieret til udklipsholderen
+da	Dark	Mørk
+da	DeleteData	Slet browserdata
+da	EntireScreen	Hele skærmen
+da	Find	&Find...
+da	IdleDetection	%ORIGIN% vil gerne vide, hvornår du aktivt bruger denne enhed
+da	Inspect	U&ndersøg
+da	Light	Lys
+da	Location	%ORIGIN% anmoder om at anvende computerens placering
+da	Mic	%ORIGIN% anmoder om at bruge din mikrofon
+da	MidiSysEx	%ORIGIN% anmoder om at styre og omprogrammere dine MIDI-enheder
+da	Print	&Udskriv...
+da	Reset	Nulstil til standard
+da	Screen	%ORIGIN% vil gerne dele indholdet på din skærm.
+da	SiteSettings	Websiteindstillinger
+da	Stop	Stop deling
+da	WindowManagement	%ORIGIN% vil administrere vinduer på alle dine skærme
+de	Allow	Zulassen
+de	Appearance	Darstellung
+de	Block	Blockieren
+de	Both	%ORIGIN% möchte deine Kamera und dein Mikrofon verwenden
+de	Camera	%ORIGIN% möchte deine Kamera verwenden
+de	Clipboard	%ORIGIN% möchte Texte und Bilder aus der Zwischenablage abrufen
+de	Dark	Dunkel
+de	DeleteData	Browserdaten löschen
+de	EntireScreen	Gesamter Bildschirm
+de	Find	&Suchen...
+de	IdleDetection	%ORIGIN% möchte Informationen zu deiner aktiven Nutzung dieses Geräts abrufen
+de	Inspect	Untersuchen
+de	Light	Hell
+de	Location	%ORIGIN% möchte den Standort deines Computers nutzen
+de	Mic	%ORIGIN% möchte dein Mikrofon verwenden
+de	MidiSysEx	%ORIGIN% möchte deine MIDI-Geräte steuern und neu programmieren
+de	Print	&Drucken...
+de	Reset	Auf Standardeinstellungen zurücksetzen
+de	Screen	%ORIGIN% möchte den Inhalt deines Bildschirms teilen.
+de	SiteSettings	Website-Einstellungen
+de	Stop	Freigabe beenden
+de	WindowManagement	%ORIGIN% möchte Fenster auf allen deinen Bildschirmen verwalten
+el	Allow	Επιτρέπεται
+el	Appearance	Εμφάνιση
+el	Block	Αποκλεισμός
+el	Both	Ο ιστότοπος %ORIGIN% επιθυμεί να χρησιμοποιήσει την κάμερα και το μικρόφωνο σας
+el	Camera	Ο ιστότοπος %ORIGIN% επιθυμεί να χρησιμοποιήσει την κάμερα σας
+el	Clipboard	Το %ORIGIN% θέλει να δει κείμενο και εικόνες που αντιγράφηκαν στο πρόχειρο
+el	Dark	Σκούρο
+el	DeleteData	Διαγραφή δεδομένων περιήγησης
+el	EntireScreen	Πλήρης οθόνη
+el	Find	&Εύρεση...
+el	IdleDetection	Ο ιστότοπος %ORIGIN% θέλει να γνωρίζει πότε χρησιμοποιείτε ενεργά αυτήν τη συσκευή
+el	Inspect	Έ&λεγχος
+el	Light	Φωτεινό
+el	Location	Ο ιστότοπος %ORIGIN% επιθυμεί να χρησιμοποιήσει την τοποθεσία του υπολογιστή σας
+el	Mic	Ο ιστότοπος %ORIGIN% επιθυμεί να χρησιμοποιήσει το μικρόφωνο σας
+el	MidiSysEx	Το %ORIGIN% θέλει να ελέγχει και να επαναπρογραμματίζει τις συσκευές MIDI
+el	Print	&Εκτύπωση...
+el	Reset	Επαναφορά προεπιλογής
+el	Screen	Η εφαρμογή %ORIGIN% θέλει να κάνει κοινή χρήση του περιεχομένου της οθόνης σας.
+el	SiteSettings	Ρυθμίσεις ιστότοπου
+el	Stop	Διακοπή κοινής χρήσης
+el	WindowManagement	Ο ιστότοπος %ORIGIN% θέλει να διαχειρίζεται τα παράθυρα σε όλες τις οθόνες σας
+en-GB	Allow	Allow
+en-GB	Appearance	Appearance
+en-GB	Block	Block
+en-GB	Both	%ORIGIN% wants to use your camera and microphone
+en-GB	Camera	%ORIGIN% wants to use your camera
+en-GB	Clipboard	%ORIGIN% wants to see text and images copied to the clipboard
+en-GB	Dark	Dark
+en-GB	DeleteData	Delete browsing data
+en-GB	EntireScreen	Entire screen
+en-GB	Find	&Find...
+en-GB	IdleDetection	%ORIGIN% wants to know when you're actively using this device
+en-GB	Inspect	I&nspect
+en-GB	Light	Light
+en-GB	Location	%ORIGIN% wants to use your computer's location
+en-GB	Mic	%ORIGIN% wants to use your microphone
+en-GB	MidiSysEx	%ORIGIN% wants to control and reprogramme your MIDI devices
+en-GB	Print	&Print...
+en-GB	Reset	Reset to default
+en-GB	Screen	%ORIGIN% wants to share the contents of your screen.
+en-GB	SiteSettings	Site settings
+en-GB	Stop	Stop sharing
+en-GB	WindowManagement	%ORIGIN% wants to manage windows on all your displays
+es	Allow	Permitir
+es	Appearance	Aspecto
+es	Block	Bloquear
+es	Both	%ORIGIN% quiere usar la cámara y el micrófono
+es	Camera	%ORIGIN% quiere usar la cámara
+es	Clipboard	%ORIGIN% quiere ver el texto y las imágenes que se hayan copiado en el portapapeles
+es	Dark	Oscuro
+es	DeleteData	Borrar datos de navegación
+es	EntireScreen	Toda la pantalla
+es	Find	&Buscar...
+es	IdleDetection	%ORIGIN% quiere detectar cuándo usas activamente este dispositivo
+es	Inspect	I&nspeccionar
+es	Light	Claro
+es	Location	%ORIGIN% quiere usar la ubicación de tu ordenador
+es	Mic	%ORIGIN% quiere usar el micrófono
+es	MidiSysEx	%ORIGIN% quiere controlar y reprogramar tus dispositivos MIDI
+es	Print	Im&primir...
+es	Reset	Restablecer predeterminado
+es	Screen	%ORIGIN% quiere compartir el contenido de tu pantalla.
+es	SiteSettings	Ajustes de los sitios web
+es	Stop	Dejar de compartir
+es	WindowManagement	%ORIGIN% quiere gestionar las ventanas en todas tus pantallas
+es-419	Allow	Permitir
+es-419	Appearance	Diseño
+es-419	Block	Bloquear
+es-419	Both	%ORIGIN% desea usar tu cámara y micrófono
+es-419	Camera	%ORIGIN% desea usar tu cámara
+es-419	Clipboard	%ORIGIN% desea ver el texto y las imágenes copiados en el portapapeles
+es-419	Dark	Oscuro
+es-419	DeleteData	Borrar datos de navegación
+es-419	EntireScreen	Pantalla completa
+es-419	Find	&Buscar
+es-419	IdleDetection	%ORIGIN% quiere saber en qué momento estás usando activamente este dispositivo
+es-419	Inspect	Inspeccionar
+es-419	Light	Claro
+es-419	Location	%ORIGIN% desea usar la ubicación de tu computadora
+es-419	Mic	%ORIGIN% desea usar tu micrófono
+es-419	MidiSysEx	%ORIGIN% quiere controlar y reprogramar tus dispositivos MIDI
+es-419	Print	Im&primir...
+es-419	Reset	Restablecer configuración de zoom predeterminada
+es-419	Screen	%ORIGIN% desea compartir el contenido de tu pantalla.
+es-419	SiteSettings	Configuración de sitios
+es-419	Stop	Dejar de compartir
+es-419	WindowManagement	%ORIGIN% quiere administrar las ventanas de todas tus pantallas
+et	Allow	Luba
+et	Appearance	Välimus
+et	Block	Blokeeri
+et	Both	%ORIGIN% soovib kasutada teie kaamerat ja mikrofoni
+et	Camera	%ORIGIN% soovib kasutada teie kaamerat
+et	Clipboard	%ORIGIN% soovib näha lõikelauale kopeeritud teksti ja kujutisi
+et	Dark	Tume
+et	DeleteData	Sirvimisandmete kustutamine
+et	EntireScreen	Kogu ekraan
+et	Find	&Otsi...
+et	IdleDetection	%ORIGIN% soovib teada, millal kasutate aktiivselt seda seadet
+et	Inspect	I&nspekteeri
+et	Light	Hele
+et	Location	%ORIGIN% soovib kasutada teie arvuti asukohta
+et	Mic	%ORIGIN% soovib kasutada teie mikrofoni
+et	MidiSysEx	%ORIGIN% soovib juhtida ja ümber programmeerida teie MIDI-seadmeid
+et	Print	&Prindi...
+et	Reset	Lähtesta vaikeseadetele
+et	Screen	%ORIGIN% soovib teie ekraanikuval olevat sisu jagada.
+et	SiteSettings	Saidi seaded
+et	Stop	Lõpeta jagamine
+et	WindowManagement	%ORIGIN% soovib kõikidel teie ekraanidel aknaid hallata.
+eu	Allow	Baimendu
+eu	Appearance	Itxura
+eu	Block	Blokeatu
+eu	Both	%ORIGIN% ostalariak zure kamera eta mikrofonoa erabili nahi ditu
+eu	Camera	%ORIGIN% webguneak kamera erabili nahi du
+eu	Clipboard	%ORIGIN% webguneak arbelean kopiatzen dituzun testuak eta irudiak ikusi nahi ditu
+eu	Dark	Iluna
+eu	DeleteData	Ezabatu arakatze-datuak
+eu	EntireScreen	Pantaila osoa
+eu	Find	&Bilatu…
+eu	IdleDetection	Gailua noiz erabiltzen ari zaren jakin nahi du %ORIGIN% webguneak
+eu	Inspect	I&kuskatu
+eu	Light	Argia
+eu	Location	%ORIGIN% webguneak ordenagailuaren kokapena erabili nahi du
+eu	Mic	%ORIGIN% webguneak mikrofonoa erabili nahi du
+eu	MidiSysEx	%ORIGIN% webguneak zure MIDI gailuak kontrolatu eta berriro programatu behar ditu
+eu	Print	In&primatu…
+eu	Reset	Berrezarri balio lehenetsiak
+eu	Screen	%ORIGIN% aplikazioak pantailan duzun edukia partekatu nahi du.
+eu	SiteSettings	Webgunearen ezarpenak
+eu	Stop	Utzi partekatzeari
+eu	WindowManagement	%ORIGIN% webguneak leihoak pantaila guztietan kudeatu behar ditu
+fa	Allow	اجازه دادن
+fa	Appearance	ظاهر
+fa	Block	مسدود کردن
+fa	Both	%ORIGIN% می‌خواهد از دوربین و میکروفن شما استفاده کند
+fa	Camera	%ORIGIN% می‌خواهد از دوربین شما استفاده کند
+fa	Clipboard	%ORIGIN% می‌خواهد به نوشتار و تصاویر کپی‌شده در بریده‌دان دسترسی پیدا کند
+fa	Dark	تاریک
+fa	DeleteData	حذف کردن داده‌های مرور
+fa	EntireScreen	کل صفحه‌نمایش
+fa	Find	&یافتن...
+fa	IdleDetection	%ORIGIN% می‌خواهد بداند چه زمانی به‌صورت فعال از این دستگاه استفاده می‌کنید
+fa	Inspect	بازرسی
+fa	Light	روشن
+fa	Location	%ORIGIN% می‌خواهد از موقعیت مکانی رایانه شما استفاده کند
+fa	Mic	%ORIGIN% می‌خواهد از میکروفن شما استفاده کند
+fa	MidiSysEx	‏%ORIGIN% می‌خواهد دستگاه‌های MIDI شما را کنترل و مجدداً برنامه‌ریزی کند
+fa	Print	&چاپ...
+fa	Reset	بازنشانی روی موارد پیش‌فرض
+fa	Screen	%ORIGIN% می‌خواهد محتوای صفحه‌نمایشتان را هم‌رسانی کند
+fa	SiteSettings	تنظیمات سایت
+fa	Stop	توقف هم‌رسانی
+fa	WindowManagement	‫%ORIGIN% می‌خواهد پنجره‌های همه نمایشگرهایتان را مدیریت کند
+fi	Allow	Salli
+fi	Appearance	Ulkoasu
+fi	Block	Estä
+fi	Both	%ORIGIN% haluaa käyttää kameraasi ja mikrofoniasi.
+fi	Camera	%ORIGIN% haluaa käyttää kameraasi.
+fi	Clipboard	%ORIGIN% haluaa nähdä leikepöydälle kopioidun tekstin ja kuvat.
+fi	Dark	Tumma
+fi	DeleteData	Poista selausdata
+fi	EntireScreen	Koko näyttö
+fi	Find	&Haku...
+fi	IdleDetection	%ORIGIN% haluaa tietää, kun käytät tätä laitetta aktiivisesti
+fi	Inspect	&Tarkista
+fi	Light	Vaalea
+fi	Location	%ORIGIN% haluaa käyttää tietokoneesi sijaintia.
+fi	Mic	%ORIGIN% haluaa käyttää mikrofoniasi.
+fi	MidiSysEx	%ORIGIN% haluaa ohjata ja uudelleenohjelmoida MIDI-laitteitasi
+fi	Print	Tulo&sta...
+fi	Reset	Palauta oletusarvo
+fi	Screen	%ORIGIN% haluaa jakaa näyttösi sisällön.
+fi	SiteSettings	Sivustoasetukset
+fi	Stop	Lopeta jakaminen
+fi	WindowManagement	%ORIGIN% haluaa hallinnoida ikkunoita kaikilla näytöillä
+fil	Allow	Payagan
+fil	Appearance	Hitsura
+fil	Block	I-block
+fil	Both	Gustong gamitin ng %ORIGIN% ang iyong camera at mikropono
+fil	Camera	Gustong gamitin ng %ORIGIN% ang iyong camera
+fil	Clipboard	Gustong makita ng %ORIGIN% ang text at mga larawang kinopya sa clipboard
+fil	Dark	Madilim
+fil	DeleteData	I-delete ang browsing data
+fil	EntireScreen	Buong screen
+fil	Find	&Hanapin...
+fil	IdleDetection	Gustong malaman ng %ORIGIN% kung kailan mo aktibong ginagamit ang device na ito
+fil	Inspect	Surii&n
+fil	Light	Maliwanag
+fil	Location	Gustong gamitin ng %ORIGIN% ang lokasyon ng iyong computer
+fil	Mic	Gustong gamitin ng %ORIGIN% ang iyong mikropono
+fil	MidiSysEx	Gustong kontrolin at i-reprogram ng %ORIGIN% ang iyong mga MIDI device
+fil	Print	&I-print...
+fil	Reset	I-reset sa default
+fil	Screen	Gustong ibahagi ng %ORIGIN% ang mga content ng iyong screen.
+fil	SiteSettings	Mga setting ng site
+fil	Stop	Ihinto ang pagbabahagi
+fil	WindowManagement	Gustong pamahalaan ng %ORIGIN% ang mga window sa lahat ng iyong screen
+fr	Allow	Autoriser
+fr	Appearance	Apparence
+fr	Block	Bloquer
+fr	Both	%ORIGIN% souhaite utiliser votre appareil photo et votre micro
+fr	Camera	%ORIGIN% souhaite utiliser votre caméra
+fr	Clipboard	%ORIGIN% souhaite voir le texte et les images copiés dans le presse-papiers
+fr	Dark	Sombre
+fr	DeleteData	Supprimer les données de navigation
+fr	EntireScreen	Tout l'écran
+fr	Find	&Rechercher...
+fr	IdleDetection	%ORIGIN% souhaite savoir quand vous utilisez activement cet appareil
+fr	Inspect	I&nspecter
+fr	Light	Clair
+fr	Location	%ORIGIN% souhaite utiliser la position de votre ordinateur
+fr	Mic	%ORIGIN% souhaite utiliser votre micro
+fr	MidiSysEx	%ORIGIN% souhaite contrôler et reprogrammer vos appareils MIDI
+fr	Print	Im&primer...
+fr	Reset	Rétablir le thème par défaut
+fr	Screen	%ORIGIN% souhaite partager le contenu de votre écran.
+fr	SiteSettings	Paramètres des sites
+fr	Stop	Arrêter le partage
+fr	WindowManagement	%ORIGIN% souhaite gérer les fenêtres sur tous vos écrans
+fr-CA	Allow	Autoriser
+fr-CA	Appearance	Apparence
+fr-CA	Block	Bloquer
+fr-CA	Both	L'hôte %ORIGIN% veut utiliser votre appareil photo et votre microphone
+fr-CA	Camera	%ORIGIN% veut utiliser votre caméra
+fr-CA	Clipboard	%ORIGIN% veut voir le texte et les images copiés dans le presse-papiers
+fr-CA	Dark	Sombre
+fr-CA	DeleteData	Supp. données de navigation
+fr-CA	EntireScreen	Plein écran
+fr-CA	Find	Rec&hercher...
+fr-CA	IdleDetection	%ORIGIN% veut savoir si vous êtes en train d'utiliser cet appareil
+fr-CA	Inspect	I&nspecter
+fr-CA	Light	Clair
+fr-CA	Location	L'URL %ORIGIN% veut utiliser la position de votre ordinateur
+fr-CA	Mic	L'hôte %ORIGIN% veut utiliser votre microphone
+fr-CA	MidiSysEx	%ORIGIN% souhaite contrôler et reprogrammer vos appareils MIDI
+fr-CA	Print	Im&primer...
+fr-CA	Reset	Rétablir la valeur par défaut
+fr-CA	Screen	%ORIGIN% veut partager le contenu de votre écran.
+fr-CA	SiteSettings	Paramètres des sites
+fr-CA	Stop	Arrêter le partage
+fr-CA	WindowManagement	%ORIGIN% veut gérer les fenêtres sur tous vos écrans
+gl	Allow	Permitir
+gl	Appearance	Aparencia
+gl	Block	Bloquear
+gl	Both	O host %ORIGIN% quere utilizar a túa cámara e o micrófono
+gl	Camera	O host %ORIGIN% quere utilizar a túa cámara
+gl	Clipboard	O URL %ORIGIN% quere ver o texto e as imaxes que se copian no portapapeis
+gl	Dark	Escuro
+gl	DeleteData	Eliminar datos navegación
+gl	EntireScreen	Pantalla completa
+gl	Find	&Buscar...
+gl	IdleDetection	%ORIGIN% quere saber se estás utilizando este dispositivo de maneira activa
+gl	Inspect	I&nspeccionar
+gl	Light	Claro
+gl	Location	O URL %ORIGIN% quere utilizar a localización do teu ordenador
+gl	Mic	O host %ORIGIN% quere usar o teu micrófono
+gl	MidiSysEx	%ORIGIN% quere controlar e volver programar os teus dispositivos MIDI
+gl	Print	&Imprimir...
+gl	Reset	Restablecer valores predeterminados
+gl	Screen	%ORIGIN% solicita que compartas o contido da túa pantalla.
+gl	SiteSettings	Configuración do sitio
+gl	Stop	Deixar de compartir
+gl	WindowManagement	%ORIGIN% quere xestionar as ventás en todas as pantallas
+gu	Allow	મંજૂરી આપો
+gu	Appearance	દેખાવ
+gu	Block	અવરોધિત કરો
+gu	Both	%ORIGIN% તમારા કૅમેરા અને માઇક્રોફોનનો ઉપયોગ કરવા માગે છે
+gu	Camera	%ORIGIN% તમારા કૅમેરાનો ઉપયોગ કરવા માગે છે
+gu	Clipboard	%ORIGIN% ક્લિપબોર્ડ પર કૉપિ કરેલી ટેક્સ્ટ અને છબીઓને જોવા માંગે છે
+gu	Dark	ડાર્ક
+gu	DeleteData	બ્રાઉઝિંગ ડેટા ડિલીટ કરો
+gu	EntireScreen	સમગ્ર સ્ક્રીન
+gu	Find	&શોધો...
+gu	IdleDetection	%ORIGIN% જાણવા માગે છે કે તમે સક્રિય રૂપે આ ડિવાઇસનો ઉપયોગ ક્યારે કરો છો
+gu	Inspect	ત&પાસ કરો
+gu	Light	લાઇટ
+gu	Location	%ORIGIN% તમારા કમ્પ્યુટરનાં સ્થાનનો ઉપયોગ કરવા માગે છે
+gu	Mic	%ORIGIN% તમારા માઇક્રોફોનનો ઉપયોગ કરવા માગે છે
+gu	MidiSysEx	%ORIGIN% તમારા MIDI ડિવાઇસ નિયંત્રિત કરવા અને ફરીથી પ્રોગ્રામ કરવા માગે છે
+gu	Print	&છાપો...
+gu	Reset	ડિફૉલ્ટ પર રીસેટ કરો
+gu	Screen	%ORIGIN% તમારી સ્ક્રીન પરનું કન્ટેન્ટ શેર કરવા માગે છે.
+gu	SiteSettings	સાઇટ સેટિંગ
+gu	Stop	શેર કરવાનું રોકો
+gu	WindowManagement	%ORIGIN% તમારા બધા ડિસ્પ્લે પર વિન્ડો મેનેજ કરવા માગે છે
+hi	Allow	अनुमति दें
+hi	Appearance	दिखने का तरीका
+hi	Block	ब्लॉक करें
+hi	Both	%ORIGIN% आपके कैमरा और माइक्रोफ़ोन का उपयोग करना चाहता है
+hi	Camera	%ORIGIN% को आपके कैमरे का इस्तेमाल करना है
+hi	Clipboard	%ORIGIN% वे लेख और इमेज देखना चाहता है जिन्हें क्लिपबोर्ड पर कॉपी किया गया है
+hi	Dark	गहरे रंग वाला मोड
+hi	DeleteData	ब्राउज़िंग डेटा मिटाएं
+hi	EntireScreen	पूरी स्क्रीन
+hi	Find	&ढूंढें...
+hi	IdleDetection	%ORIGIN% को यह जानना है कि आप इस डिवाइस का इस्तेमाल कब करते हैं
+hi	Inspect	नि&रीक्षण करें
+hi	Light	हल्के रंग वाला मोड
+hi	Location	%ORIGIN% आपके कंप्यूटर के स्थान का उपयोग करना चाहता है
+hi	Mic	%ORIGIN% वेबसाइट आपके माइक्रोफ़ोन का इस्तेमाल करना चाहती है
+hi	MidiSysEx	%ORIGIN%, आपके एमआईडीआई डिवाइसों को कंट्रोल और फिर से प्रोग्राम करना चाहता है
+hi	Print	&प्रिंट करें...
+hi	Reset	डिफ़ॉल्ट पर रीसेट करें
+hi	Screen	%ORIGIN% आपकी स्क्रीन पर मौजूद कॉन्टेंट शेयर करना चाहता है.
+hi	SiteSettings	साइट सेटिंग
+hi	Stop	शेयर करना बंद करें
+hi	WindowManagement	%ORIGIN% को आपके सभी डिसप्ले पर विंडो मैनेज करने की अनुमति चाहिए
+hr	Allow	Dopusti
+hr	Appearance	Prikaz
+hr	Block	Blokiraj
+hr	Both	%ORIGIN% želi upotrijebiti vašu kameru i mikrofon
+hr	Camera	%ORIGIN% želi upotrijebiti vašu kameru
+hr	Clipboard	%ORIGIN% želi vidjeti tekst i slike kopirane u međuspremnik
+hr	Dark	Tamno
+hr	DeleteData	Izbriši podatke o pregledavanju
+hr	EntireScreen	Cijeli zaslon
+hr	Find	&Traži...
+hr	IdleDetection	%ORIGIN% želi znati kad aktivno upotrebljavate ovaj uređaj
+hr	Inspect	P&rovjeri
+hr	Light	Svijetlo
+hr	Location	%ORIGIN% želi upotrijebiti lokaciju vašeg računala
+hr	Mic	%ORIGIN% želi upotrijebiti vaš mikrofon
+hr	MidiSysEx	Web-lokacija %ORIGIN% želi upravljati vašim MIIDI uređajima i reprogramirati ih
+hr	Print	&Ispis...
+hr	Reset	Vrati na zadano
+hr	Screen	%ORIGIN% želi dijeliti sadržaj vašeg zaslona.
+hr	SiteSettings	Postavke web-lokacije
+hr	Stop	Zaustavi dijeljenje
+hr	WindowManagement	%ORIGIN% želi upravljati prozorima na svim zaslonima
+hu	Allow	Engedélyezés
+hu	Appearance	Megjelenés
+hu	Block	Letiltás
+hu	Both	A(z) %ORIGIN% webhely használni szeretné a kamerát és a mikrofont
+hu	Camera	A(z) %ORIGIN% webhely használni szeretné a kamerát
+hu	Clipboard	A(z) %ORIGIN% webhely szeretné megtekinteni a vágólapra másolt szövegeket és képeket
+hu	Dark	Sötét
+hu	DeleteData	Böngészési adatok törlése
+hu	EntireScreen	Teljes képernyő
+hu	Find	&Keresés...
+hu	IdleDetection	A(z) %ORIGIN% tudni szeretné, hogy Ön mikor használja aktívan ezt az eszközt
+hu	Inspect	&Vizsgálat
+hu	Light	Világos
+hu	Location	A(z) %ORIGIN% webhely a számítógép helyadatait szeretné használni
+hu	Mic	A(z) %ORIGIN% használni szeretné a mikrofont
+hu	MidiSysEx	A(z) %ORIGIN% vezérelni és újraprogramozni szeretné az Ön MIDI-eszközeit
+hu	Print	&Nyomtatás...
+hu	Reset	Visszaállítás az alapértékre
+hu	Screen	A(z) %ORIGIN% szeretné megosztani a képernyő tartalmát.
+hu	SiteSettings	Webhelybeállítások
+hu	Stop	Megosztás leállítása
+hu	WindowManagement	A(z) %ORIGIN% kezelni akarja az ablakokat az összes képernyőn
+hy	Allow	Թույլ տալ
+hy	Appearance	Արտաքին տեսք
+hy	Block	Արգելափակել
+hy	Both	%ORIGIN% կայքն ուզում է օգտագործել տեսախցիկն ու խոսափողը
+hy	Camera	%ORIGIN% կայքն ուզում է օգտագործել ձեր տեսախցիկը
+hy	Clipboard	%ORIGIN% կայքն ուզում է տեսնել սեղմատախտակին պատճենված տեքստն ու պատկերները
+hy	Dark	Մուգ
+hy	DeleteData	Ջնջել այցելությունները
+hy	EntireScreen	Ամբողջ էկրանը
+hy	Find	&Գտնել…
+hy	IdleDetection	%ORIGIN% կայքն ուզում է տեղեկանալ, երբ դուք ակտիվորեն օգտագործում եք այս սարքը
+hy	Inspect	Ստուգել
+hy	Light	Բաց
+hy	Location	%ORIGIN% կայքն ուզում է օգտագործել ձեր համակարգչի տեղադրությունը
+hy	Mic	%ORIGIN% կայքն ուզում է օգտագործել ձեր խոսափողը
+hy	MidiSysEx	%ORIGIN% կայքն ուզում է կառավարել և վերածրագրավորել ձեր MIDI սարքերը
+hy	Print	&Տպել…
+hy	Reset	Վերադարձ կանխադրվածին
+hy	Screen	%ORIGIN% հավելվածն ուզում է կիսվել ձեր էկրանի բովանդակությամբ։
+hy	SiteSettings	Կայքի կարգավորումներ
+hy	Stop	Դադարեցնել համօգտագործումը
+hy	WindowManagement	%ORIGIN% կայքը խնդրում է ձեր բոլոր էկրանների պատուհանները կառավարելու թույլտվություն
+id	Allow	Izinkan
+id	Appearance	Tampilan
+id	Block	Blokir
+id	Both	%ORIGIN% ingin menggunakan kamera dan mikrofon Anda
+id	Camera	%ORIGIN% ingin menggunakan kamera Anda
+id	Clipboard	%ORIGIN% ingin melihat teks dan gambar yang disalin ke papan klip
+id	Dark	Gelap
+id	DeleteData	Hapus data penjelajahan
+id	EntireScreen	Seluruh layar
+id	Find	&Temukan...
+id	IdleDetection	%ORIGIN% ingin mengetahui saat Anda aktif menggunakan perangkat ini
+id	Inspect	I&nspeksi
+id	Light	Terang
+id	Location	%ORIGIN% ingin menggunakan lokasi komputer Anda
+id	Mic	%ORIGIN% ingin menggunakan mikrofon Anda
+id	MidiSysEx	%ORIGIN% ingin mengontrol dan memprogram ulang perangkat MIDI Anda
+id	Print	&Cetak...
+id	Reset	Reset ke default
+id	Screen	%ORIGIN% ingin membagikan konten layar Anda.
+id	SiteSettings	Setelan situs
+id	Stop	Hentikan berbagi
+id	WindowManagement	%ORIGIN% ingin mengelola jendela di semua layar
+is	Allow	Leyfa
+is	Appearance	Útlit
+is	Block	Setja á bannlista
+is	Both	%ORIGIN% vill fá að nota myndavélina og hljóðnemann
+is	Camera	%ORIGIN% vill fá að nota myndavélina
+is	Clipboard	%ORIGIN% vill sjá texta og myndir sem þú afritar á klippiborðið.
+is	Dark	Dökkt
+is	DeleteData	Eyða vefskoðunargögnum
+is	EntireScreen	Allur skjárinn
+is	Find	&Finna...
+is	IdleDetection	%ORIGIN% vill vita hvenær þú notar þetta tæki
+is	Inspect	S&koða
+is	Light	Ljóst
+is	Location	%ORIGIN% vill fá að nota staðsetningu tölvunnar
+is	Mic	%ORIGIN% vill fá að nota hljóðnemann
+is	MidiSysEx	%ORIGIN% vill stjórna og endurforrita MIDI-tækin þín
+is	Print	&Prenta...
+is	Reset	Endurstilla á sjálfgefið
+is	Screen	%ORIGIN% vill deila því sem er á skjánum hjá þér.
+is	SiteSettings	Vefsvæðastillingar
+is	Stop	Hætta að deila
+is	WindowManagement	%ORIGIN% vill stjórna gluggum á öllum skjám
+it	Allow	Consenti
+it	Appearance	Aspetto
+it	Block	Blocca
+it	Both	%ORIGIN% vuole usare la fotocamera e il microfono
+it	Camera	%ORIGIN% vuole usare la fotocamera
+it	Clipboard	%ORIGIN% vuole leggere il testo e le immagini copiati negli appunti
+it	Dark	Scuro
+it	DeleteData	Elimina dati navigazione
+it	EntireScreen	Intero schermo
+it	Find	&Trova...
+it	IdleDetection	%ORIGIN% vuole sapere quando usi attivamente questo dispositivo
+it	Inspect	I&speziona
+it	Light	Chiaro
+it	Location	%ORIGIN% vuole usare la posizione del computer
+it	Mic	%ORIGIN% vuole usare il microfono
+it	MidiSysEx	%ORIGIN% vuole controllare e riprogrammare i tuoi dispositivi MIDI
+it	Print	&Stampa...
+it	Reset	Ripristina impostazioni predefinite
+it	Screen	%ORIGIN% vuole condividere i contenuti del tuo schermo.
+it	SiteSettings	Impostazioni sito
+it	Stop	Interrompi condivisione
+it	WindowManagement	Il sito %ORIGIN% vuole gestire le finestre su tutti i tuoi display
+iw	Allow	זה בסדר
+iw	Appearance	מראה
+iw	Block	חסימה
+iw	Both	%ORIGIN% רוצה להשתמש במצלמה ובמיקרופון שלך
+iw	Camera	%ORIGIN% רוצה להשתמש במצלמה שלך
+iw	Clipboard	%ORIGIN% רוצה גישה אל טקסט ותמונות שהועתקו אל לוח העריכה.
+iw	Dark	כהה
+iw	DeleteData	מחיקת נתוני הגלישה
+iw	EntireScreen	כל המסך
+iw	Find	&חיפוש...
+iw	IdleDetection	האתר %ORIGIN% מבקש לדעת מתי המכשיר הזה משמש אותך באופן פעיל
+iw	Inspect	&בדיקה
+iw	Light	בהיר
+iw	Location	%ORIGIN% רוצה להשתמש במיקום המחשב שלך
+iw	Mic	%ORIGIN% רוצה להשתמש במיקרופון שלך
+iw	MidiSysEx	‏נשלחה מהכתובת %ORIGIN% בקשה לשלוט במכשירי ה-MIDI ולתכנת אותם מחדש.
+iw	Print	הדפסה…
+iw	Reset	איפוס לברירת המחדל
+iw	Screen	האפליקציה %ORIGIN% מבקשת הרשאה לשתף את המסך שלך.
+iw	SiteSettings	הגדרות לאתרים
+iw	Stop	הפסקת שיתוף
+iw	WindowManagement	האתר %ORIGIN% מבקש הרשאה לנהל את החלונות בכל המסכים
+ja	Allow	許可する
+ja	Appearance	デザイン
+ja	Block	ブロック
+ja	Both	%ORIGIN% から、カメラとマイクの使用許可を求められています
+ja	Camera	%ORIGIN% がカメラの使用許可を求めています
+ja	Clipboard	%ORIGIN% が、クリップボードにコピーされているテキストや画像にアクセスする許可を求めています
+ja	Dark	ダーク
+ja	DeleteData	閲覧履歴データを削除
+ja	EntireScreen	画面全体
+ja	Find	検索(&F)...
+ja	IdleDetection	%ORIGIN% がこのデバイスのアクティブ状態の検出を求めています
+ja	Inspect	検証(&I)
+ja	Light	ライト
+ja	Location	%ORIGIN% から、パソコンの現在地情報の使用許可を求められています
+ja	Mic	%ORIGIN% がマイクの使用許可を求めています
+ja	MidiSysEx	%ORIGIN% が MIDI デバイスの操作と再プログラムをリクエストしています
+ja	Print	印刷(&P)...
+ja	Reset	デフォルトに戻す
+ja	Screen	%ORIGIN% が画面コンテンツの共有をリクエストしています。
+ja	SiteSettings	サイトの設定
+ja	Stop	共有を停止
+ja	WindowManagement	%ORIGIN% が全ディスプレイのウィンドウ管理をリクエストしています
+ka	Allow	დაშვება
+ka	Appearance	გაფორმება
+ka	Block	დაბლოკვა
+ka	Both	%ORIGIN% ითხოვს თქვენი კამერისა და მიკროფონის გამოყენების ნებართვას
+ka	Camera	%ORIGIN% ითხოვს თქვენი კამერის გამოყენების ნებართვას
+ka	Clipboard	%ORIGIN% ითხოვს გაცვლის ბუფერში კოპირებული ტექსტისა და სურათების ნახვას
+ka	Dark	მუქი
+ka	DeleteData	დათვალ. მონაცემების წაშლა
+ka	EntireScreen	მთელი ეკრანი
+ka	Find	ძ&ებნა…
+ka	IdleDetection	%ORIGIN% ითხოვს ნებართვას, რომ იცოდეს, როდის იყენებთ აქტიურად ამ მოწყობილობას
+ka	Inspect	შ&ემოწმება
+ka	Light	ღია
+ka	Location	%ORIGIN% ითხოვს თქვენი კომპიუტერის მდებარეობის გამოყენების ნებართვას
+ka	Mic	%ORIGIN% ითხოვს თქვენი მიკროფონის გამოყენების ნებართვას
+ka	MidiSysEx	%ORIGIN%-ს სურს, მართოს და გადააპროგრამოს თქვენი MIDI-მოწყობილობები
+ka	Print	&ბეჭდვა…
+ka	Reset	დააბრუნეთ ნაგულისხმევზე
+ka	Screen	%ORIGIN%-ს სურს თქვენს ეკრანზე არსებული კონტენტის გაზიარება.
+ka	SiteSettings	საიტის პარამეტრები
+ka	Stop	შეწყვიტეთ გაზიარება
+ka	WindowManagement	%ORIGIN%-ს სურს თქვენს ყველა ეკრანზე ფანჯრების მართვა
+kk	Allow	Рұқсат беру
+kk	Appearance	Көрініс
+kk	Block	Блоктау
+kk	Both	%ORIGIN% хосты камераңыз бен микрофоныңызды пайдаланғысы келеді
+kk	Camera	%ORIGIN% хосты камераңызды пайдаланғысы келеді
+kk	Clipboard	%ORIGIN% беті буферге көшірілген мәтін мен кескіндерді көргісі келеді
+kk	Dark	Қараңғы
+kk	DeleteData	Браузер деректерін жою
+kk	EntireScreen	Бүкіл экран
+kk	Find	&Табу…
+kk	IdleDetection	%ORIGIN% сіз құрылғыны қашан белсенді пайдаланатыныңыз туралы білгісі келеді.
+kk	Inspect	Т&ексеру
+kk	Light	Жарық
+kk	Location	%ORIGIN% компьютеріңіздің орналасқан жер деректерін пайдаланғысы келеді
+kk	Mic	%ORIGIN% хосты микрофоныңызды пайдаланғысы келеді
+kk	MidiSysEx	%ORIGIN% MIDI құрылғыларын басқаруды және қайта бағдарламалауды қалайды
+kk	Print	&Басып шығару…
+kk	Reset	Әдепкі параметрлерге қайта орнату
+kk	Screen	%ORIGIN% қолданбасы экраныңыздағы контентті бөліскісі келеді.
+kk	SiteSettings	Сайт параметрлері
+kk	Stop	Бөлісуді тоқтату
+kk	WindowManagement	%ORIGIN% барлық дисплейде терезелерді басқарғысы келеді
+km	Allow	អនុញ្ញាត
+km	Appearance	ការបង្ហាញខ្លួន
+km	Block	ទប់ស្កាត់
+km	Both	%ORIGIN% ចង់ប្រើកាមេរ៉ា និងមីក្រូហ្វូនរបស់អ្នក
+km	Camera	%ORIGIN% ចង់ប្រើ​កាមេរ៉ា​របស់អ្នក
+km	Clipboard	%ORIGIN% ចង់​មើល​អត្ថបទ និង​រូបភាព​ដែល​បាន​ចម្លង​ទៅអង្គចងចាំ
+km	Dark	ងងឹត
+km	DeleteData	លុប​ទិន្នន័យរុករក
+km	EntireScreen	អេក្រង់ទាំងមូល
+km	Find	ស្វែងរក...
+km	IdleDetection	%ORIGIN% ចង់ដឹងអំពីពេលវេលាដែល​អ្នកកំពុងប្រើ​ឧបករណ៍នេះយ៉ាងសកម្ម
+km	Inspect	ធ្វើការត្រួតពិនិត្យ
+km	Light	ភ្លឺ
+km	Location	%ORIGIN% ចង់ប្រើ​ទីតាំង​កុំព្យូទ័រ​របស់អ្នក
+km	Mic	%ORIGIN% ចង់​ប្រើ​មីក្រូហ្វូន​របស់អ្នក
+km	MidiSysEx	%ORIGIN% ចង់គ្រប់គ្រង និង​សរសេរកម្មវិធី​ឧបករណ៍ MIDI របស់អ្នក​ឡើងវិញ
+km	Print	បោះពុម្ព...
+km	Reset	កំណត់ទៅលំនាំដើមឡើងវិញ
+km	Screen	%ORIGIN% ចង់ចែករំលែក​ខ្លឹមសារ​នៅលើ​អេក្រង់របស់អ្នក។
+km	SiteSettings	ការកំណត់គេហទំព័រ
+km	Stop	ឈប់ចែករំលែក
+km	WindowManagement	%ORIGIN% ចង់​គ្រប់គ្រង​វិនដូ​នៅលើ​ផ្ទាំងអេក្រង់​ទាំងអស់​របស់អ្នក
+kn	Allow	ಅನುಮತಿಸಿ
+kn	Appearance	ಗೋಚರತೆ
+kn	Block	ನಿರ್ಬಂಧಿಸು
+kn	Both	%ORIGIN% ನಿಮ್ಮ ಕ್ಯಾಮರಾ ಮತ್ತು ಮೈಕ್ರೊಫೋನ್ ಬಳಸಲು ಬಯಸುತ್ತದೆ
+kn	Camera	%ORIGIN% ನಿಮ್ಮ ಕ್ಯಾಮರಾವನ್ನು ಬಳಸಲು ಬಯಸುತ್ತದೆ
+kn	Clipboard	ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿರುವ ಪಠ್ಯ ಮತ್ತು ಚಿತ್ರಗಳನ್ನು %ORIGIN% ನೋಡಬಯಸುತ್ತದೆ
+kn	Dark	ಡಾರ್ಕ್
+kn	DeleteData	ಬ್ರೌಸಿಂಗ್ ಡೇಟಾವನ್ನು ಅಳಿಸಿ
+kn	EntireScreen	ಸಂಪೂರ್ಣ ಸ್ಕ್ರೀನ್
+kn	Find	&ಹುಡುಕು...
+kn	IdleDetection	ನೀವು ಈ ಸಾಧನವನ್ನು ಸಕ್ರಿಯವಾಗಿ ಬಳಸುತ್ತಿರುವಾಗ %ORIGIN% ನಿಮ್ಮ ಉಪಸ್ಥಿತಿಯ ಕುರಿತು ತಿಳಿದುಕೊಳ್ಳಲು ಬಯಸುತ್ತದೆ
+kn	Inspect	ಪ&ರಿಶೀಲಿಸಿ
+kn	Light	ಲೈಟ್
+kn	Location	%ORIGIN% ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನ ಸ್ಥಳವನ್ನು ಬಳಸಲು ಬಯಸುತ್ತದೆ
+kn	Mic	%ORIGIN% ನಿಮ್ಮ ಮೈಕ್ರೊಫೋನ್ ಅನ್ನು ಬಳಸಲು ಬಯಸುತ್ತದೆ
+kn	MidiSysEx	%ORIGIN% ನಿಮ್ಮ MIDI ಸಾಧನಗಳನ್ನು ನಿಯಂತ್ರಿಸಲು ಮತ್ತು ಮರು ಪ್ರೋಗ್ರಾಂ ಮಾಡಲು ಬಯಸುತ್ತಿದೆ
+kn	Print	&ಮುದ್ರಿಸಿ...
+kn	Reset	ಡೀಫಾಲ್ಟ್‌ಗೆ ಮರುಹೊಂದಿಸಿ
+kn	Screen	ನಿಮ್ಮ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿರುವ ವಿಷಯಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲು %ORIGIN% ಬಯಸುತ್ತದೆ.
+kn	SiteSettings	ಸೈಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು
+kn	Stop	ಹಂಚಿಕೆಯನ್ನು ನಿಲ್ಲಿಸಿ
+kn	WindowManagement	ನಿಮ್ಮ ಎಲ್ಲಾ ಡಿಸ್ಪ್ಲೇಗಳಲ್ಲಿ ವಿಂಡೋಗಳನ್ನು ನಿರ್ವಹಿಸಲು %ORIGIN% ನಿಮಗೆ ಅನುಮತಿಸಲಾಗಿದೆ
+ko	Allow	허용
+ko	Appearance	디자인
+ko	Block	차단
+ko	Both	%ORIGIN%에서 카메라와 마이크를 사용하려고 합니다.
+ko	Camera	%ORIGIN%에서 카메라에 액세스하려고 합니다
+ko	Clipboard	%ORIGIN%에서 클립보드에 복사된 텍스트 및 이미지를 확인하려고 합니다.
+ko	Dark	어둡게
+ko	DeleteData	인터넷 사용 기록 삭제
+ko	EntireScreen	전체 화면
+ko	Find	찾기(&F)...
+ko	IdleDetection	사용자가 현재 기기를 사용 중인지 %ORIGIN%에서 알고자 합니다.
+ko	Inspect	검사(&N)
+ko	Light	밝게
+ko	Location	%ORIGIN%에서 내 컴퓨터의 위치에 액세스하려고 합니다
+ko	Mic	%ORIGIN%에서 마이크를 사용하려고 합니다
+ko	MidiSysEx	%ORIGIN%에서 MIDI 기기를 제어하고 다시 프로그래밍하려고 합니다
+ko	Print	인쇄(&P)
+ko	Reset	기본 설정으로 돌아가기
+ko	Screen	%ORIGIN% 앱이 내 화면의 콘텐츠를 공유하려고 합니다.
+ko	SiteSettings	사이트 설정
+ko	Stop	공유 중지
+ko	WindowManagement	%ORIGIN%에서 모든 디스플레이의 창을 관리하려고 합니다.
+ky	Allow	Ооба
+ky	Appearance	Көрүнүш
+ky	Block	Бөгөттөө
+ky	Both	%ORIGIN% камера менен микрофонуңузду колдонгону жатат
+ky	Camera	%ORIGIN% камераңызды колдонгону жатат
+ky	Clipboard	%ORIGIN% алмашуу буферине көчүрүлгөн текстти жана сүрөттөрдү көргөнү жатат
+ky	Dark	Караңгы
+ky	DeleteData	Серептөө дайындарын өчүрүү
+ky	EntireScreen	Бүтүндөй экран
+ky	Find	&Табуу…
+ky	IdleDetection	%ORIGIN% түзмөктү активдүү колдонуп жаткан учур тууралуу билгиси келип жатат
+ky	Inspect	И&зилдөө
+ky	Light	Жарык
+ky	Location	%ORIGIN% компьютериңиздин жайгашуусун пайдаланганы жатат
+ky	Mic	%ORIGIN% микрофонуңузду колдонгону жатат
+ky	MidiSysEx	%ORIGIN% MIDI түзмөктөрүңүздү көзөмөлдөп, аларды кайра программалаганы жатат
+ky	Print	&Басып чыгаруу…
+ky	Reset	Демейкиге кайтаруу
+ky	Screen	%ORIGIN% колдонмосу экраныңыздагы мазмундарды бөлүшкүсү келет.
+ky	SiteSettings	Сайт параметрлери
+ky	Stop	Бөлүшүүнү токтотуу
+ky	WindowManagement	%ORIGIN% бардык экрандардагы терезелерди тескегиси келет
+lo	Allow	ອະ​ນຸ​ຍາດ​
+lo	Appearance	ລັກສະນະ​ພາຍ​ນອກ
+lo	Block	ບລັອກ
+lo	Both	%ORIGIN% ຕ້ອງການໃຊ້ໂທລະສັບ ແລະ ໄມໂຄຣໂຟນຂອງທ່ານ
+lo	Camera	%ORIGIN% ຕ້ອງການໃຊ້ກ້ອງຖ່າຍຮູບຂອງທ່ານ
+lo	Clipboard	%ORIGIN% ຕ້ອງການເຫັນຂໍ້ຄວາມ ແລະ ຮູບພາບທີ່ສຳເນົາໄວ້ໃນຄລິບບອດ
+lo	Dark	ມືດ
+lo	DeleteData	ລຶບຂໍ້ມູນການທ່ອງເວັບ
+lo	EntireScreen	ທັງໜ້າຈໍ
+lo	Find	ຊອກຫາ...
+lo	IdleDetection	%ORIGIN% ຕ້ອງການຮູ້ເມື່ອທ່ານກຳລັງໃຊ້ອຸປະກອນນີ້ຢູ່
+lo	Inspect	ກວດ​ກາ
+lo	Light	ໜ້ອຍ
+lo	Location	%ORIGIN% ຕ້ອງການໃຊ້ສະຖານທີ່ຂອງຄອມພິວເຕີຂອງທ່ານ
+lo	Mic	%ORIGIN% ຕ້ອງການໃຊ້ໄມໂຄຣໂຟນຂອງທ່ານ
+lo	MidiSysEx	%ORIGIN% ຕ້ອງການຄວບຄຸມ ແລະ ຕັ້ງໂປຣແກຣມໃໝ່ໃນອຸປະກອນ MIDI ຂອງທ່ານ
+lo	Print	ພິມ...
+lo	Reset	ຕັ້ງຄ່າເປັນມາດຕະຖານຄືນໃໝ່
+lo	Screen	%ORIGIN% ຕ້ອງການແບ່ງປັນເນື້ອຫາໜ້າຈໍຂອງທ່ານ.
+lo	SiteSettings	ການຕັ້ງຄ່າເວັບໄຊທ໌
+lo	Stop	ຢຸດການແຊຣ໌
+lo	WindowManagement	%ORIGIN% ຕ້ອງການຈັດການໜ້າຈໍຕ່າງໆຢູ່ຈໍສະແດງຜົນທັງໝົດຂອງທ່ານ
+lt	Allow	Leisti
+lt	Appearance	Išvaizda
+lt	Block	Blokuoti
+lt	Both	%ORIGIN% nori naudoti kamerą ir mikrofoną
+lt	Camera	%ORIGIN% nori naudoti fotoaparatą
+lt	Clipboard	%ORIGIN% nori matyti tekstą ir vaizdus, nukopijuotus į iškarpinę
+lt	Dark	Tamsu
+lt	DeleteData	Ištrinti naršymo duomenis
+lt	EntireScreen	Visas ekranas
+lt	Find	Rasti...
+lt	IdleDetection	%ORIGIN% nori žinoti, kada aktyviai naudojate šį įrenginį
+lt	Inspect	A&pžiūrėti
+lt	Light	Šviesu
+lt	Location	%ORIGIN% nori naudoti kompiuterio vietovę
+lt	Mic	%ORIGIN% nori naudoti mikrofoną
+lt	MidiSysEx	%ORIGIN% nori valdyti ir iš naujo suprogramuoti MIDI įrenginius
+lt	Print	&Spausdinti...
+lt	Reset	Nustatyti iš naujo numatytąjį
+lt	Screen	„%ORIGIN%“ nori bendrinti ekrano turinį.
+lt	SiteSettings	Svetainės nustatymai
+lt	Stop	Nebebendrinti
+lt	WindowManagement	%ORIGIN% nori tvarkyti langus visuose ekranuose
+lv	Allow	Atļaut
+lv	Appearance	Izskats
+lv	Block	Bloķēt
+lv	Both	%ORIGIN% vēlas lietot jūsu kameru un mikrofonu.
+lv	Camera	Vietnē %ORIGIN% tiek pieprasīta atļauja lietot jūsu kameru.
+lv	Clipboard	Vietne %ORIGIN% vēlas skatīt starpliktuvē kopēto tekstu un attēlus.
+lv	Dark	Tumšais
+lv	DeleteData	Dzēst pārlūkošanas datus
+lv	EntireScreen	Viss ekrāns
+lv	Find	&Atrast...
+lv	IdleDetection	Vietne %ORIGIN% vēlas zināt, kad jūs aktīvi lietojat šo ierīci
+lv	Inspect	Pārbaudīt
+lv	Light	Gaišais
+lv	Location	Vietnē %ORIGIN% tiek pieprasīta atļauja izmantot jūsu datora atrašanās vietu.
+lv	Mic	Vietnē %ORIGIN% tiek pieprasīta atļauja lietot jūsu mikrofonu.
+lv	MidiSysEx	Vietnē %ORIGIN% tiek pieprasīta atļauja kontrolēt un pārprogrammēt jūsu MIDI ierīces
+lv	Print	Drukāt...
+lv	Reset	Atiestatīt noklusējuma iestatījumus
+lv	Screen	%ORIGIN% vēlas kopīgot jūsu ekrāna saturu.
+lv	SiteSettings	Vietnes iestatījumi
+lv	Stop	Pārtraukt kopīgošanu
+lv	WindowManagement	Vietne %ORIGIN% pieprasa atļauju pārvaldīt logus visos jūsu displejos
+mk	Allow	Дозволи
+mk	Appearance	Изглед
+mk	Block	Блокирај
+mk	Both	%ORIGIN% сака да ги користи вашата камера и микрофон
+mk	Camera	%ORIGIN% сака да ја користи вашата камера
+mk	Clipboard	%ORIGIN% сака да гледа текст и слики копирани на привремената меморија
+mk	Dark	Темен
+mk	DeleteData	Избришете го прелистувањето
+mk	EntireScreen	Цел екран
+mk	Find	&Најди...
+mk	IdleDetection	%ORIGIN% сака да знае кога активно го користите уредов
+mk	Inspect	Провери&
+mk	Light	Светол
+mk	Location	%ORIGIN% сака да ја користи локацијата на вашиот компјутер
+mk	Mic	%ORIGIN% сака да го користи вашиот микрофон
+mk	MidiSysEx	%ORIGIN% сака да ги контролира и репрограмира вашите MIDI-уреди
+mk	Print	&Печати...
+mk	Reset	Ресетирај на стандардна вредност
+mk	Screen	%ORIGIN% сака да ги сподели содржините од вашиот екран.
+mk	SiteSettings	Поставки на локација
+mk	Stop	Запри споделување
+mk	WindowManagement	%ORIGIN% сака да управува со прозорците на сите ваши екрани
+ml	Allow	അനുവദിക്കൂ
+ml	Appearance	കാഴ്ച്ച
+ml	Block	തടയുക
+ml	Both	നിങ്ങളുടെ ക്യാമറയും മൈക്രോഫോണും ഉപയോഗിക്കാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Camera	നിങ്ങളുടെ ക്യാമറ ഉപയോഗിക്കാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Clipboard	ക്ലിപ്പ്‌ബോർഡിലേക്ക് പകർത്തിയിട്ടുള്ള ടെക്‌സ്റ്റും ചിത്രങ്ങളും കാണാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Dark	ഡാർക്ക്
+ml	DeleteData	ബ്രൗസിംഗ് ഡാറ്റ ഇല്ലാതാക്കൂ
+ml	EntireScreen	മുഴുവൻ സ്‌ക്രീൻ
+ml	Find	&കണ്ടെത്തുക...
+ml	IdleDetection	നിങ്ങൾ ഈ ഉപകരണം സജീവമായി ഉപയോഗിക്കുന്നത് അറിയാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Inspect	പരിശോധിക്കുക
+ml	Light	ലൈറ്റ്
+ml	Location	നിങ്ങളുടെ കമ്പ്യൂട്ടറിന്‍റെ ലൊക്കേഷൻ ഉപയോഗിക്കാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Mic	നിങ്ങളുടെ മൈക്രോഫോൺ ഉപയോഗിക്കാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	MidiSysEx	നിങ്ങളുടെ MIDI ഉപകരണങ്ങൾ നിയന്ത്രിക്കാനും റീപ്രോഗ്രാം ചെയ്യാനും %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Print	&അച്ചടിക്കൂ...
+ml	Reset	ഡിഫോൾട്ടിലേക്ക് റീസെറ്റ് ചെയ്യുക
+ml	Screen	നിങ്ങളുടെ സ്ക്രീനിലെ ഉള്ളടക്കങ്ങൾ പങ്കിടാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു.
+ml	SiteSettings	സൈറ്റ് ക്രമീകരണങ്ങൾ
+ml	Stop	പങ്കിടൽ നിർത്തുക
+ml	WindowManagement	നിങ്ങളുടെ എല്ലാ ഡിസ്‌പ്ലേകളിലും വിൻഡോകൾ മാനേജ് ചെയ്യണമെന്ന് %ORIGIN% ആഗ്രഹിക്കുന്നു
+mn	Allow	Зөвшөөрөх
+mn	Appearance	Харагдах байдал
+mn	Block	Блоклох
+mn	Both	%ORIGIN% таны камер болон микрофоныг ашиглах хүсэлтэй байна
+mn	Camera	%ORIGIN% таны камерыг ашиглах хүсэлтэй байна
+mn	Clipboard	%ORIGIN% түр санах ойд хуулсан текст, зургийг харах хүсэлтэй байна
+mn	Dark	Бараан
+mn	DeleteData	Интернэтээр үзсэн өгөгдлийг устгах
+mn	EntireScreen	Бүтэн дэлгэц
+mn	Find	&Олох...
+mn	IdleDetection	%ORIGIN% таныг энэ төхөөрөмжийг хэзээ идэвхтэй ашиглаж буйг мэдэхийг хүсэж байна
+mn	Inspect	Шалгах
+mn	Light	Цайвар
+mn	Location	%ORIGIN% таны компьютерийн байршлыг ашиглах хүсэлтэй байна
+mn	Mic	%ORIGIN% таны микрофоныг ашиглах хүсэлтэй байна
+mn	MidiSysEx	%ORIGIN% таны MIDI төхөөрөмжүүдийг хянаж, дахин программчлахыг хүсэж байна
+mn	Print	&Хэвлэх ...
+mn	Reset	Өгөгдмөл горимыг дахин тохируулах
+mn	Screen	%ORIGIN% таны дэлгэцийн контентыг хуваалцахыг хүсэж байна.
+mn	SiteSettings	Сайтын тохиргоо
+mn	Stop	Хуваалцахыг зогсоо
+mn	WindowManagement	%ORIGIN% таны бүх дэлгэц дээрх цонхыг удирдахыг хүсэж байна
+mr	Allow	परवानगी द्या
+mr	Appearance	स्वरूप
+mr	Block	ब्लॉक करा
+mr	Both	%ORIGIN% ला तुमचा कॅमेरा आणि मायक्रोफोन वापरायचा आहे
+mr	Camera	%ORIGIN% ला तुमचा कॅमेरा वापरायचा आहे
+mr	Clipboard	%ORIGIN% ला क्लिपबोर्डवर कॉपी केलेला मजकूर आणि इमेज पहायच्या आहेत
+mr	Dark	गडद
+mr	DeleteData	ब्राउझिंग डेटा हटवा
+mr	EntireScreen	संपूर्ण स्क्रीन
+mr	Find	&शोधा...
+mr	IdleDetection	तुम्ही हे डिव्हाइस ॲक्टिव्हपणे कधी वापरता हे %ORIGIN% ला जाणून घ्यायचे आहे
+mr	Inspect	तपासा
+mr	Light	फिकट
+mr	Location	%ORIGIN% ला तुमच्या काँप्युटरचे स्थान वापरायचे आहे
+mr	Mic	%ORIGIN% ला तुमचा मायक्रोफोन वापरायचा आहे
+mr	MidiSysEx	%ORIGIN% ला तुमची MIDI डिव्‍हाइस नियंत्रित आणि रीप्रोग्राम करायची आहेत
+mr	Print	&मुद्रण...
+mr	Reset	डीफॉल्टवर रीसेट करा
+mr	Screen	%ORIGIN% ला तुमच्या स्क्रीनचा आशय शेअर करायचा आहे.
+mr	SiteSettings	साइट सेटिंग्ज
+mr	Stop	शेअरिंग थांबवा
+mr	WindowManagement	%ORIGIN% ला तुमच्या सर्व डिस्प्लेवर विंडो व्यवस्थापित करायच्या आहेत
+ms	Allow	Benarkan
+ms	Appearance	Tampilan
+ms	Block	Sekat
+ms	Both	%ORIGIN% mahu menggunakan kamera dan mikrofon anda
+ms	Camera	%ORIGIN% mahu menggunakan kamera anda
+ms	Clipboard	%ORIGIN% ingin melihat teks dan imej yang disalin ke papan keratan
+ms	Dark	Gelap
+ms	DeleteData	Padamkan data semakan imbas
+ms	EntireScreen	Seluruh skrin
+ms	Find	&Cari...
+ms	IdleDetection	%ORIGIN% ingin mengetahui waktu anda menggunakan peranti ini dengan aktif
+ms	Inspect	S&emak
+ms	Light	Sedikit
+ms	Location	%ORIGIN% mahu menggunakan lokasi komputer anda
+ms	Mic	%ORIGIN% ingin menggunakan mikrofon anda
+ms	MidiSysEx	%ORIGIN% mahu mengawal dan mengatur cara semula peranti MIDI anda
+ms	Print	&Cetak...
+ms	Reset	Tetapkan semula kepada lalai
+ms	Screen	%ORIGIN% mahu berkongsi kandungan skrin anda.
+ms	SiteSettings	Tetapan tapak
+ms	Stop	Berhenti berkongsi
+ms	WindowManagement	%ORIGIN% dibenarkan untuk mengurus tetingkap pada semua paparan anda
+my	Allow	ခွင့်ပြုရန်
+my	Appearance	ပုံပန်း
+my	Block	ပိတ်ဆို့ရန်
+my	Both	%ORIGIN% သည် သင့်ကင်မရာနှင့် မိုက်ခရိုဖုန်းကို အသုံးပြုလိုသည်
+my	Camera	%ORIGIN% သည် သင်၏ကင်မရာကို အသုံးပြုလိုသည်
+my	Clipboard	ကလစ်ဘုတ်သို့ မိတ္တူကူးထားသည့် စာသားနှင့် ပုံများကို %ORIGIN% က ကြည့်လိုသည်
+my	Dark	အမှောင်
+my	DeleteData	ဖွင့်ကြည့်ထားသည့်မှတ်တမ်းဒေတာ ဖျက်ရန်
+my	EntireScreen	စခရင် တစ်ခုလုံး
+my	Find	&ရှာရန်...
+my	IdleDetection	ဤကိရိယာသုံးနေချိန်ကို %ORIGIN% က သိလိုသည်
+my	Inspect	စုံ&စမ်းပါ
+my	Light	အလင်း
+my	Location	%ORIGIN% သည် သင့်ကွန်ပျူတာ၏ တည်နေရာကို အသုံးပြုလိုသည်
+my	Mic	%ORIGIN% သည် သင်၏မိုက်ခရိုဖုန်းကို အသုံးပြုလိုသည်
+my	MidiSysEx	%ORIGIN% က သင့် MIDI စက်များကို စီမံပြီး ပရိုဂရမ်ပြန်လုပ်လိုသည်
+my	Print	&ပရင့်ထုတ်ရန်...
+my	Reset	ပုံသေသို့ ပြန်လည်သတ်မှတ်
+my	Screen	%ORIGIN% သည် သင့်ဖန်သားပြင် အကြောင်းအရာများကို မျှဝေလိုသည်။
+my	SiteSettings	ဝက်ဆိုက် ဆက်တင်များ
+my	Stop	မျှဝေမှု ရပ်ရန်
+my	WindowManagement	%ORIGIN% က သင့်ဖန်သားပြင်အားလုံးတွင် ဝင်းဒိုးများကို စီမံလိုသည်
+ne	Allow	अनुमति दिनुहोस्
+ne	Appearance	रूपरंग
+ne	Block	रोक्नुहोस्
+ne	Both	%ORIGIN% तपाईंको क्यामेरा र माइक्रोफोन प्रयोग गर्न चाहन्छ
+ne	Camera	%ORIGIN% तपाईंको क्यामेरा प्रयोग गर्न चाहन्छ
+ne	Clipboard	%ORIGIN% क्लिपबोर्डमा प्रतिलिपि गरिएको पाठ र फोटो हेर्न चाहन्छ
+ne	Dark	अँध्यारो
+ne	DeleteData	ब्राउजिङ डेटा मेटाउनुहोस्
+ne	EntireScreen	सबै स्क्रिन
+ne	Find	&फेला पार्नुहोस्...
+ne	IdleDetection	%ORIGIN% ले तपाईं यो डिभाइस चलाउँदै हुनुहुन्छ कि हुनुहुन्छ भन्ने कुराको जानकारी माग्दै छ
+ne	Inspect	निरीक्षण गर्नुहोस्
+ne	Light	उज्यालो
+ne	Location	%ORIGIN% तपाईंको कम्प्युटरको स्थान प्रयोग गर्न चाहन्छ
+ne	Mic	%ORIGIN% तपाईंको माइक्रोफोन प्रयोग गर्न चाहन्छ
+ne	MidiSysEx	%ORIGIN% ले तपाईंका MIDI डिभाइसहरू नियन्त्रण गर्ने र रिप्रोग्राम गर्ने अनुमति माग्दै छ
+ne	Print	&छाप्नुहोस्...
+ne	Reset	रिसेट गरी डिफल्ट बनाउनुहोस्
+ne	Screen	%ORIGIN% तपाईंको डिभाइसको स्क्रिनमा भएको सामग्री सेयर गर्न चाहन्छ।
+ne	SiteSettings	साइट सेटिङहरू
+ne	Stop	साझा गर्न बन्द गर्नुहोस्
+ne	WindowManagement	%ORIGIN% तपाईंका सबै डिस्प्लेमा विन्डोहरू व्यवस्थापन गर्न चाहन्छ
+nl	Allow	Toestaan
+nl	Appearance	Vormgeving
+nl	Block	Blokkeren
+nl	Both	%ORIGIN% wil gebruikmaken van je camera en microfoon
+nl	Camera	%ORIGIN% wil gebruikmaken van je camera
+nl	Clipboard	%ORIGIN% wil tekst en afbeeldingen bekijken die naar het klembord zijn gekopieerd
+nl	Dark	Donker
+nl	DeleteData	Browsegegevens verwijderen
+nl	EntireScreen	Volledig scherm
+nl	Find	&Zoeken...
+nl	IdleDetection	%ORIGIN% wil weten wanneer je dit apparaat actief gebruikt
+nl	Inspect	I&nspecteren
+nl	Light	Licht
+nl	Location	%ORIGIN% wil de locatie van je computer gebruiken
+nl	Mic	%ORIGIN% wil gebruikmaken van je microfoon
+nl	MidiSysEx	%ORIGIN% wil je MIDI-apparaten bedienen en herprogrammeren
+nl	Print	&Afdrukken...
+nl	Reset	Terugzetten naar standaardinstelling
+nl	Screen	%ORIGIN% wil de content van je scherm delen.
+nl	SiteSettings	Site-instellingen
+nl	Stop	Delen stoppen
+nl	WindowManagement	%ORIGIN% wil vensters beheren op al je schermen
+no	Allow	Tillat
+no	Appearance	Utseende
+no	Block	Blokkér
+no	Both	%ORIGIN% ber om å bruke kameraet ditt og mikrofonen din
+no	Camera	%ORIGIN% ber om å bruke kameraet ditt
+no	Clipboard	%ORIGIN% ber om å se tekst og bilder som er kopiert til utklippstavlen
+no	Dark	Mørk
+no	DeleteData	Slett nettlesingsdata
+no	EntireScreen	Hele skjermen
+no	Find	&Finn
+no	IdleDetection	%ORIGIN% vil vite når du bruker denne enheten aktivt
+no	Inspect	I&nspiser
+no	Light	Lys
+no	Location	%ORIGIN% ber om å bruke posisjonen til enheten din
+no	Mic	%ORIGIN% ber om å bruke mikrofonen din
+no	MidiSysEx	%ORIGIN% vil kontrollere og programmere MIDI-enhetene dine
+no	Print	&Skriv ut...
+no	Reset	Tilbakestill til standard
+no	Screen	%ORIGIN% vil dele innholdet på skjermen din.
+no	SiteSettings	Nettstedsinnstillinger
+no	Stop	Stopp deling
+no	WindowManagement	%ORIGIN% vil administrere vinduer på alle skjermene dine
+or	Allow	ଅନୁମତି
+or	Appearance	ଦୃଶ୍ୟମାନତା
+or	Block	ଅବରୋଧ କରନ୍ତୁ
+or	Both	%ORIGIN% ଆପଣଙ୍କର କ୍ୟାମେରା ଏବଂ ମାଇକ୍ରୋଫୋନ୍‌ ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛନ୍ତି
+or	Camera	%ORIGIN%, ଆପଣଙ୍କର କ୍ୟାମେରା ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛି
+or	Clipboard	%ORIGIN% କ୍ଲିପ୍‍‍ବୋର୍ଡରେ କପି କରାଯାଇଥିବା ଟେକ୍ସଟ୍ ଓ ଛବିକୁ ଦେଖିବାକୁ ଚାହୁଁଛି
+or	Dark	ଡାର୍କ
+or	DeleteData	ବ୍ରାଉଜିଂ ଡାଟାକୁ ଡିଲିଟ କର
+or	EntireScreen	ସମ୍ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନ୍
+or	Find	&ଖୋଜନ୍ତୁ...
+or	IdleDetection	ଆପଣ କେତେବେଳେ ଏହି ଡିଭାଇସକୁ ସକ୍ରିୟ ଭାବରେ ବ୍ୟବହାର କରୁଛନ୍ତି ତାହା %ORIGIN% ଜାଣିବାକୁ ଚାହୁଁଛି
+or	Inspect	ନି&ରୀକ୍ଷଣ କରନ୍ତୁ
+or	Light	ଲାଇଟ
+or	Location	%ORIGIN% ଆପଣଙ୍କର କମ୍ପ୍ୟୁଟର୍‌ର ଲୋକେସନ୍‌ ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛି
+or	Mic	%ORIGIN% ଆପଣଙ୍କର ମାଇକ୍ରୋଫୋନ୍ ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛି
+or	MidiSysEx	%ORIGIN% ଆପଣଙ୍କ MIDI ଡିଭାଇସଗୁଡ଼ିକୁ ନିୟନ୍ତ୍ରଣ କରି ପୁଣି ପ୍ରୋଗ୍ରାମ କରିବାକୁ ଚାହେଁ
+or	Print	&ମୁଦ୍ରଣ...
+or	Reset	ଡିଫଲ୍ଟକୁ ରିସେଟ୍ କରନ୍ତୁ
+or	Screen	%ORIGIN% ଆପଣଙ୍କ ସ୍କ୍ରିନର ବିଷୟବସ୍ତୁକୁ ସେୟାର୍ କରିବାକୁ ଚାହେଁ।
+or	SiteSettings	ସାଇଟ୍‍ ସେଟିଂସ୍‌
+or	Stop	ସେୟାର୍ କରିବା ବନ୍ଦ କରନ୍ତୁ
+or	WindowManagement	ଆପଣଙ୍କ ସମସ୍ତ ଡିସପ୍ଲେରେ ୱିଣ୍ଡୋଗୁଡ଼ିକୁ ପରିଚାଳନା କରିବା ପାଇଁ %ORIGIN% ଅନୁମତି ଚାହୁଁଛି
+pa	Allow	ਆਗਿਆ ਦਿਓ
+pa	Appearance	ਪ੍ਰਗਟਾਅ
+pa	Block	ਬਲਾਕ ਕਰੋ
+pa	Both	%ORIGIN% ਦੀ ਤੁਹਾਡਾ ਕੈਮਰਾ ਅਤੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਰਤਣ ਦੀ ਇੱਛਾ ਹੈ
+pa	Camera	%ORIGIN% ਦੀ ਤੁਹਾਡਾ ਕੈਮਰਾ ਵਰਤਣ ਦੀ ਇੱਛਾ ਹੈ
+pa	Clipboard	%ORIGIN% ਦੀ ਕਲਿੱਪਬੋਰਡ 'ਤੇ ਕਾਪੀ ਕੀਤੇ ਚਿੱਤਰ ਅਤੇ ਲਿਖਤ ਨੂੰ ਦੇਖਣ ਦੀ ਇੱਛਾ ਹੈ
+pa	Dark	ਗੂੜ੍ਹਾ
+pa	DeleteData	ਬ੍ਰਾਊਜ਼ਿੰਗ ਡਾਟਾ ਮਿਟਾਓ
+pa	EntireScreen	ਪੂਰੀ ਸਕ੍ਰੀਨ
+pa	Find	&ਲੱਭੋ...
+pa	IdleDetection	%ORIGIN% ਜਾਣਨਾ ਚਾਹੁੰਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕਿਰਿਆਸ਼ੀਲ ਤੌਰ 'ਤੇ ਇਸ ਡੀਵਾਈਸ ਦੀ ਵਰਤੋਂ ਕਦੋਂ ਕਰਦੇ ਹੋ
+pa	Inspect	ਜਾਂ&ਚ ਕਰੋ
+pa	Light	ਹਲਕਾ
+pa	Location	%ORIGIN% ਦੀ ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਦੀ ਟਿਕਾਣਾ ਜਾਣਕਾਰੀ ਵਰਤਣ ਦੀ ਇੱਛਾ ਹੈ
+pa	Mic	%ORIGIN% ਦੀ ਤੁਹਾਡੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੂੰ ਵਰਤਣ ਦੀ ਇੱਛਾ ਹੈ
+pa	MidiSysEx	%ORIGIN% ਤੁਹਾਡੇ MIDI ਡੀਵਾਈਸਾਂ ਨੂੰ ਕੰਟਰੋਲ ਅਤੇ ਰੀ-ਪ੍ਰੋਗਰਾਮ ਕਰਨਾ ਚਾਹੁੰਦਾ ਹੈ
+pa	Print	&ਪ੍ਰਿੰਟ...
+pa	Reset	ਪੂਰਵ-ਨਿਰਧਾਰਤ 'ਤੇ ਰੀਸੈੱਟ ਕਰੋ
+pa	Screen	%ORIGIN% ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ ਦੀਆਂ ਸਮੱਗਰੀਆਂ ਨੂੰ ਸਾਂਝਾ ਕਰਨਾ ਚਾਹੁੰਦੀ ਹੈ।
+pa	SiteSettings	ਸਾਈਟ ਸੈਟਿੰਗਾਂ
+pa	Stop	ਸ਼ੇਅਰਿੰਗ ਰੋਕੋ
+pa	WindowManagement	%ORIGIN% ਸਾਈਟ ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਡਿਸਪਲੇਆਂ 'ਤੇ ਵਿੰਡੋਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰਨਾ ਚਾਹੁੰਦੀ ਹੈ
+pl	Allow	Zezwalaj
+pl	Appearance	Wygląd
+pl	Block	Blokuj
+pl	Both	%ORIGIN% chce korzystać z kamery i mikrofonu
+pl	Camera	%ORIGIN% chce korzystać z kamery
+pl	Clipboard	%ORIGIN% chce mieć dostęp do tekstu i obrazów skopiowanych do schowka
+pl	Dark	Ciemny
+pl	DeleteData	Usuń dane przeglądania
+pl	EntireScreen	Cały ekran
+pl	Find	&Znajdź
+pl	IdleDetection	%ORIGIN% chce wiedzieć, kiedy używasz urządzenia
+pl	Inspect	&Zbadaj
+pl	Light	Jasny
+pl	Location	%ORIGIN% chce używać lokalizacji Twojego komputera
+pl	Mic	%ORIGIN% chce korzystać z mikrofonu
+pl	MidiSysEx	%ORIGIN% chce sterować urządzeniami MIDI i je przeprogramowywać
+pl	Print	&Drukuj...
+pl	Reset	Przywróć domyślne
+pl	Screen	%ORIGIN% chce udostępnić zawartość Twojego ekranu.
+pl	SiteSettings	Ustawienia witryn
+pl	Stop	Zatrzymaj udostępnianie
+pl	WindowManagement	%ORIGIN% chce zarządzać oknami na wszystkich wyświetlaczach
+pt-BR	Allow	Permitir
+pt-BR	Appearance	Aparência
+pt-BR	Block	Bloquear
+pt-BR	Both	%ORIGIN% quer usar sua câmera e seu microfone
+pt-BR	Camera	%ORIGIN% quer usar sua câmera
+pt-BR	Clipboard	%ORIGIN% quer ver os textos e imagens copiados para a área de transferência
+pt-BR	Dark	Escuro
+pt-BR	DeleteData	Excluir dados de navegação
+pt-BR	EntireScreen	Tela cheia
+pt-BR	Find	&Localizar...
+pt-BR	IdleDetection	%ORIGIN% quer saber quando você está usando ativamente este dispositivo
+pt-BR	Inspect	I&nspecionar
+pt-BR	Light	Claro
+pt-BR	Location	%ORIGIN% quer acessar o local do seu computador
+pt-BR	Mic	%ORIGIN% quer usar seu microfone
+pt-BR	MidiSysEx	%ORIGIN% quer controlar e reprogramar seus dispositivos MIDI
+pt-BR	Print	&Imprimir...
+pt-BR	Reset	Redefinir para os valores padrão
+pt-BR	Screen	O app %ORIGIN% quer compartilhar o conteúdo da sua tela.
+pt-BR	SiteSettings	Configurações de sites
+pt-BR	Stop	Parar de compartilhar
+pt-BR	WindowManagement	%ORIGIN% quer gerenciar janelas em todas as suas telas
+pt-PT	Allow	Permitir
+pt-PT	Appearance	Aspeto
+pt-PT	Block	Bloquear
+pt-PT	Both	%ORIGIN% quer utilizar a câmara e o microfone.
+pt-PT	Camera	%ORIGIN% quer utilizar a câmara.
+pt-PT	Clipboard	%ORIGIN% quer ver o texto e as imagens copiados para a área de transferência.
+pt-PT	Dark	Escuro
+pt-PT	DeleteData	Eliminar dados de navegação
+pt-PT	EntireScreen	Ecrã inteiro
+pt-PT	Find	&Localizar...
+pt-PT	IdleDetection	%ORIGIN% quer saber quando está a utilizar ativamente este dispositivo.
+pt-PT	Inspect	I&nspecionar
+pt-PT	Light	Claro
+pt-PT	Location	%ORIGIN% quer utilizar a localização do seu computador.
+pt-PT	Mic	%ORIGIN% quer utilizar o seu microfone.
+pt-PT	MidiSysEx	%ORIGIN% quer controlar e reprogramar os seus dispositivos MIDI
+pt-PT	Print	Im&primir...
+pt-PT	Reset	Repor predefinição
+pt-PT	Screen	A app %ORIGIN% quer partilhar o conteúdo do seu ecrã.
+pt-PT	SiteSettings	Definições de sites
+pt-PT	Stop	Parar partilha
+pt-PT	WindowManagement	%ORIGIN% quer gerir janelas em todos os seus ecrãs
+ro	Allow	Permite
+ro	Appearance	Aspect
+ro	Block	Blochează
+ro	Both	%ORIGIN% dorește să utilizeze camera foto și microfonul
+ro	Camera	%ORIGIN% dorește să utilizeze camera foto
+ro	Clipboard	%ORIGIN% dorește să vadă textul și imaginile copiate în clipboard
+ro	Dark	Întunecat
+ro	DeleteData	Șterge datele de navigare
+ro	EntireScreen	Tot ecranul
+ro	Find	&Caută...
+ro	IdleDetection	%ORIGIN% vrea să afle când folosești activ dispozitivul
+ro	Inspect	I&nspectează
+ro	Light	Luminos
+ro	Location	%ORIGIN% dorește să utilizeze locația computerului
+ro	Mic	%ORIGIN% dorește să utilizeze microfonul
+ro	MidiSysEx	%ORIGIN% solicită permisiunea să controleze și să reprogrameze dispozitivele MIDI
+ro	Print	&Printează...
+ro	Reset	Resetați la valorile prestabilite
+ro	Screen	%ORIGIN% solicită permisiunea de a trimite conținut de pe ecran.
+ro	SiteSettings	Setări pentru site-uri
+ro	Stop	Opriți accesul la ecran
+ro	WindowManagement	%ORIGIN% vrea să gestioneze ferestre pe toate ecranele
+ru	Allow	Разрешить
+ru	Appearance	Внешний вид
+ru	Block	Блокировать
+ru	Both	Сайт %ORIGIN% запрашивает доступ к камере и микрофону
+ru	Camera	Сайт %ORIGIN% запрашивает доступ к камере
+ru	Clipboard	Сайт %ORIGIN% запрашивает доступ к тексту и изображениям, скопированным в буфер обмена.
+ru	Dark	Тёмная
+ru	DeleteData	Удалить данные о работе в браузере
+ru	EntireScreen	Весь экран
+ru	Find	&Найти...
+ru	IdleDetection	Разрешить сайту %ORIGIN% доступ к информации об использовании устройства?
+ru	Inspect	П&росмотреть код
+ru	Light	Светлая
+ru	Location	Сайт %ORIGIN% запрашивает данные о местоположении вашего компьютера.
+ru	Mic	Сайт %ORIGIN% запрашивает доступ к микрофону.
+ru	MidiSysEx	%ORIGIN% запрашивает разрешение на управление вашими MIDI-устройствами и их перепрограммирование.
+ru	Print	&Печать...
+ru	Reset	Сбросить
+ru	Screen	Приложение "%ORIGIN%" запрашивает разрешение на доступ к вашему экрану.
+ru	SiteSettings	Настройки сайтов
+ru	Stop	Закрыть доступ
+ru	WindowManagement	Сайт %ORIGIN% запрашивает разрешение управлять окнами на всех ваших экранах.
+si	Allow	ඉඩදෙන්න
+si	Appearance	පෙනුම
+si	Block	අවහිර කරන්න
+si	Both	%ORIGIN% හට ඔබේ කැමරාව සහ මයික්‍රෆෝනය භාවිතා කිරීමට අවශ්‍යයි
+si	Camera	%ORIGIN% හට ඔබේ කැමරාව භාවිතා කිරීමට අවශ්‍යයි
+si	Clipboard	%ORIGIN% හට පසුරු පුවරුවට පිටපත් කළ පෙළ සහ රූප බැලීමට අවශ්‍යයි
+si	Dark	අඳුර
+si	DeleteData	බ්‍රවුස් කිරීමේ දත්ත මකන්න
+si	EntireScreen	සම්පූර්ණ තිරය
+si	Find	සොයන්න... (&F)
+si	IdleDetection	%ORIGIN% හට ඔබ මෙම උපාංගය සක්‍රියව භාවිත කරන අවස්ථාව දැන ගැනීමට අවශ්‍යයි
+si	Inspect	පරීක්ෂා කරන්න
+si	Light	සැහැල්ලු
+si	Location	%ORIGIN% හට ඔබේ පරිගණකයේ පිහිටීම භාවිතා කිරීමට අවශ්‍යයි
+si	Mic	%ORIGIN% හට ඔබේ මයික්‍රෆෝනය භාවිතා කිරීමට අවශ්‍යයි
+si	MidiSysEx	%ORIGIN% හට ඔබේ MIDI උපාංග පාලන කිරීමට සහ නැවත ක්‍රමලේඛන කිරීමට අවශ්‍යයි
+si	Print	&මුද්‍රණය...
+si	Reset	පෙරනිමියට යළි සකසන්න
+si	Screen	%ORIGIN% හට ඔබගේ තිරයේ තොරතුරු බෙදා ගැනීමට අවශ්‍යයි.
+si	SiteSettings	අඩවි සැකසුම්
+si	Stop	බෙදාගැනීම නවතන්න
+si	WindowManagement	%ORIGIN% හට ඔබේ සියලු සංදර්ශකවල කවුළු කළමනාකරණය කිරීමට අවශ්‍යයි
+sk	Allow	Povoliť
+sk	Appearance	Vzhľad
+sk	Block	Blokovať
+sk	Both	%ORIGIN% chce použiť váš fotoaparát a mikrofón
+sk	Camera	%ORIGIN% chce použiť váš fotoaparát
+sk	Clipboard	Web %ORIGIN% chce získať prístup k textu a obrázkom pridaným do schránky
+sk	Dark	Tmavý
+sk	DeleteData	Odstrániť dáta prehliadania
+sk	EntireScreen	Celá obrazovka
+sk	Find	&Nájsť...
+sk	IdleDetection	%ORIGIN% chce zistiť, či aktívne používate toto zariadenie
+sk	Inspect	P&reskúmať
+sk	Light	Svetlý
+sk	Location	%ORIGIN% chce použiť polohu vášho počítača
+sk	Mic	Web %ORIGIN% chce používať mikrofón
+sk	MidiSysEx	%ORIGIN% chce ovládať a preprogramovávať vaše zariadenia MIDI
+sk	Print	&Tlačiť...
+sk	Reset	Obnoviť na predvolené hodnoty
+sk	Screen	%ORIGIN% chce zdieľať obsah vašej obrazovky.
+sk	SiteSettings	Nastavenia webu
+sk	Stop	Zastaviť zdieľanie
+sk	WindowManagement	Web %ORIGIN% chce spravovať okná na všetkých obrazovkách
+sl	Allow	Dovoli
+sl	Appearance	Videz
+sl	Block	Blokiraj
+sl	Both	%ORIGIN% želi uporabiti kamero in mikrofon
+sl	Camera	%ORIGIN% želi uporabljati kamero
+sl	Clipboard	%ORIGIN% si želi ogledati besedilo in slike, kopirane v odložišče
+sl	Dark	Temno
+sl	DeleteData	Brisanje podatkov brskanja
+sl	EntireScreen	Celoten zaslon
+sl	Find	&Iskanje ...
+sl	IdleDetection	%ORIGIN% želi vedeti, kdaj aktivno uporabljate to napravo.
+sl	Inspect	Preglej
+sl	Light	Svetlo
+sl	Location	%ORIGIN% želi uporabljati lokacijo vašega računalnika
+sl	Mic	%ORIGIN% želi uporabiti vaš mikrofon
+sl	MidiSysEx	%ORIGIN% želi upravljati in reprogramirati vaše naprave MIDI
+sl	Print	&Natisni ...
+sl	Reset	Ponastavi na privzeto
+sl	Screen	Aplikacija %ORIGIN% želi deliti vsebino vašega zaslona.
+sl	SiteSettings	Nastavitve spletnih mest
+sl	Stop	Ustavi souporabo
+sl	WindowManagement	%ORIGIN% želi upravljati okna na vseh zaslonih
+sq	Allow	Lejo
+sq	Appearance	Pamja
+sq	Block	Bllokoje
+sq	Both	%ORIGIN% kërkon të përdorë kamerën dhe mikrofonin
+sq	Camera	%ORIGIN% kërkon të përdorë kamerën
+sq	Clipboard	%ORIGIN% dëshiron të shikojë tekstin dhe imazhet e kopjuara te kujtesa e fragmenteve
+sq	Dark	I errët
+sq	DeleteData	Fshi të dhënat e shfletimit
+sq	EntireScreen	Ekrani i plotë
+sq	Find	&Gjej...
+sq	IdleDetection	%ORIGIN% dëshiron të dijë kur ti e përdor këtë pajisje në mënyrë aktive
+sq	Inspect	I&nspekto
+sq	Light	I ndriçuar
+sq	Location	%ORIGIN% do të përdorë vendndodhjen e kompjuterit tënd
+sq	Mic	%ORIGIN% kërkon të përdorë mikrofonin
+sq	MidiSysEx	%ORIGIN% dëshiron të kontrollojë dhe të riprogramojë pajisjet e tua MIDI
+sq	Print	&Printo...
+sq	Reset	Rivendos me parazgjedhje
+sq	Screen	%ORIGIN% dëshiron të ndajë përmbajtjen e ekranit tënd.
+sq	SiteSettings	Cilësimet e sajtit
+sq	Stop	Ndalo ndarjen
+sq	WindowManagement	%ORIGIN% lejohen të menaxhojnë dritaret në të gjitha ekranet e tua
+sr	Allow	Дозволи
+sr	Appearance	Изглед
+sr	Block	Блокирај
+sr	Both	%ORIGIN% жели да користи камеру и микрофон
+sr	Camera	%ORIGIN% жели да користи камеру
+sr	Clipboard	%ORIGIN% жели да види текст и слике који су копирани у привремену меморију
+sr	Dark	Тамна
+sr	DeleteData	Избриши податке прегледања
+sr	EntireScreen	Цео екран
+sr	Find	&Пронађи...
+sr	IdleDetection	%ORIGIN% жели да зна када активно користите овај уређај
+sr	Inspect	П&регледај
+sr	Light	Светла
+sr	Location	%ORIGIN% жели да користи локацију рачунара
+sr	Mic	%ORIGIN% жели да користи микрофон
+sr	MidiSysEx	%ORIGIN% жели да контролише и репрограмира MIDI уређаје
+sr	Print	&Одштампај...
+sr	Reset	Врати на подразумевану вредност
+sr	Screen	%ORIGIN% жели да дели садржај екрана.
+sr	SiteSettings	Подешавања сајта
+sr	Stop	Заустави дељење
+sr	WindowManagement	%ORIGIN% жели да управља прозорима на свим екранима
+sr-Latn	Allow	Dozvoli
+sr-Latn	Appearance	Izgled
+sr-Latn	Block	Blokiraj
+sr-Latn	Both	%ORIGIN% želi da koristi kameru i mikrofon
+sr-Latn	Camera	%ORIGIN% želi da koristi kameru
+sr-Latn	Clipboard	%ORIGIN% želi da vidi tekst i slike koji su kopirani u privremenu memoriju
+sr-Latn	Dark	Tamna
+sr-Latn	DeleteData	Izbriši podatke pregledanja
+sr-Latn	EntireScreen	Ceo ekran
+sr-Latn	Find	&Pronađi...
+sr-Latn	IdleDetection	%ORIGIN% želi da zna kada aktivno koristite ovaj uređaj
+sr-Latn	Inspect	P&regledaj
+sr-Latn	Light	Svetla
+sr-Latn	Location	%ORIGIN% želi da koristi lokaciju računara
+sr-Latn	Mic	%ORIGIN% želi da koristi mikrofon
+sr-Latn	MidiSysEx	%ORIGIN% želi da kontroliše i reprogramira MIDI uređaje
+sr-Latn	Print	&Odštampaj...
+sr-Latn	Reset	Vrati na podrazumevanu vrednost
+sr-Latn	Screen	%ORIGIN% želi da deli sadržaj ekrana.
+sr-Latn	SiteSettings	Podešavanja sajta
+sr-Latn	Stop	Zaustavi deljenje
+sr-Latn	WindowManagement	%ORIGIN% želi da upravlja prozorima na svim ekranima
+sv	Allow	Tillåt
+sv	Appearance	Utseende
+sv	Block	Blockera
+sv	Both	%ORIGIN% vill använda kameran och mikrofonen
+sv	Camera	%ORIGIN% vill använda kameran
+sv	Clipboard	%ORIGIN% vill få tillgång till text och bilder som kopierats till Urklipp
+sv	Dark	Mörkt
+sv	DeleteData	Radera webbinformation
+sv	EntireScreen	Hela skärmen
+sv	Find	&Sök...
+sv	IdleDetection	%ORIGIN% vill veta när du använder enheten aktivt
+sv	Inspect	I&nspektera
+sv	Light	Ljust
+sv	Location	%ORIGIN% vill använda datorns plats
+sv	Mic	%ORIGIN% vill använda din mikrofon
+sv	MidiSysEx	%ORIGIN% vill styra och omprogrammera dina MIDI-enheter
+sv	Print	Skriv &ut...
+sv	Reset	Återställ standardvärden
+sv	Screen	%ORIGIN% vill dela det som visas på skärmen.
+sv	SiteSettings	Webbplatsinställningar
+sv	Stop	Sluta dela
+sv	WindowManagement	%ORIGIN% vill hantera fönster på alla skärmar
+sw	Allow	Ruhusu
+sw	Appearance	Sura
+sw	Block	Zuia
+sw	Both	%ORIGIN% inataka kutumia kamera na maikrofoni yako
+sw	Camera	%ORIGIN% inataka kutumia kamera yako
+sw	Clipboard	%ORIGIN% ingependa kuona maandishi na pacha zilizonakiliwa kwenye ubao wa kunakili
+sw	Dark	Nyeusi
+sw	DeleteData	Futa data ya kuvinjari
+sw	EntireScreen	Skrini nzima
+sw	Find	Ta&futa
+sw	IdleDetection	%ORIGIN% inataka kujua wakati unatumia kifaa hiki
+sw	Inspect	Kagua
+sw	Light	Mwangaza
+sw	Location	%ORIGIN% inataka kutumia maelezo ya mahali kompyuta yako ilipo
+sw	Mic	%ORIGIN% inataka kutumia maikrofoni yako
+sw	MidiSysEx	%ORIGIN% ingependa kudhibiti na kusanidi upya vifaa vyako vya MIDI
+sw	Print	&Chapisha...
+sw	Reset	Rejesha kwenye chaguomsingi
+sw	Screen	%ORIGIN% inataka kushiriki yaliyomo kwenye skrini yako.
+sw	SiteSettings	Mipangilio ya tovuti
+sw	Stop	Acha kushiriki
+sw	WindowManagement	%ORIGIN% ingependa kudhibiti madirisha kwenye skrini zako zote
+ta	Allow	அனுமதி
+ta	Appearance	தோற்றம்
+ta	Block	தடு
+ta	Both	%ORIGIN% உங்கள் கேமராவையும் மைக்ரோஃபோனையும் பயன்படுத்த விரும்புகிறது
+ta	Camera	%ORIGIN% உங்கள் கேமராவைப் பயன்படுத்த விரும்புகிறது
+ta	Clipboard	கிளிப்போர்டுக்கு நகலெடுத்த உரையையும் படங்களையும், %ORIGIN% என்ற இணைப்பு பார்க்க விரும்புகிறது
+ta	Dark	டார்க்
+ta	DeleteData	உலாவிய தரவை நீக்கு
+ta	EntireScreen	திரை முழுவதும்
+ta	Find	&கண்டுபிடி...
+ta	IdleDetection	இந்தச் சாதனத்தில் நீங்கள் செயலில் இருப்பது குறித்து %ORIGIN% அறிந்துகொள்ள விரும்புகிறது
+ta	Inspect	க&ண்காணி
+ta	Light	லைட்
+ta	Location	%ORIGIN% உங்கள் கம்ப்யூட்டரின் இருப்பிடத்தைப் பயன்படுத்த விரும்புகிறது
+ta	Mic	%ORIGIN% உங்கள் மைக்ரோஃபோனைப் பயன்படுத்த விரும்புகிறது
+ta	MidiSysEx	உங்கள் MIDI சாதனங்களைக் கட்டுப்படுத்தவும் மீண்டும் புரோகிராம் செய்யவும் %ORIGIN% விரும்புகிறது
+ta	Print	&அச்சிடு...
+ta	Reset	இயல்புநிலைக்கு மீட்டமை
+ta	Screen	உங்கள் திரையில் உள்ளவற்றை %ORIGIN% பகிர விரும்புகிறது.
+ta	SiteSettings	இணையதள அமைப்புகள்
+ta	Stop	பகிர்தலை நிறுத்து
+ta	WindowManagement	உங்கள் டிஸ்ப்ளேக்கள் எல்லாவற்றிலும் சாளரங்களை நிர்வகிக்க %ORIGIN% அனுமதி கேட்கிறது
+te	Allow	అనుమతించండి
+te	Appearance	కనిపించే తీరు
+te	Block	నిరోధించు
+te	Both	%ORIGIN% మీ కెమెరాను మరియు మైక్రోఫోన్‌ను ఉపయోగించాలనుకుంటోంది
+te	Camera	%ORIGIN% మీ కెమెరాను ఉపయోగించాలనుకుంటోంది
+te	Clipboard	%ORIGIN% క్లిప్‌బోర్డ్‌కు కాపీ చేసిన వచనం మరియు చిత్రాలను చూడాలనుకుంటోంది.
+te	Dark	డార్క్
+te	DeleteData	బ్రౌజింగ్ డేటాను తొలగించండి
+te	EntireScreen	ఫుల్-స్క్రీన్‌
+te	Find	&కనుగొను...
+te	IdleDetection	మీరు ఈ డివైజ్‌ను యాక్టివ్‌గా ఉపయోగిస్తున్నప్పుడు %ORIGIN% ఆ విషయాన్ని తెలుసుకోవాలనుకుంటుంది
+te	Inspect	ప&ర్యవేక్షించు
+te	Light	లేత రంగు
+te	Location	%ORIGIN% మీ కంప్యూటర్ లొకేషన్‌ను ఉపయోగించాలనుకుంటోంది
+te	Mic	%ORIGIN% మీ మైక్రోఫోన్‌ను ఉపయోగించాలనుకుంటోంది
+te	MidiSysEx	%ORIGIN% మీ MIDI పరికరాలను కంట్రోల్ చేసి, రీప్రోగ్రామ్ చేయాలనుకుంటోంది
+te	Print	&ముద్రించు...
+te	Reset	ఆటోమేటిక్ సెట్టింగ్‌కు రీసెట్ చేయండి
+te	Screen	%ORIGIN% మీ స్క్రీన్ కంటెంట్‌లను షేర్ చేయాలనుకుంటుంది.
+te	SiteSettings	సైట్ సెట్టింగ్‌లు
+te	Stop	భాగస్వామ్యం చేయడాన్ని ఆపివేయి
+te	WindowManagement	మీ డిస్‌ప్లేలన్నింటిలో విండోలను మేనేజ్ చేయడానికి %ORIGIN% అనుమతి కోరుతోంది
+th	Allow	อนุญาต
+th	Appearance	ลักษณะที่ปรากฏ
+th	Block	บล็อก
+th	Both	%ORIGIN% ต้องการใช้กล้องถ่ายรูปและไมโครโฟนของคุณ
+th	Camera	%ORIGIN% ต้องการใช้กล้องถ่ายรูปของคุณ
+th	Clipboard	%ORIGIN% ต้องการดูข้อความและรูปภาพที่คัดลอกไปยังคลิปบอร์ด
+th	Dark	มืด
+th	DeleteData	ลบข้อมูลการท่องเว็บ
+th	EntireScreen	ทั้งหน้าจอ
+th	Find	&ค้นหา...
+th	IdleDetection	%ORIGIN% ต้องการทราบเวลาที่คุณใช้งานอุปกรณ์นี้อยู่
+th	Inspect	&ตรวจสอบ
+th	Light	สว่าง
+th	Location	%ORIGIN% ต้องการใช้ตำแหน่งเครื่องคอมพิวเตอร์ของคุณ
+th	Mic	%ORIGIN% ต้องการใช้ไมโครโฟนของคุณ
+th	MidiSysEx	%ORIGIN% ต้องการควบคุมและตั้งโปรแกรมอุปกรณ์ MIDI ใหม่
+th	Print	&พิมพ์...
+th	Reset	รีเซ็ตเป็นค่าเริ่มต้น
+th	Screen	%ORIGIN% ต้องการแชร์เนื้อหาในหน้าจอของคุณ
+th	SiteSettings	การตั้งค่าเว็บไซต์
+th	Stop	หยุดการแชร์
+th	WindowManagement	%ORIGIN% ต้องการจัดการหน้าต่างบนจอแสดงผลทั้งหมด
+tr	Allow	İzin ver
+tr	Appearance	Görünüm
+tr	Block	Engelle
+tr	Both	%ORIGIN% kameranızı ve mikrofonunuzu kullanmak istiyor
+tr	Camera	%ORIGIN% kameranızı kullanmak istiyor
+tr	Clipboard	%ORIGIN%, panoya kopyalanan metin ve resimleri görmek istiyor
+tr	Dark	Koyu
+tr	DeleteData	Tarama verilerini sil
+tr	EntireScreen	Tüm ekran
+tr	Find	&Bul...
+tr	IdleDetection	%ORIGIN% sitesi, bu cihazı etkin olarak kullandığınızda bilgilendirilmek istiyor
+tr	Inspect	İ&ncele
+tr	Light	Açık
+tr	Location	%ORIGIN%, bilgisayarınızın konumunu kullanmak istiyor
+tr	Mic	%ORIGIN%, mikrofonunuzu kullanmak istiyor
+tr	MidiSysEx	%ORIGIN%, MIDI cihazlarınızı kontrol etmek ve yeniden programlamak istiyor
+tr	Print	Ya&zdır...
+tr	Reset	Varsayılana sıfırla
+tr	Screen	%ORIGIN% ekranınızın içeriğini paylaşmak istiyor.
+tr	SiteSettings	Site ayarları
+tr	Stop	Paylaşmayı durdur
+tr	WindowManagement	%ORIGIN% tüm ekranlarınızda pencereleri yönetmek istiyor
+uk	Allow	Дозволити
+uk	Appearance	Стиль і тема
+uk	Block	Блокувати
+uk	Both	Сайт %ORIGIN% хоче отримати доступ до ваших камери й мікрофона
+uk	Camera	Сайт %ORIGIN% хоче отримати доступ до вашої камери
+uk	Clipboard	Сайт %ORIGIN% хоче переглядати тексти й зображення в буфері обміну
+uk	Dark	Темна
+uk	DeleteData	Видалити дані вебперегляду
+uk	EntireScreen	Увесь екран
+uk	Find	&Знайти...
+uk	IdleDetection	Сайт %ORIGIN% хоче дізнаватися, чи ви активно використовуєте цей пристрій
+uk	Inspect	Перевірити
+uk	Light	Світла
+uk	Location	Сайт %ORIGIN% хоче отримати доступ до геоданих вашого комп’ютера
+uk	Mic	Сайт %ORIGIN% хоче отримати доступ до вашого мікрофона
+uk	MidiSysEx	Сайт %ORIGIN% хоче керувати вашими пристроями MIDI й перепрограмовувати їх
+uk	Print	&Друк...
+uk	Reset	Відновити тему за умовчанням
+uk	Screen	%ORIGIN% хоче показувати вміст вашого екрана.
+uk	SiteSettings	Налаштування сайтів
+uk	Stop	Більше не ділитися
+uk	WindowManagement	Сайт %ORIGIN% запитує дозвіл керувати вікнами на всіх ваших екранах
+ur	Allow	اجازت دیں
+ur	Appearance	موجودگی
+ur	Block	مسدود کریں
+ur	Both	%ORIGIN% آپ کا کیمرا اور مائیکروفون استعمال کرنا چاہتا ہے
+ur	Camera	%ORIGIN% آپ کا کیمرا استعمال کرنا چاہتا ہے
+ur	Clipboard	%ORIGIN% کلپ بورڈ میں کاپی کیے گئے متن اور تصاویر دیکھنا چاہتا ہے
+ur	Dark	گہرا
+ur	DeleteData	براؤزنگ ڈیٹا حذف کریں
+ur	EntireScreen	پوری اسکرین
+ur	Find	&تلاش کریں…
+ur	IdleDetection	%ORIGIN% جاننا چاہتا ہے کہ فعال طور پر آپ اس آلہ کا استعمال کب کر رہے ہیں
+ur	Inspect	م&عائنہ کریں
+ur	Light	لائٹ
+ur	Location	%ORIGIN% آپ کے کمپیوٹر کا مقام استعمال کرنا چاہتا ہے
+ur	Mic	%ORIGIN% آپ کا مائیکروفون استعمال کرنا چاہتا ہے
+ur	MidiSysEx	‏%ORIGIN% آپ کے MIDI آلات کو کنٹرول اور دوبارہ پروگرام کرنا چاہتا ہے
+ur	Print	&پرنٹ کریں…
+ur	Reset	ڈیفالٹ پر دوبارہ ترتیب دیں
+ur	Screen	%ORIGIN% آپ کی اسکرین کے مواد کا اشتراک کرنا چاہتی ہے۔
+ur	SiteSettings	سائٹ کی ترتیبات
+ur	Stop	اشتراک روکیں
+ur	WindowManagement	‫%ORIGIN% آپ کے تمام ڈسپلیز پر ونڈوز کا نظم کرنا چاہتی ہے
+uz	Allow	Ruxsat berish
+uz	Appearance	Tashqi ko‘rinish
+uz	Block	Taqiqlash
+uz	Both	%ORIGIN% kamera va mikrofoningizdan foydalanishni istaydi
+uz	Camera	%ORIGIN% kamerangizdan foydalanmoqchi
+uz	Clipboard	%ORIGIN% klipbordga nusxalangan matn va rasmlarni ko‘rmoqchi
+uz	Dark	Tungi
+uz	DeleteData	Brauzer maʼlumotlarini oʻchirish
+uz	EntireScreen	Butun ekran
+uz	Find	&Qidirish...
+uz	IdleDetection	%ORIGIN% qurilmadan foydalanish axborotiga kirmoqchi
+uz	Inspect	Kodini ko‘rish
+uz	Light	Kunduzgi
+uz	Location	%ORIGIN% sayti kompyuteringiz joylashuvi ma’lumotlaridan foydalanmoqchi
+uz	Mic	%ORIGIN% mikrofoningizdan foydalanmoqchi
+uz	MidiSysEx	%ORIGIN% MIDI qurilmalaringizni boshqarish va qayta dasturlashni xohlaydi
+uz	Print	&Chop etish...
+uz	Reset	Standart masshtab
+uz	Screen	%ORIGIN% ekraningiz kontentini ulashmoqchi
+uz	SiteSettings	Sayt sozlamalari
+uz	Stop	Ruxsatni bekor qilish
+uz	WindowManagement	%ORIGIN% barcha displeylaringizda oynalarni boshqarishga ruxsat olmoqchi
+vi	Allow	Cho phép
+vi	Appearance	Giao diện
+vi	Block	Chặn
+vi	Both	%ORIGIN% muốn sử dụng camera và micrô
+vi	Camera	%ORIGIN% muốn sử dụng camera
+vi	Clipboard	%ORIGIN% muốn xem văn bản và hình ảnh đã sao chép sang bảng nhớ tạm
+vi	Dark	Tối
+vi	DeleteData	Xoá dữ liệu duyệt web
+vi	EntireScreen	Toàn màn hình
+vi	Find	&Tìm...
+vi	IdleDetection	%ORIGIN% muốn biết khi bạn đang sử dụng thiết bị này
+vi	Inspect	K&iểm tra
+vi	Light	Sáng
+vi	Location	%ORIGIN% muốn sử dụng thông tin vị trí máy tính của bạn
+vi	Mic	%ORIGIN% muốn sử dụng micrô của bạn
+vi	MidiSysEx	%ORIGIN% muốn điều khiển và lập trình lại thiết bị MIDI của bạn
+vi	Print	&In...
+vi	Reset	Đặt lại về mặc định
+vi	Screen	%ORIGIN% muốn chia sẻ nội dung trên màn hình của bạn.
+vi	SiteSettings	Cài đặt trang web
+vi	Stop	Dừng chia sẻ
+vi	WindowManagement	%ORIGIN% muốn quản lý các cửa sổ trên tất cả màn hình của bạn
+zh-CN	Allow	允许
+zh-CN	Appearance	外观
+zh-CN	Block	屏蔽
+zh-CN	Both	%ORIGIN% 想使用您的摄像头和麦克风
+zh-CN	Camera	%ORIGIN% 想使用您的摄像头
+zh-CN	Clipboard	%ORIGIN% 想查看复制到剪贴板的文字和图片
+zh-CN	Dark	深色
+zh-CN	DeleteData	删除浏览数据
+zh-CN	EntireScreen	整个屏幕
+zh-CN	Find	查找(&F)...
+zh-CN	IdleDetection	%ORIGIN% 想了解您何时在主动使用此设备
+zh-CN	Inspect	检查(&N)
+zh-CN	Light	浅色
+zh-CN	Location	%ORIGIN% 想使用您计算机的位置信息
+zh-CN	Mic	%ORIGIN% 想使用您的麦克风
+zh-CN	MidiSysEx	%ORIGIN% 想控制您的 MIDI 设备以及为其重新编程
+zh-CN	Print	打印(&P)...
+zh-CN	Reset	重置为默认设置
+zh-CN	Screen	%ORIGIN%想分享您屏幕上的内容。
+zh-CN	SiteSettings	网站设置
+zh-CN	Stop	停止分享
+zh-CN	WindowManagement	%ORIGIN% 想要管理您的所有显示屏上的窗口
+zh-HK	Allow	允許
+zh-HK	Appearance	外觀
+zh-HK	Block	封鎖
+zh-HK	Both	%ORIGIN% 要求使用相機和麥克風
+zh-HK	Camera	%ORIGIN% 要求使用相機
+zh-HK	Clipboard	%ORIGIN% 要求查看複製到剪貼簿的文字和圖片
+zh-HK	Dark	深色
+zh-HK	DeleteData	刪除瀏覽資料
+zh-HK	EntireScreen	整個螢幕畫面
+zh-HK	Find	尋找(&F)…
+zh-HK	IdleDetection	%ORIGIN% 想知道您是否正在使用此裝置
+zh-HK	Inspect	檢查(&N)
+zh-HK	Light	淺色
+zh-HK	Location	%ORIGIN% 要求使用電腦的位置資料
+zh-HK	Mic	%ORIGIN% 要求使用麥克風
+zh-HK	MidiSysEx	%ORIGIN% 要求控制及重設 MIDI 裝置的程式
+zh-HK	Print	列印(&P)…
+zh-HK	Reset	重設為預設值
+zh-HK	Screen	「%ORIGIN%」要求分享螢幕內容。
+zh-HK	SiteSettings	網站設定
+zh-HK	Stop	停止共用
+zh-HK	WindowManagement	%ORIGIN% 要求管理所有顯示屏上的視窗
+zh-TW	Allow	允許
+zh-TW	Appearance	外觀
+zh-TW	Block	封鎖
+zh-TW	Both	%ORIGIN% 要求使用攝影機和麥克風
+zh-TW	Camera	%ORIGIN% 要求使用攝影機
+zh-TW	Clipboard	%ORIGIN% 要求讀取已複製到剪貼簿的文字和圖片
+zh-TW	Dark	深色
+zh-TW	DeleteData	刪除瀏覽資料
+zh-TW	EntireScreen	整個螢幕畫面
+zh-TW	Find	尋找(&F)...
+zh-TW	IdleDetection	%ORIGIN% 想知道你使用這部裝置的時間
+zh-TW	Inspect	檢查(&N)
+zh-TW	Light	淺色
+zh-TW	Location	%ORIGIN% 要求使用電腦的位置資訊
+zh-TW	Mic	%ORIGIN% 要求使用麥克風
+zh-TW	MidiSysEx	%ORIGIN% 想控制 MIDI 裝置及重設程式
+zh-TW	Print	列印(&P)...
+zh-TW	Reset	重設為預設值
+zh-TW	Screen	「%ORIGIN%」要求分享螢幕內容。
+zh-TW	SiteSettings	網站設定
+zh-TW	Stop	停止分享
+zh-TW	WindowManagement	%ORIGIN% 要求管理所有螢幕上的視窗
+zu	Allow	Vumela
+zu	Appearance	Ukubonakala
+zu	Block	Vimba
+zu	Both	I-%ORIGIN% ifuna ukusebenzisa ikhamera yakho nemakrofoni
+zu	Camera	I-%ORIGIN% ifuna ukusebenzisa ikhamera yakho
+zu	Clipboard	I-%ORIGIN% ifuna ukubona umbhalo nezithombe ezikopishelwe kubhodi lokunamathisela
+zu	Dark	Mnyama
+zu	DeleteData	Sula idatha yopheqululo
+zu	EntireScreen	Sonke isikrini
+zu	Find	&Thola...
+zu	IdleDetection	I-%ORIGIN% ifuna ukwazi lapho usebenzisa le divayisi
+zu	Inspect	H&lola
+zu	Light	Ukukhanya
+zu	Location	I-%ORIGIN% ifuna ukusebenzisa indawo yekhompuyutha yakho
+zu	Mic	I-%ORIGIN% ifuna ukusebenzisa imakrofoni yakho
+zu	MidiSysEx	I-%ORIGIN% ifuna ukulawula nokuhlela kabusha amadivayisi akho e-MIDI
+zu	Print	&Phrinta...
+zu	Reset	Sethela kabusha kokuzenzakalelayo
+zu	Screen	I-%ORIGIN% ifuna ukwabelana ngokuqukethwe kwesikrini sakho.
+zu	SiteSettings	Izilungiselelo zesayithi
+zu	Stop	Misa ukwabelana
+zu	WindowManagement	I-%ORIGIN% ifuna ukulawula amawindi kuzo zonke izibonisi zakho

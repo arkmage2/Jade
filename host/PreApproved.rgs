@@ -1,0 +1,25 @@
+HKLM
+{
+    NoRemove Software
+    {
+        NoRemove Microsoft
+        {
+            NoRemove Windows
+            {
+                NoRemove CurrentVersion
+                {
+                    NoRemove Ext
+                    {
+                        NoRemove PreApproved
+                        {
+                            ForceRemove {C3A5449C-8E88-4FCD-AC41-AB8B492474F1}
+                            ForceRemove {E33D5D5E-4474-4D47-91DD-D1CE11EE55C9}
+                            ForceRemove {7B2F5A8E-3B74-4D3E-8E65-2E8C6D4F19A2}
+                            ForceRemove {D94E2C1B-6A45-4F12-9B3C-5E7A8D9C10F4}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

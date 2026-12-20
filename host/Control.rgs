@@ -1,0 +1,68 @@
+HKCR
+{
+    NoRemove CLSID
+    {
+        ForceRemove {C3A5449C-8E88-4FCD-AC41-AB8B492474F1} = s 'Jade Control'
+        {
+            InprocServer32 = s '%MODULE%'
+            {
+                val ThreadingModel = s 'Apartment'
+            }
+            ProgID = s 'ModernIEFrame.Document.1'
+            VersionIndependentProgID = s 'ModernIEFrame.Document'
+            TypeLib = s '{F6638D90-63B5-465A-81FD-8C90BC440A0F}'
+            Version = s '1.0'
+            'MiscStatus' = s '0'
+            {
+                '1' = s '131473'
+            }
+            'Implemented Categories'
+            {
+                {7DD95801-9882-11CF-9FA9-00AA006C42C4}
+                {7DD95802-9882-11CF-9FA9-00AA006C42C4}
+            }
+            'Control'
+            'Programmable'
+            'Insertable'
+            'DocObject' = s '0'
+            'BrowseInPlace'
+            'EnableFullPage'
+            {
+                '.modernie'
+            }
+        }
+    }
+    NoRemove MIME
+    {
+        NoRemove Database
+        {
+            NoRemove 'Content Type'
+            {
+                ForceRemove 'application/x-modernie'
+                {
+                    val CLSID = s '{C3A5449C-8E88-4FCD-AC41-AB8B492474F1}'
+                    val Extension = s '.modernie'
+                }
+            }
+        }
+    }
+    ForceRemove '.modernie' = s 'ModernIEFrame.Document.1'
+    {
+        val 'Content Type' = s 'application/x-modernie'
+    }
+    ForceRemove 'ModernIEFrame.Document.1' = s 'Jade Document'
+    {
+        val EditFlags = d 65536
+        CLSID = s '{C3A5449C-8E88-4FCD-AC41-AB8B492474F1}'
+        DocObject = d 0
+        BrowseInPlace
+    }
+    ForceRemove 'ModernIEFrame.Document' = s 'Jade Document'
+    {
+        val EditFlags = d 65536
+        CLSID = s '{C3A5449C-8E88-4FCD-AC41-AB8B492474F1}'
+        CurVer = s 'ModernIEFrame.Document.1'
+        DocObject = d 0
+        BrowseInPlace
+    }
+}

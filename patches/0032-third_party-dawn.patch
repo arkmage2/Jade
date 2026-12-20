@@ -1,0 +1,197 @@
+diff --git a/src/dawn/native/BUILD.gn b/src/dawn/native/BUILD.gn
+index df858324436941b1a2c819e704eaf2e6dd4a54d1..e4f87e2ef4e71cdf069cbd28867b5ee04011c245 100644
+--- a/src/dawn/native/BUILD.gn
++++ b/src/dawn/native/BUILD.gn
+@@ -481,7 +481,6 @@ source_set("sources") {
+   # In UWP, all available APIs are defined in WindowsApp.lib
+   if (is_win && !dawn_is_winuwp) {
+     libs += [
+-      "onecore.lib",
+       "user32.lib",
+       "delayimp.lib",
+     ]
+diff --git a/src/dawn/native/CMakeLists.txt b/src/dawn/native/CMakeLists.txt
+index 53c090dc075f4abfafb05d89aa54c0a7b40220fa..8970ebe44cf89b57d77bfedfac8b13934340af50 100644
+--- a/src/dawn/native/CMakeLists.txt
++++ b/src/dawn/native/CMakeLists.txt
+@@ -305,14 +305,11 @@ list(APPEND conditional_private_platform_depends
+     ${CMAKE_DL_LIBS}
+ )
+ 
+-# Only win32 app needs to link with user32.lib and onecore_apiset.lib
++# Only win32 app needs to link with user32.lib
+ # In UWP, all availiable APIs are defined in WindowsApp.lib
+ # and is automatically linked when WINDOWS_STORE set
+ if (WIN32 AND NOT WINDOWS_STORE)
+-  list(APPEND conditional_private_platform_depends
+-       user32.lib
+-       onecore_apiset.lib
+-  )
++  list(APPEND conditional_private_platform_depends user32.lib)
+ endif()
+ 
+ # DXGIGetDebugInterface1 is defined in dxgi.lib
+diff --git a/src/dawn/native/d3d/PlatformFunctions.cpp b/src/dawn/native/d3d/PlatformFunctions.cpp
+index 5322417158433403b3cc022c76cebc4a1ca74ecb..07aa3e4ef24758bcd79d718ce3c1eb7dec740510 100644
+--- a/src/dawn/native/d3d/PlatformFunctions.cpp
++++ b/src/dawn/native/d3d/PlatformFunctions.cpp
+@@ -65,6 +65,7 @@ PlatformFunctions::~PlatformFunctions() = default;
+ 
+ MaybeError PlatformFunctions::Initialize() {
+     DAWN_TRY(LoadDXGI());
++    DAWN_TRY(LoadKernelBase());
+     InitWindowsVersion();
+     return {};
+ }
+@@ -110,9 +111,15 @@ MaybeError PlatformFunctions::EnsureFXC(std::span<const std::string> searchPaths
+     // that comes with the OS. The OS compiler contains functionality and heap corruption bugs
+     // on older Windows versions so care must be taken to always ship with the latest SDK
+     // compiler.
+-    const bool loadSuccess = mFXCompilerLib.OpenSystemLibrary(L"d3dcompiler_47.dll", &error);
++    bool loadSuccess = mFXCompilerLib.OpenSystemLibrary(L"d3dcompiler_47.dll", &error);
++    if (!loadSuccess) {
++        loadSuccess = mFXCompilerLib.OpenSystemLibrary(L"d3dcompiler_43.dll", &error);
++    }
+ #else
+-    const bool loadSuccess = mFXCompilerLib.Open("d3dcompiler_47.dll", searchPaths, &error);
++    bool loadSuccess = mFXCompilerLib.Open("d3dcompiler_47.dll", searchPaths, &error);
++    if (!loadSuccess) {
++        loadSuccess = mFXCompilerLib.Open("d3dcompiler_43.dll", searchPaths, &error);
++    }
+ #endif
+     if (!loadSuccess || !mFXCompilerLib.GetProc(&d3dCompile, "D3DCompile", &error) ||
+         !mFXCompilerLib.GetProc(&d3dDisassemble, "D3DDisassemble", &error)) {
+@@ -122,6 +129,19 @@ MaybeError PlatformFunctions::EnsureFXC(std::span<const std::string> searchPaths
+     return {};
+ }
+ 
++MaybeError PlatformFunctions::LoadKernelBase() {
++#if DAWN_PLATFORM_IS(WINUWP)
++    compareObjectHandles = &CompareObjectHandles;
++#else
++    std::string error;
++    if (!mKernelBaseLib.OpenSystemLibrary(L"kernelbase.dll", &error) ||
++        !mKernelBaseLib.GetProc(&compareObjectHandles, "CompareObjectHandles", &error)) {
++        return DAWN_MAKE_UNRECOVERABLE_ERROR(error.c_str());
++    }
++#endif
++    return {};
++}
++
+ void PlatformFunctions::InitWindowsVersion() {
+ #if !DAWN_PLATFORM_IS(WINUWP)
+     // Currently we only care about the build number of Windows 10 and Windows 11.
+diff --git a/src/dawn/native/d3d/PlatformFunctions.h b/src/dawn/native/d3d/PlatformFunctions.h
+index dea90a0568fc40b9ab21ec53477dc7c642377d3a..c31103b4486364ea4a85f51843eb56f5a9b9af70 100644
+--- a/src/dawn/native/d3d/PlatformFunctions.h
++++ b/src/dawn/native/d3d/PlatformFunctions.h
+@@ -66,12 +66,19 @@ class PlatformFunctions {
+     pD3DCompile d3dCompile = nullptr;
+     pD3DDisassemble d3dDisassemble = nullptr;
+ 
++    // Functions from kernelbase.dll
++    using PFN_COMPARE_OBJECT_HANDLES = BOOL(WINAPI*)(HANDLE hFirstObjectHandle,
++                                                     HANDLE hSecondObjectHandle);
++    PFN_COMPARE_OBJECT_HANDLES compareObjectHandles = nullptr;
++
+   private:
+     MaybeError LoadDXGI();
++    MaybeError LoadKernelBase();
+     void InitWindowsVersion();
+ 
+     DynamicLib mDXGILib;
+     DynamicLib mFXCompilerLib;
++    DynamicLib mKernelBaseLib;
+ 
+     uint64_t mCurrentBuildNumber;
+ };
+diff --git a/src/dawn/native/d3d11/SharedFenceD3D11.cpp b/src/dawn/native/d3d11/SharedFenceD3D11.cpp
+index 3260d99f80efcefdc63b6efbee05ec3a13c6edd1..35ed712c9b4518ffdc1847e6593d07b2f558848a 100644
+--- a/src/dawn/native/d3d11/SharedFenceD3D11.cpp
++++ b/src/dawn/native/d3d11/SharedFenceD3D11.cpp
+@@ -43,7 +43,8 @@ bool IsSameHandle(DeviceBase* device, HANDLE handle, HANDLE other) {
+         return true;
+     }
+ 
+-    return ::CompareObjectHandles(handle, other);
++    auto deviceD3D11 = ToBackend(device);
++    return deviceD3D11->GetFunctionsBase()->compareObjectHandles(handle, other);
+ }
+ }  // namespace
+ 
+diff --git a/src/dawn/native/d3d12/SharedFenceD3D12.cpp b/src/dawn/native/d3d12/SharedFenceD3D12.cpp
+index 86b7b8444ef6eb092e0f7d7374b876916de39cdc..3fe791939fff922191d87a61353ae63acd1b9edf 100644
+--- a/src/dawn/native/d3d12/SharedFenceD3D12.cpp
++++ b/src/dawn/native/d3d12/SharedFenceD3D12.cpp
+@@ -44,8 +44,20 @@ ResultOrUnknownError<Ref<SharedFence>> SharedFence::Create(
+     DAWN_INVALID_IF(descriptor->handle == nullptr, "shared HANDLE is missing.");
+ 
+     const auto& queueFence = ToBackend(device->GetQueue())->GetSharedFence();
++  /* Since windows 10 there is an API for this. */
++  typedef BOOL (WINAPI *PFNCOMPAREOBJECTHANDLES)(HANDLE, HANDLE);
++  static int                     s_fInitialized = 0;
++  static PFNCOMPAREOBJECTHANDLES s_pfnCompareObjectHandles = NULL;
++  PFNCOMPAREOBJECTHANDLES pfnCompareObjectHandles = s_pfnCompareObjectHandles;
++  if (!pfnCompareObjectHandles && !s_fInitialized)
++    {
++      pfnCompareObjectHandles = (PFNCOMPAREOBJECTHANDLES)GetProcAddress (GetModuleHandleW (L"kernelbase.dll"),
++                                                                         "CompareObjectHandles");
++      s_pfnCompareObjectHandles = pfnCompareObjectHandles;
++      s_fInitialized = 1;
++    }
+     if (queueFence &&
+-        ::CompareObjectHandles(queueFence->GetSystemHandle().Get(), descriptor->handle)) {
++        pfnCompareObjectHandles&&pfnCompareObjectHandles(queueFence->GetSystemHandle().Get(), descriptor->handle)) {
+         return queueFence;
+     }
+ 
+diff --git a/src/tint/cmd/tint/main.cc b/src/tint/cmd/tint/main.cc
+index 4e960745fd9577f23806002dcd75dbf4086c1ec2..933a927d67b1e665be65fba472739dd235095827 100644
+--- a/src/tint/cmd/tint/main.cc
++++ b/src/tint/cmd/tint/main.cc
+@@ -83,6 +83,10 @@
+ #if TINT_BUILD_HLSL_WRITER
+ #include "src/tint/lang/hlsl/validate/validate.h"
+ #include "src/tint/lang/hlsl/writer/writer.h"
++
++#if defined(_WIN32)
++#include <windows.h>
++#endif
+ #endif  // TINT_BUILD_HLSL_WRITER
+ 
+ #if TINT_BUILD_GLSL_WRITER
+@@ -1529,8 +1533,18 @@ tint::msl::writer::ArrayLengthOptions GenerateArrayLengthFromConstants(tint::cor
+         return false;
+ #else
+         tint::hlsl::validate::Result fxc_res;
+-        auto fxc = tint::Command::LookPath(
+-            options.fxc_path.empty() ? tint::hlsl::validate::kFxcDLLName : options.fxc_path);
++        std::string target_fxc_dll = options.fxc_path;
++        if (target_fxc_dll.empty()) {
++            HMODULE h47 = LoadLibraryA(tint::hlsl::validate::kFxcDLLName);
++            if (h47) {
++                FreeLibrary(h47);
++                target_fxc_dll = tint::hlsl::validate::kFxcDLLName;
++            } else {
++                target_fxc_dll = tint::hlsl::validate::kFxcFallbackDLLName;
++            }
++        }
++
++        auto fxc = tint::Command::LookPath(target_fxc_dll);
+         if (fxc.Found()) {
+             if (options.verbose) {
+                 std::cout << "Validating with FXC: " << fxc.Path() << "\n";
+diff --git a/src/tint/lang/hlsl/validate/validate.h b/src/tint/lang/hlsl/validate/validate.h
+index 65094a56fb21122161ec65fb65abe7ff5ffe1681..bc9fe6db492a0182bd5c0b8f39b8921b8838d8c8 100644
+--- a/src/tint/lang/hlsl/validate/validate.h
++++ b/src/tint/lang/hlsl/validate/validate.h
+@@ -37,6 +37,9 @@ namespace tint::hlsl::validate {
+ /// Name of the FXC compiler DLL
+ inline constexpr const char kFxcDLLName[] = "d3dcompiler_47.dll";
+ 
++/// Name of the fallback FXC compiler DLL for legacy Windows
++inline constexpr const char kFxcFallbackDLLName[] = "d3dcompiler_43.dll";
++
+ #if TINT_BUILD_IS_WIN
+ inline constexpr const char* kDxcDLLName = "dxcompiler.dll";
+ #elif TINT_BUILD_IS_LINUX

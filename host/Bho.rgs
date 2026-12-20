@@ -1,0 +1,70 @@
+HKCR
+{
+    NoRemove CLSID
+    {
+        ForceRemove {B4C840DF-C026-4A72-9BCD-85668BF24116} = s 'Jade Options'
+        {
+            InprocServer32 = s '%MODULE%'
+            {
+                val ThreadingModel = s 'Apartment'
+            }
+        }
+        ForceRemove {9CAD642A-7B80-4156-A82D-157DC10C448E} = s 'Jade Browsing History'
+        {
+            InprocServer32 = s '%MODULE%'
+            {
+                val ThreadingModel = s 'Apartment'
+            }
+        }
+        ForceRemove {E33D5D5E-4474-4D47-91DD-D1CE11EE55C9} = s 'Jade Browser Helper Object'
+        {
+            'Implemented Categories'
+            {
+                {31CAF6E4-D6AA-4090-A050-A5AC8972E9EF}
+            }
+            InprocServer32 = s '%MODULE%'
+            {
+                val ThreadingModel = s 'Apartment'
+            }
+        }
+    }
+}
+HKLM
+{
+    NoRemove Software
+    {
+        NoRemove Microsoft
+        {
+            NoRemove 'Internet Explorer'
+            {
+                NoRemove Extensions
+                {
+                    ForceRemove {6697FD70-E0C5-45B5-B00B-2328D22F8309}
+                    {
+                        val CLSID = s '{1FBA04EE-3024-11D2-8F1F-0000F87ABD16}'
+                        val 'ClsidExtension' = s '{B4C840DF-C026-4A72-9BCD-85668BF24116}'
+                        val MenuText = s '@%MODULE%,-600'
+                        val ButtonText = s 'Jade'
+                        val 'Default Visible' = s 'No'
+                    }
+                }
+            }
+            NoRemove Windows
+            {
+                NoRemove CurrentVersion
+                {
+                    NoRemove 'Explorer'
+                    {
+                        NoRemove 'Browser Helper Objects'
+                        {
+                            ForceRemove {E33D5D5E-4474-4D47-91DD-D1CE11EE55C9}
+                            {
+                                val NoExplorer = d '1'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

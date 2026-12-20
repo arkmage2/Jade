@@ -1,0 +1,106 @@
+diff --git a/gni/v8.gni b/gni/v8.gni
+index 7f8274270f272e64b2ca210c33644b5807fb9f1d..8334eeee4084bd4138b410a470f0496e468c1b74 100644
+--- a/gni/v8.gni
++++ b/gni/v8.gni
+@@ -287,7 +287,7 @@ declare_args() {
+   v8_enable_memory_sealing = false
+ 
+   # Sets -DV8_ENABLE_ETW_STACK_WALKING. Enables ETW Stack Walking
+-  v8_enable_etw_stack_walking = is_win
++  v8_enable_etw_stack_walking = false
+ 
+   # Specifies if the target build is a simulator build. By default it is set to
+   # true if the host and target do not match and we are not cross-compiling.
+diff --git a/src/api/api.cc b/src/api/api.cc
+index b2ab363b32fef35ac702f2e66a234192796b2d75..ab6b36b6577526874fcb7d47436c5eb8d881061d 100644
+--- a/src/api/api.cc
++++ b/src/api/api.cc
+@@ -11252,6 +11252,10 @@ void Isolate::SetFilterETWSessionByURL2Callback(
+   i::Isolate* i_isolate = reinterpret_cast<i::Isolate*>(this);
+   i_isolate->SetFilterETWSessionByURL2Callback(callback);
+ }
++#else
++void Isolate::SetFilterETWSessionByURL2Callback(
++    FilterETWSessionByURL2Callback callback) {
++}
+ #endif  // V8_ENABLE_ETW_STACK_WALKING
+ 
+ bool v8::Object::IsCodeLike(v8::Isolate* v8_isolate) const {
+diff --git a/src/base/platform/platform-win32.cc b/src/base/platform/platform-win32.cc
+index d2a511dc43861c4a9c96e4c44e97e22a14998989..b1666ed90845ce08a913a5457a2ee66aecd87be6 100644
+--- a/src/base/platform/platform-win32.cc
++++ b/src/base/platform/platform-win32.cc
+@@ -1224,8 +1224,20 @@ void PreciseSleepTimer::TryInit() {
+   // The TIMER_MODIFY_STATE permission allows setting the timer, and SYNCHRONIZE
+   // allows waiting for it.
+   DWORD desired_access = TIMER_MODIFY_STATE | SYNCHRONIZE;
++typedef HANDLE (WINAPI * CreateWaitableTimerExProc) (
++    LPSECURITY_ATTRIBUTES lpTimerAttributes,
++    LPCTSTR lpTimerName,
++    DWORD dwFlags,
++    DWORD dwDesiredAccess);
++CreateWaitableTimerExProc g_pufnCreateWaitableTimerEx = NULL;
++
++  HINSTANCE  hCoreSynch;
++  hCoreSynch = LoadLibraryW(L"kernel32.dll");
++  // These APIs are only supported on newer Windows versions
++  g_pufnCreateWaitableTimerEx = (CreateWaitableTimerExProc)GetProcAddress(hCoreSynch, "CreateWaitableTimerExW");
++  if (g_pufnCreateWaitableTimerEx)
+   timer_ =
+-      CreateWaitableTimerExW(NULL,  // Cannot be inherited by child processes
++      g_pufnCreateWaitableTimerEx(NULL,  // Cannot be inherited by child processes
+                              NULL,  // Cannot be looked up by name
+                              flags, desired_access);
+ }
+diff --git a/src/base/platform/time.cc b/src/base/platform/time.cc
+index 8c824e3aca1831446a844b2b30379e28e0cdff18..0849f0e1cc9374a6cc84496f06005b9bd4ba5df8 100644
+--- a/src/base/platform/time.cc
++++ b/src/base/platform/time.cc
+@@ -165,6 +165,16 @@ inline bool IsHighResolutionTimer(clockid_t clk_id) {
+ }
+ 
+ #elif V8_OS_WIN
++// Returns a pointer to the QueryThreadCycleTime() function from Windows.
++// Can't statically link to it because it is not available on XP.
++using QueryThreadCycleTimePtr = decltype(::QueryThreadCycleTime)*;
++QueryThreadCycleTimePtr GetQueryThreadCycleTimeFunction() {
++  static const QueryThreadCycleTimePtr query_thread_cycle_time_fn =
++      reinterpret_cast<QueryThreadCycleTimePtr>(::GetProcAddress(
++          ::GetModuleHandle(L"kernel32.dll"), "QueryThreadCycleTime"));
++  return query_thread_cycle_time_fn;
++}
++
+ // Returns the current value of the performance counter.
+ V8_INLINE uint64_t QPCNowRaw() {
+   LARGE_INTEGER perf_counter_now = {};
+@@ -837,7 +847,7 @@ ThreadTicks ThreadTicks::GetForThread(const HANDLE& thread_handle) {
+ #else
+   // Get the number of TSC ticks used by the current thread.
+   ULONG64 thread_cycle_time = 0;
+-  ::QueryThreadCycleTime(thread_handle, &thread_cycle_time);
++  GetQueryThreadCycleTimeFunction()(thread_handle, &thread_cycle_time);
+ 
+   // Get the frequency of the TSC.
+   double tsc_ticks_per_second = TSCTicksPerSecond();
+@@ -853,7 +863,7 @@ ThreadTicks ThreadTicks::GetForThread(const HANDLE& thread_handle) {
+ 
+ // static
+ bool ThreadTicks::IsSupportedWin() {
+-  static bool is_supported = base::CPU().has_non_stop_time_stamp_counter();
++  static bool is_supported = GetQueryThreadCycleTimeFunction() && base::CPU().has_non_stop_time_stamp_counter();
+   return is_supported;
+ }
+ 
+diff --git a/tools/metagen/compile_flags.py b/tools/metagen/compile_flags.py
+index cc585f458381391c77d0fc8510d7571ad1d28014..69a780c7b2a1eeaa3eb6be127a7276831ee894fe 100644
+--- a/tools/metagen/compile_flags.py
++++ b/tools/metagen/compile_flags.py
+@@ -202,6 +202,8 @@ def get_compile_args_from_gn_desc(build_dir: str, target_label: str,
+       proc = subprocess.run(
+           [
+               gn, "desc", "-q", "--root=" + source_root, tmp_dir, target_label,
++              "--root-target=" + target_label.split("(", 1)[0],
++              "--root-pattern=" + target_label.split("(", 1)[0],
+               "--format=json"
+           ],
+           cwd=source_root,

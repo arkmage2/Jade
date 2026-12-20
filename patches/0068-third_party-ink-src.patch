@@ -1,0 +1,13 @@
+diff --git a/ink/strokes/stroke.cc b/ink/strokes/stroke.cc
+index 4e2cb714afb7e53014a221ff39df80d5eeb554fc..c2170dc63bcd4a6857a1250492d56400ce79e4a0 100644
+--- a/ink/strokes/stroke.cc
++++ b/ink/strokes/stroke.cc
+@@ -151,7 +151,7 @@ void Stroke::RegenerateShape() {
+   // Create thread local stroke shape resources to save allocations if
+   // `thread_local` is supported, which is almost always. If not, fall back to a
+   // regular local variable.
+-#ifdef ABSL_HAVE_THREAD_LOCAL
++#if 0
+   thread_local
+ #endif
+       ShapeGenerationResources shape_gen;

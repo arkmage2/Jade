@@ -1,0 +1,54 @@
+#pragma code_page(65001)
+#include <winver.h>
+#include "JadeChromiumVersion.rcinc"
+
+#if defined(JADE_HOST)
+#define JADE_DESCRIPTION "Jade Internet Explorer host\0"
+#define JADE_FILE "ModernIEFrame.dll\0"
+#define JADE_TYPE VFT_DLL
+#elif defined(JADE_VEGA)
+#define JADE_DESCRIPTION "Vega Browser Engine\0"
+#define JADE_FILE "vega.exe\0"
+#define JADE_TYPE VFT_APP
+#else
+#define JADE_DESCRIPTION "Jade session bridge\0"
+#define JADE_FILE "ModernIEFrameBridge.exe\0"
+#define JADE_TYPE VFT_APP
+#endif
+
+#ifdef JADE_VEGA
+#define JADE_VERSION JADE_ENGINE_NUM
+#define JADE_FILE_TEXT JADE_ENGINE_TEXT
+#define JADE_PRODUCT_TEXT JADE_ENGINE_TEXT
+#else
+#define JADE_VERSION 1,0,0,1
+#define JADE_FILE_TEXT "1.0.0.1"
+#define JADE_PRODUCT_TEXT "1.0.0.1 (Vega / Chromium " JADE_ENGINE_TEXT ")"
+#endif
+
+1 VERSIONINFO
+ FILEVERSION JADE_VERSION
+ PRODUCTVERSION JADE_VERSION
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE JADE_TYPE
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Make It Shine Solutions\0"
+            VALUE "ProductName", "Jade\0"
+            VALUE "FileDescription", JADE_DESCRIPTION
+            VALUE "FileVersion", JADE_FILE_TEXT
+            VALUE "ProductVersion", JADE_PRODUCT_TEXT
+            VALUE "OriginalFilename", JADE_FILE
+            VALUE "LegalCopyright", L"Make It Shine Solutions (Techvortal.pl) \x2014 Licensed under GNU GPL\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

@@ -1,0 +1,746 @@
+diff --git a/crypto/internal.h b/crypto/internal.h
+index 4e538801d256c4aae37b4ef00a8295d335adc960..4f6355acdad8b670206140270744f1a45e5f6061 100644
+--- a/crypto/internal.h
++++ b/crypto/internal.h
+@@ -541,8 +541,8 @@ inline int constant_time_declassify_int(int v) {
+ typedef uint32_t CRYPTO_once_t;
+ #define CRYPTO_ONCE_INIT 0
+ #elif defined(OPENSSL_WINDOWS_THREADS)
+-typedef INIT_ONCE CRYPTO_once_t;
+-#define CRYPTO_ONCE_INIT INIT_ONCE_STATIC_INIT
++typedef volatile LONG CRYPTO_once_t;
++#define CRYPTO_ONCE_INIT 0
+ #elif defined(OPENSSL_PTHREADS)
+ typedef pthread_once_t CRYPTO_once_t;
+ #define CRYPTO_ONCE_INIT PTHREAD_ONCE_INIT
+diff --git a/crypto/rand/windows.cc b/crypto/rand/windows.cc
+index 30aac3fc3cba604c42c89d8e9f42a0b81cb7e2e9..fbf0fe92afc734ec6bd97d4eeb4886ee2cebb22e 100644
+--- a/crypto/rand/windows.cc
++++ b/crypto/rand/windows.cc
+@@ -33,6 +33,13 @@ using namespace bssl;
+     !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
+ #include <bcrypt.h>
+ OPENSSL_MSVC_PRAGMA(comment(lib, "bcrypt.lib"))
++#else
++// #define needed to link in RtlGenRandom(), a.k.a. SystemFunction036.  See the
++// "Community Additions" comment on MSDN here:
++// http://msdn.microsoft.com/en-us/library/windows/desktop/aa387694.aspx
++#define SystemFunction036 NTAPI SystemFunction036
++#include <ntsecapi.h>
++#undef SystemFunction036
+ #endif  // WINAPI_PARTITION_APP && !WINAPI_PARTITION_DESKTOP
+ 
+ #if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP) && \
+@@ -83,13 +90,28 @@ void bssl::CRYPTO_init_sysrand() {
+ }
+ 
+ void bssl::CRYPTO_sysrand(uint8_t *out, size_t requested) {
+-  CRYPTO_init_sysrand();
+-  // On non-UWP configurations, use ProcessPrng instead of BCryptGenRandom
+-  // to avoid accessing resources that may be unavailable inside the
+-  // Chromium sandbox. See https://crbug.com/74242
+-  if (!g_processprng_fn(out, requested)) {
+-    abort();
++  while (requested > 0) {
++    ULONG output_bytes_this_pass = ULONG_MAX;
++    if (requested < output_bytes_this_pass) {
++      output_bytes_this_pass = (ULONG)requested;
++    }
++    // On non-UWP configurations, use RtlGenRandom instead of BCryptGenRandom
++    // to avoid accessing resources that may be unavailable inside the
++    // Chromium sandbox. See https://crbug.com/boringssl/307
++#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP) && \
++    !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
++    if (!BCRYPT_SUCCESS(BCryptGenRandom(
++            /*hAlgorithm=*/NULL, out, output_bytes_this_pass,
++            BCRYPT_USE_SYSTEM_PREFERRED_RNG))) {
++#else
++    if (RtlGenRandom(out, output_bytes_this_pass) == FALSE) {
++#endif  // WINAPI_PARTITION_APP && !WINAPI_PARTITION_DESKTOP
++      abort();
++    }
++    requested -= output_bytes_this_pass;
++    out += output_bytes_this_pass;
+   }
++  return;
+ }
+ 
+ #endif  // WINAPI_PARTITION_APP && !WINAPI_PARTITION_DESKTOP
+diff --git a/crypto/thread_win.cc b/crypto/thread_win.cc
+index d87c296326230de86780821e4f5631c893ea4e9b..2d670455aa42b444b443cff99df6ef0af2848f53 100644
+--- a/crypto/thread_win.cc
++++ b/crypto/thread_win.cc
+@@ -27,23 +27,623 @@
+ 
+ BSSL_NAMESPACE_BEGIN
+ 
+-static BOOL CALLBACK call_once_init(INIT_ONCE *once, void *arg, void **out) {
+-  void (**init)() = (void (**)())arg;
+-  (**init)();
+-  return TRUE;
++union run_once_arg_t {
++  void (*func)();
++  void *data;
++};
++
++static void run_once(CRYPTO_once_t *once, void (*init)(union run_once_arg_t),
++                     union run_once_arg_t arg) {
++  /* Values must be aligned. */
++  assert((((uintptr_t) once) & 3) == 0);
++
++  /* This assumes that reading *once has acquire semantics. This should be true
++   * on x86 and x86-64, where we expect Windows to run. */
++#if !defined(OPENSSL_X86) && !defined(OPENSSL_X86_64)
++#error "Windows once code may not work on other platforms." \
++       "You can use InitOnceBeginInitialize on >=Vista"
++#endif
++  if (*once == 1) {
++    return;
++  }
++
++  for (;;) {
++    switch (InterlockedCompareExchange(once, 2, 0)) {
++      case 0:
++        /* The value was zero so we are the first thread to call |CRYPTO_once|
++         * on it. */
++        init(arg);
++        /* Write one to indicate that initialisation is complete. */
++        InterlockedExchange(once, 1);
++        return;
++
++      case 1:
++        /* Another thread completed initialisation between our fast-path check
++         * and |InterlockedCompareExchange|. */
++        return;
++
++      case 2:
++        /* Another thread is running the initialisation. Switch to it then try
++         * again. */
++        SwitchToThread();
++        break;
++
++      default:
++        abort();
++    }
++  }
++}
++
++static void call_once_init(union run_once_arg_t arg) {
++  arg.func();
++}
++
++void CRYPTO_once(CRYPTO_once_t *in_once, void (*init)()) {
++  union run_once_arg_t arg;
++  arg.func = init;
++  run_once(in_once, call_once_init, arg);
++}
++
++#define ASSERT(x)
++#define ASSERT_VALID(x)
++
++//
++// Push lock definitions
++//
++typedef struct _EX_PUSH_LOCK {
++
++#define EX_PUSH_LOCK_WAITING   0x1
++#define EX_PUSH_LOCK_EXCLUSIVE 0x2
++#define EX_PUSH_LOCK_SHARE_INC 0x4
++
++    union {
++        struct {
++            ULONG_PTR Waiting : 1;
++            ULONG_PTR Exclusive : 1;
++            ULONG_PTR Shared : sizeof (ULONG_PTR) * 8 - 2;
++        };
++        ULONG_PTR Value;
++        PVOID Ptr;
++    };
++} EX_PUSH_LOCK, *PEX_PUSH_LOCK;
++
++
++//
++// This is a block held on the local stack of the waiting threads.
++//
++
++typedef  struct _EX_PUSH_LOCK_WAIT_BLOCK *PEX_PUSH_LOCK_WAIT_BLOCK;
++
++typedef struct _EX_PUSH_LOCK_WAIT_BLOCK {
++    HANDLE WakeEvent;
++    PEX_PUSH_LOCK_WAIT_BLOCK Next;
++    PEX_PUSH_LOCK_WAIT_BLOCK Last;
++    PEX_PUSH_LOCK_WAIT_BLOCK Previous;
++    ULONG ShareCount;
++    BOOLEAN Exclusive;
++} EX_PUSH_LOCK_WAIT_BLOCK;
++
++static VOID
++FORCEINLINE
++ExInitializePushLock (
++     IN PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Initialize a push lock structure
++
++Arguments:
++
++    PushLock - Push lock to be initialized
++
++Return Value:
++
++    None
++
++--*/
++{
++    PushLock->Value = 0;
+ }
+ 
+-void CRYPTO_once(CRYPTO_once_t *once, void (*init)()) {
+-  BSSL_CHECK(InitOnceExecuteOnce(once, call_once_init, &init, nullptr));
++static
++VOID
++ExfAcquirePushLockExclusive (
++     IN PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Acquire a push lock exclusively
++
++Arguments:
++
++    PushLock - Push lock to be acquired
++
++Return Value:
++
++    None
++
++--*/
++{
++    EX_PUSH_LOCK OldValue, NewValue;
++    EX_PUSH_LOCK_WAIT_BLOCK WaitBlock;
++
++    OldValue = *PushLock;
++    while (1) {
++        //
++        // If the lock is already held exclusively/shared or there are waiters then
++        // we need to wait.
++        //
++        if (OldValue.Value == 0) {
++            NewValue.Value = OldValue.Value + EX_PUSH_LOCK_EXCLUSIVE;
++            NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                              NewValue.Ptr,
++                                                              OldValue.Ptr);
++            if (NewValue.Ptr == OldValue.Ptr) {
++                break;
++            }
++        } else {
++            WaitBlock.WakeEvent = CreateEvent ( NULL, FALSE, FALSE, NULL );
++            WaitBlock.Exclusive = TRUE;
++            WaitBlock.Last = NULL;
++            WaitBlock.Previous = NULL;
++            //
++            // Move the sharecount to our wait block if need be.
++            //
++            if (OldValue.Waiting) {
++                WaitBlock.Next = (PEX_PUSH_LOCK_WAIT_BLOCK)
++                                     (OldValue.Value - EX_PUSH_LOCK_WAITING);
++                WaitBlock.ShareCount = 0;
++            } else {
++                WaitBlock.Next = NULL;
++                WaitBlock.ShareCount = (ULONG) OldValue.Shared;
++            }
++            NewValue.Ptr = ((PUCHAR) &WaitBlock) + EX_PUSH_LOCK_WAITING;
++            ASSERT ((NewValue.Value & EX_PUSH_LOCK_WAITING) != 0);
++            NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                              NewValue.Ptr,
++                                                              OldValue.Ptr);
++            if (NewValue.Ptr == OldValue.Ptr) {
++                WaitForSingleObject(WaitBlock.WakeEvent, INFINITE);
++                ASSERT ((WaitBlock.ShareCount == 0) && (WaitBlock.Next == NULL));
++                CloseHandle(WaitBlock.WakeEvent);
++                break;
++            }
++            CloseHandle(WaitBlock.WakeEvent);
++
++        }
++        OldValue = NewValue;
++    }
+ }
+ 
+-void StaticMutex::LockRead() { AcquireSRWLockShared(&lock_); }
+-void StaticMutex::UnlockRead() { ReleaseSRWLockShared(&lock_); }
+-void StaticMutex::LockWrite() { AcquireSRWLockExclusive(&lock_); }
+-void StaticMutex::UnlockWrite() { ReleaseSRWLockExclusive(&lock_); }
++static
++VOID
++ExfAcquirePushLockShared (
++     IN PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Acquire a push lock shared
++
++Arguments:
++
++    PushLock - Push lock to be acquired
++
++Return Value:
++
++    None
++
++--*/
++{
++    EX_PUSH_LOCK OldValue, NewValue;
++    EX_PUSH_LOCK_WAIT_BLOCK WaitBlock;
++
++    OldValue = *PushLock;
++    while (1) {
++        //
++        // If the lock is already held exclusively or there are waiters then we need to wait
++        //
++        if (OldValue.Exclusive || OldValue.Waiting) {
++            WaitBlock.WakeEvent = CreateEvent ( NULL, FALSE, FALSE, NULL );
++            WaitBlock.Exclusive = 0;
++            WaitBlock.ShareCount = 0;
++            WaitBlock.Last = NULL;
++            WaitBlock.Previous = NULL;
++            //
++            // Chain the next block to us if there is one.
++            //
++            if (OldValue.Waiting) {
++                WaitBlock.Next = (PEX_PUSH_LOCK_WAIT_BLOCK)
++                                     (OldValue.Value - EX_PUSH_LOCK_WAITING);
++            } else {
++                WaitBlock.Next = NULL;
++            }
++            NewValue.Ptr = ((PUCHAR) &WaitBlock) + EX_PUSH_LOCK_WAITING;
++            ASSERT ((NewValue.Value & EX_PUSH_LOCK_WAITING) != 0);
++            NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                              NewValue.Ptr,
++                                                              OldValue.Ptr);
++            if (NewValue.Ptr == OldValue.Ptr) {
++                WaitForSingleObject(WaitBlock.WakeEvent, INFINITE);
++
++                ASSERT (WaitBlock.ShareCount == 0);
++                CloseHandle(WaitBlock.WakeEvent);
++                break;
++            }
++            CloseHandle(WaitBlock.WakeEvent);
++
++        } else {
++            //
++            // We only have shared accessors at the moment. We can just update the lock to include this thread.
++            //
++            NewValue.Value = OldValue.Value + EX_PUSH_LOCK_SHARE_INC;
++            ASSERT (!(NewValue.Waiting || NewValue.Exclusive));
++            NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                              NewValue.Ptr,
++                                                              OldValue.Ptr);
++            if (NewValue.Ptr == OldValue.Ptr) {
++                break;
++            }
++        }
++        OldValue = NewValue;
++    }
++}
++
++
++static
++VOID
++ExfReleasePushLock (
++     IN PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Release a push lock that was acquired exclusively or shared
++
++Arguments:
++
++    PushLock - Push lock to be released
++
++Return Value:
++
++    None
++
++--*/
++{
++    EX_PUSH_LOCK OldValue, NewValue;
++    PEX_PUSH_LOCK_WAIT_BLOCK WaitBlock, NextWaitBlock, ReleaseWaitList, Previous;
++    PEX_PUSH_LOCK_WAIT_BLOCK LastWaitBlock, FirstWaitBlock;
++    ULONG ShareCount;
++#if 0
++    KIRQL OldIrql;
++#endif
++
++    OldValue = *PushLock;
++    while (1) {
++        if (!OldValue.Waiting) {
++            //
++            // Either we hold the lock exclusive or shared but not both.
++            //
++            ASSERT (OldValue.Exclusive ^ (OldValue.Shared > 0));
++
++            //
++            // We must hold the lock exclusive or shared. We make the assuption that
++            // the exclusive bit is just below the share count here.
++            //
++            NewValue.Value = (OldValue.Value - EX_PUSH_LOCK_EXCLUSIVE) &
++                             ~EX_PUSH_LOCK_EXCLUSIVE;
++            NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                              NewValue.Ptr,
++                                                              OldValue.Ptr);
++            if (NewValue.Ptr == OldValue.Ptr) {
++                break;
++            }
++            //
++            // Either we gained a new waiter or another shared owner arrived or left
++            //
++            ASSERT (NewValue.Waiting || (NewValue.Shared > 0 && !NewValue.Exclusive));
++            OldValue = NewValue;
++        } else {
++            //
++            // There are waiters chained to the lock. We have to release the share count,
++            // last exclusive or last chain of shared waiters.
++            //
++            WaitBlock = (PEX_PUSH_LOCK_WAIT_BLOCK) 
++                           (OldValue.Value - EX_PUSH_LOCK_WAITING);
++
++            FirstWaitBlock = WaitBlock;
++            ReleaseWaitList = WaitBlock;
++            Previous = NULL;
++            LastWaitBlock = NULL;
++            ShareCount = 0;
++            do {
++
++                if (WaitBlock->Last != NULL) {
++                    LastWaitBlock = WaitBlock;
++                    WaitBlock = WaitBlock->Last;
++                    Previous = WaitBlock->Previous;
++                    ReleaseWaitList = WaitBlock;
++                    ASSERT (WaitBlock->Next == NULL);
++                    ASSERT (Previous != NULL);
++                    ShareCount = 0;
++                }
++
++                if (WaitBlock->Exclusive) {
++                    //
++                    // This is an exclusive waiter. If this was the first exclusive waited to a shared acquire
++                    // then it will have the saved share count. If we acquired the lock shared then the count
++                    // must contain a bias for this thread. Release that and if we are not the last shared
++                    // accessor then exit. A later shared release thread will wake the exclusive
++                    // waiter.
++                    //
++                    if (WaitBlock->ShareCount != 0) {
++                        if (InterlockedDecrement ((PLONG)&WaitBlock->ShareCount) != 0) {
++                            return;
++                        }
++                    }
++                    //
++                    // Reset count of share acquires waiting.
++                    //
++                    ShareCount = 0;
++                } else {
++                    //
++                    // This is a shared waiter. Record the number of these to update the head or the
++                    // previous exclusive waiter.
++                    //
++                    ShareCount++;
++                }
++                NextWaitBlock = WaitBlock->Next;
++                if (NextWaitBlock != NULL) {
++
++                    NextWaitBlock->Previous = WaitBlock;
++
++                    if (NextWaitBlock->Exclusive) {
++                        //
++                        // The next block is exclusive. This may be the entry to free.
++                        //
++                        Previous = WaitBlock;
++                        ReleaseWaitList = NextWaitBlock;
++                    } else {
++                        //
++                        // The next block is shared. If the chain start is exclusive then skip to this one
++                        // as the exclusive isn't the thread we will wake up.
++                        //
++                        if (ReleaseWaitList->Exclusive) {
++                            Previous = WaitBlock;
++                            ReleaseWaitList = NextWaitBlock;
++                        }
++                    }
++                }
++
++                WaitBlock = NextWaitBlock;
++            } while (WaitBlock != NULL);
++
++            //
++            // If our release chain is everything then we have to update the header
++            //
++            if (Previous == NULL) {
++                NewValue.Value = 0;
++                NewValue.Exclusive = ReleaseWaitList->Exclusive;
++                NewValue.Shared = ShareCount;
++                ASSERT (((ShareCount > 0) ^ (ReleaseWaitList->Exclusive)) && !NewValue.Waiting);
++
++                NewValue.Ptr = InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                                                  NewValue.Ptr,
++                                                                  OldValue.Ptr);
++                if (NewValue.Ptr != OldValue.Ptr) {
++                    //
++                    // We are releasing so we could have only gained another waiter
++                    //
++                    ASSERT (NewValue.Waiting);
++                    OldValue = NewValue;
++                    continue;
++                }
++            } else {
++
++                if (LastWaitBlock != NULL) {
++                    LastWaitBlock->Last = NULL;
++                }
++                //
++                // Truncate the chain at this position and save the share count for all the shared owners to
++                // decrement later.
++                //
++                Previous->Next = NULL;
++                ASSERT (Previous->ShareCount == 0);
++                Previous->ShareCount = ShareCount;
++
++                //
++                // Add a pointer to make future searches faster
++                //
++                if (Previous->Exclusive && FirstWaitBlock != Previous) {
++                    FirstWaitBlock->Last = Previous;
++                    ASSERT (Previous->Previous != NULL);
++                }
++                //
++                // We are either releasing multiple share accessors or a single exclusive
++                //
++                ASSERT ((ShareCount > 0) ^ ReleaseWaitList->Exclusive);
++            }
++
++#if 0
++            //
++            // If we are waking more than one thread then raise to DPC level to prevent us
++            // getting rescheduled part way through the operation
++            //
++
++            OldIrql = DISPATCH_LEVEL;
++            if (ShareCount > 1) {
++                KeRaiseIrql (DISPATCH_LEVEL, &OldIrql);
++            }
++#endif
++
++            //
++            //
++            // Release the chain of threads we located.
++            //
++            do {
++                NextWaitBlock = ReleaseWaitList->Next;
++                //
++                // All the chain should have the same type (Exclusive/Shared).
++                //
++                ASSERT (NextWaitBlock == NULL || (ReleaseWaitList->Exclusive == NextWaitBlock->Exclusive));
++                ASSERT (!ReleaseWaitList->Exclusive || (ReleaseWaitList->ShareCount == 0));
++#if 0
++                KeSetEventBoostPriority (&ReleaseWaitList->WakeEvent, NULL);
++#endif
++                SetEvent (ReleaseWaitList->WakeEvent);
++                ReleaseWaitList = NextWaitBlock;
++            } while (ReleaseWaitList != NULL);
++
++#if 0
++            if (OldIrql != DISPATCH_LEVEL) {
++                KeLowerIrql (OldIrql);
++            }
++#endif
++
++
++            break;
++        }
++    }
++}
++
++static VOID
++FORCEINLINE
++ExAcquirePushLockExclusive (
++     IN PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Acquire a push lock exclusively
++
++Arguments:
++
++    PushLock - Push lock to be acquired
++
++Return Value:
++
++    None
++
++--*/
++{
++    if (InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                           (PVOID)EX_PUSH_LOCK_EXCLUSIVE,
++                                           NULL) != NULL) {
++        ExfAcquirePushLockExclusive (PushLock);
++    }
++}
++
++static VOID
++FORCEINLINE
++ExAcquirePushLockShared (
++     IN PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Acquire a push lock shared
++
++Arguments:
++
++    PushLock - Push lock to be acquired
++
++Return Value:
++
++    None
++
++--*/
++{
++    EX_PUSH_LOCK OldValue, NewValue;
++
++    OldValue = *PushLock;
++    OldValue.Value &= ~(EX_PUSH_LOCK_EXCLUSIVE | EX_PUSH_LOCK_WAITING);
++    NewValue.Value = OldValue.Value + EX_PUSH_LOCK_SHARE_INC;
++    if (InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                           NewValue.Ptr,
++                                           OldValue.Ptr) != OldValue.Ptr) {
++        ExfAcquirePushLockShared (PushLock);
++    }
++}
++
++static VOID
++FORCEINLINE
++ExReleasePushLockExclusive (
++     IN PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Release a push lock that was acquired exclusively
++
++Arguments:
++
++    PushLock - Push lock to be released
++
++Return Value:
++
++    None
++
++--*/
++{
++    ASSERT (PushLock->Value & (EX_PUSH_LOCK_WAITING|EX_PUSH_LOCK_EXCLUSIVE));
++
++    if (InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                           NULL,
++                                           (PVOID)EX_PUSH_LOCK_EXCLUSIVE) != (PVOID)EX_PUSH_LOCK_EXCLUSIVE) {
++        ExfReleasePushLock (PushLock);
++    }
++}
++
++static VOID
++FORCEINLINE
++ExReleasePushLockShared (
++     IN PEX_PUSH_LOCK PushLock
++     )
++/*++
++
++Routine Description:
++
++    Release a push lock that was acquired shared
++
++Arguments:
++
++    PushLock - Push lock to be released
++
++Return Value:
++
++    None
++
++--*/
++{
++    EX_PUSH_LOCK OldValue, NewValue;
++
++    OldValue = *PushLock;
++    ASSERT (OldValue.Waiting || !OldValue.Exclusive);
++    OldValue.Value &= ~EX_PUSH_LOCK_WAITING;
++    NewValue.Value = OldValue.Value - EX_PUSH_LOCK_SHARE_INC;
++    if (InterlockedCompareExchangePointer (&PushLock->Ptr,
++                                           NewValue.Ptr,
++                                           OldValue.Ptr) != OldValue.Ptr) {
++        ExfReleasePushLock (PushLock);
++    }
++}
++
++void StaticMutex::LockRead() { ExAcquirePushLockShared((EX_PUSH_LOCK *)&lock_); }
++void StaticMutex::UnlockRead() { ExReleasePushLockShared((EX_PUSH_LOCK *)&lock_); }
++void StaticMutex::LockWrite() { ExAcquirePushLockExclusive((EX_PUSH_LOCK *)&lock_); }
++void StaticMutex::UnlockWrite() { ExReleasePushLockExclusive((EX_PUSH_LOCK *)&lock_); }
+ Mutex::~Mutex() { /* SRWLOCKs require no cleanup. */ }
+ 
+-static SRWLOCK g_destructors_lock = SRWLOCK_INIT;
++static CRITICAL_SECTION g_destructors_lock;
+ static thread_local_destructor_t g_destructors[NUM_OPENSSL_THREAD_LOCALS];
+ 
+ static CRYPTO_once_t g_thread_local_init_once = CRYPTO_ONCE_INIT;
+@@ -51,6 +651,10 @@ static DWORD g_thread_local_key;
+ static int g_thread_local_failed;
+ 
+ static void thread_local_init() {
++  if (!InitializeCriticalSectionAndSpinCount(&g_destructors_lock, 0x400)) {
++    g_thread_local_failed = 1;
++    return;
++  }
+   g_thread_local_key = TlsAlloc();
+   g_thread_local_failed = (g_thread_local_key == TLS_OUT_OF_INDEXES);
+ }
+@@ -78,11 +682,12 @@ static void NTAPI thread_local_destructor(PVOID module, DWORD reason,
+ 
+   thread_local_destructor_t destructors[NUM_OPENSSL_THREAD_LOCALS];
+ 
+-  AcquireSRWLockExclusive(&g_destructors_lock);
++  EnterCriticalSection(&g_destructors_lock);
+   OPENSSL_memcpy(destructors, g_destructors, sizeof(destructors));
+-  ReleaseSRWLockExclusive(&g_destructors_lock);
++  LeaveCriticalSection(&g_destructors_lock);
+ 
+-  for (unsigned i = 0; i < NUM_OPENSSL_THREAD_LOCALS; i++) {
++  unsigned i;
++  for (i = 0; i < NUM_OPENSSL_THREAD_LOCALS; i++) {
+     if (destructors[i] != nullptr) {
+       destructors[i](pointers[i]);
+     }
+@@ -214,9 +819,9 @@ int CRYPTO_set_thread_local(thread_local_data_t index, void *value,
+     }
+   }
+ 
+-  AcquireSRWLockExclusive(&g_destructors_lock);
++  EnterCriticalSection(&g_destructors_lock);
+   g_destructors[index] = destructor;
+-  ReleaseSRWLockExclusive(&g_destructors_lock);
++  LeaveCriticalSection(&g_destructors_lock);
+ 
+   pointers[index] = value;
+   return 1;
