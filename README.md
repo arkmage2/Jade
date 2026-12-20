@@ -64,3 +64,16 @@ Jade supports the following Windows and Internet Explorer combinations (the MSI 
   *Workaround:* Open a new tab and continue browsing there. Once IE7's load attempt on the `runonce` tab times out and gives up, IE will release the lock and allow you to close that tab.
 * **IE Protected Mode Alert on First Run:**
   On first launch, Internet Explorer may display a Protected Mode warning alert. Checking **"Don't ask me again"** will prevent this alert from appearing on subsequent runs.
+
+## Building from Source
+  
+Use a Windows build machine with Git, Chromium depot_tools, the Chromium toolchain and Windows SDK required by the pinned checkout, and Visual Studio with ATL and the v141_xp toolset for Win32 and x64. Installer packaging uses WiX 3.14, Windows SDK SignTool and Python 3.12 x64 with pefile and msilib.
+
+Create a Chromium gclient checkout at chromium/src, sync the revision in [the patch manifest](patches/MANIFEST.md), and apply each patch at the root of its listed repository. [Build notes](patches/BUILD_NOTES.md) provide the commands, exact GN arguments and external runtime prerequisites.
+
+Generate and build ModernShell_x86, ModernShell_x64 and ModernShell_legacy_x64 with GN and Siso. Chromium emits content_shell.exe. The release staging script validates it and stages it as vega.exe. Build Modern|Win32, Modern|x64 and Legacy-x64|x64 from host/ModernIEFrame.vcxproj with v141_xp. The host's project reference also builds ModernIEFrameBridge.exe.
+
+Vega is based on Chromium's content_shell. Jade's hardening patches target the baseline Chromium security level relative to stock content_shell. This is a hardening goal, not a verified security equivalence claim. Jade is an early experimental release, and unsupported Windows versions lack current OS security fixes.
+
+Prebuilt signed installers are published separately under GitHub Releases. Repository commits contain source and build inputs without signing certificates, private keys or release binaries.
+
