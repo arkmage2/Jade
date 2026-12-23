@@ -49,15 +49,24 @@ def test():
         set_prop('OriginalDatabase',original)
         set_prop('SOURCELIST',saved)
         print('Local source bypass and isolated full-MSI fallback copy verified.')
-        # A compatibility version and the obsolete opt-in cannot bypass the kernel gate.
+        # Silent sessions must explicitly consent. Repair needs no new consent.
         import sys
         nt=int(get('VersionNT'))
-        blocked=sys.getwindowsversion().platform_version[0]>=10
+        modern=sys.getwindowsversion().platform_version[0]>=10
+        installed=get('Installed')
         for reported in (601,602,603,604,1000):
             set_prop('VersionNT',str(reported))
-            assert dll.Gate(db)==(1602 if blocked or reported>=604 else 0)
+            set_prop('Installed','')
+            for answer in ('','0','1'):
+                set_prop('JADE_ACCEPT_UNTESTED',answer)
+                expected=1602 if (modern or reported>=604) and answer!='1' else 0
+                assert dll.Gate(db)==expected,(reported,answer)
+            set_prop('JADE_ACCEPT_UNTESTED','')
+            set_prop('Installed','1')
+            assert dll.Gate(db)==0
+        set_prop('Installed',installed)
         set_prop('VersionNT',str(nt))
-        assert dll.Gate(db)==(1602 if blocked or nt>=604 else 0)
+        print('Windows warning, explicit consent and maintenance checks passed.')
         assert dll.Consent(db)==0
         set_prop('JADE_TRUST','1')
         assert dll.Consent(db)==0

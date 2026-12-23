@@ -6,7 +6,13 @@ Wide JadeContainerData();
 Wide JadeUiText(const Wide& source);
 bool JadeDirectDownloadUrl(const Wide& url);
 #include <shlobj.h>
+#include <shlguid.h>
+#include <commctrl.h>
 #include <shlwapi.h>
+#include <urlhist.h>
+#define JADE_FAVICON_CACHE_ONLY
+#include "DesktopBroker.inl"
+#undef JADE_FAVICON_CACHE_ONLY
 #include <mshtmcid.h>
 #include <mshtmhst.h>
 #include <algorithm>
@@ -19,7 +25,7 @@ bool JadeDirectDownloadUrl(const Wide& url);
 
 Wide FindJadeShell(const Wide& directory);
 WORD IeHostMajorVersion();
-void RecordJadeVisit(const Wide& url, const Wide& title);
+void RecordJadeVisit(const Wide& url, const Wide& title, bool titleOnly);
 HRESULT ShowJadeHistory(IWebBrowser2* browser, HWND view);
 void InstallJadeTravel(FrameControl* control);
 void RemoveJadeTravel(HWND view);
@@ -62,7 +68,12 @@ Wide JadeSetting(const wchar_t* name, const wchar_t* fallback);
 DWORD ClearPendingHistory(const Wide& profile);
 bool HistoryClearPending(const Wide& profile);
 DWORD SiteNavigationId(HWND site);
-DWORD OpenProfileDirectory(const Wide& path, Handle& directory);
+static const CLSID desktop = {0x17f89288,0x2976,0x49f2,{0xad,0x27,0x03,0x66,0xe3,0xcd,0x35,0x73}};
+DWORD CheckProfileHandlePath(HANDLE file, const Wide& requested, const wchar_t* event, bool required);
+DWORD OpenProfileHandle(const Wide& path, Handle& result, DWORD access, DWORD share,
+    DWORD disposition, DWORD flags);
+DWORD OpenProfileDirectory(const Wide& path, Handle& directory, bool parent,
+    bool openOnly, bool legacy);
 bool SiteHasDocument(HWND site);
 bool IsDocObjectBindActive();
 
@@ -133,24 +144,49 @@ namespace
         return root && window && (root == window || ::IsChild(root, window));
     }
 
+    bool IsOtherProcessEdit(HWND window);
+
     bool MayTakeFocus(HWND host)
     {
-        const HWND focus = RealFocus();
-        return !focus || InWindowTree(host, focus) || InWindowTree(focus, host);
+        GUITHREADINFO input = {sizeof(input)};
+        if (!::IsWindowVisible(host) || !::GetGUIThreadInfo(0, &input)) return false;
+        const HWND focus = input.hwndFocus;
+        if (!focus || !::IsWindowVisible(focus)) return true;
+        if (IsFindControl(focus) || IsOtherProcessEdit(focus)) return false;
+        return InWindowTree(host, focus) || InWindowTree(focus, host);
+    }
+
+    bool NeedsCommitFocus()
+    {
+#if defined(BUILD_LEGACY_IE6)
+        return false;
+#else
+        return NeedsRendererFocus() || IeHostMajorVersion() == 8;
+#endif
+    }
+
+    HWND BrowserInputTarget(HWND child)
+    {
+        HWND renderer = NULL;
+        if (child && NeedsCommitFocus())
+            ::EnumChildWindows(child, FindRendererInput, reinterpret_cast<LPARAM>(&renderer));
+        return renderer ? renderer : child;
     }
 
     class ThreadInput
     {
     public:
-        ThreadInput(HWND child, std::set<DWORD>& failures) : from_(GetCurrentThreadId()),
+        explicit ThreadInput(HWND child) : from_(GetCurrentThreadId()),
             to_(GetWindowThreadProcessId(child, NULL)), attached_(FALSE)
         {
-            if (to_ && to_ != from_ && failures.find(to_) == failures.end())
+            if (to_ && to_ != from_)
             {
                 attached_ = ChangeAttachment(TRUE);
-                if (!attached_) failures.insert(to_);
+                if (!attached_) error_ = GetLastError();
             }
         }
+        DWORD TargetThread() const { return to_; }
+        DWORD Error() const { return error_; }
         ~ThreadInput() { if (attached_) ChangeAttachment(FALSE); }
         bool CanFocusChild() const { return to_ && (to_ == from_ || attached_); }
     private:
@@ -170,6 +206,7 @@ namespace
         DWORD from_;
         DWORD to_;
         BOOL attached_;
+        DWORD error_ = ERROR_SUCCESS;
     };
 
     CComAutoCriticalSection wheelRelayLock;
@@ -198,62 +235,280 @@ namespace
         bool entered_;
     };
 
-    Wide ProfileParent()
+    Wide ProtectedProfileParent()
     {
-        wchar_t path[MAX_PATH];
-#ifdef BUILD_LEGACY_IE6
-        if (FAILED(SHGetFolderPathW(NULL, CSIDL_APPDATA | CSIDL_FLAG_CREATE, NULL, 0, path)))
-            return Wide();
-        Wide root(path);
-#else
-        Wide root;
-        if (!JadeOS().identityKnown) return Wide();
-        if (JadeOS().container)
-        {
-            root = JadeContainerData();
-            return root.empty() ? Wide() : root + L"\\Jade";
-        }
-        if (IsLowIntegrity())
-            root = LocalLow();
-        else if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, NULL, 0, path)))
-            root = path;
-#endif
-        if (root.empty()) return Wide();
-        const Wide jade = root + L"\\Jade";
-        const Wide legacy = root + L"\\ModernIEFrame";
-        // Keep a populated legacy profile in place, including its live locks.
-        if (GetFileAttributesW((jade + L"\\UserData").c_str()) == INVALID_FILE_ATTRIBUTES &&
-            GetFileAttributesW((legacy + L"\\UserData").c_str()) != INVALID_FILE_ATTRIBUTES)
-            return legacy;
-        return jade;
+        const Wide base = JadeOS().container ? JadeContainerData() : LocalLow();
+        return base.empty() ? Wide() : base + L"\\Jade";
     }
 
-    DWORD LockProfile(const Wide& parent, Wide& profile, Handle& lock, bool allowSecondary)
+    DWORD FolderError(HRESULT hr)
     {
-        Handle parentDirectory;
-        DWORD err = OpenProfileDirectory(parent, parentDirectory);
-        if (err != ERROR_SUCCESS) return err;
-        const Wide primary = parent + L"\\UserData";
-        for (unsigned slot = 1; slot <= 16; ++slot)
+        if (SUCCEEDED(hr)) return ERROR_PATH_NOT_FOUND;
+        return HRESULT_FACILITY(hr) == FACILITY_WIN32 ? HRESULT_CODE(hr) : static_cast<DWORD>(hr);
+    }
+
+    Wide ProfileParent()
+    {
+        if (!JadeOS().identityKnown) return Wide();
+        wchar_t path[MAX_PATH] = {};
+        const bool restricted = IsLowIntegrity() || JadeOS().container;
+        const HRESULT hr = SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA |
+            (restricted ? CSIDL_FLAG_DONT_VERIFY : CSIDL_FLAG_CREATE), NULL, 0, path);
+        if (SUCCEEDED(hr) && path[0]) return Wide(path) + L"\\Jade";
+        Trace(L"Jade profile SHGetFolderPathW", FolderError(hr), L"CSIDL_LOCAL_APPDATA");
+        return Wide();
+    }
+
+    Wide ProfileIoPath(const Wide& path, bool restricted)
+    {
+        if (!restricted || HasPrefix(path, L"\\\\?\\")) return path;
+        if (HasPrefix(path, L"\\\\"))
+            return L"\\\\?\\UNC\\" + path.substr(2);
+        // Use the extended path for the host's opens. Vega still receives the
+        // normal DOS path, which the broker obtained at desktop integrity.
+        return L"\\\\?\\" + path;
+    }
+
+    // Only the browser owns the database lock. Other tabs open it for
+    // discovery, then hold a job handle and a lease, never a second SQLite writer.
+    struct BrowserPool
+    {
+        volatile LONG leases;
+        DWORD pid;
+        struct Request { volatile LONG state; DWORD pid, parent; wchar_t nonce[37]; };
+        Request requests[32];
+    };
+
+    class BrowserLease
+    {
+        Handle mapping_;
+        BrowserPool* pool_ = NULL;
+        bool leased_ = false;
+        int request_ = -1;
+        Wide nonce_;
+    public:
+        ~BrowserLease() { Leave(); }
+        bool Active() const { return leased_; }
+        bool Joined() const { return request_ >= 0; }
+
+        bool Leave()
         {
-            profile = primary;
-            if (slot > 1)
+            bool last = true;
+            if (pool_)
             {
-                wchar_t suffix[8];
-                swprintf_s(suffix, _countof(suffix), L"-%u", slot);
-                profile += suffix;
+                if (Joined())
+                {
+                    auto& r = pool_->requests[request_];
+                    if (InterlockedCompareExchange(&r.state, 2, 1) == 1)
+                        InterlockedExchange(&r.state, nonce_ == Wide(r.nonce, 36) ? 0 : 1);
+                }
+                if (leased_) last = InterlockedDecrement(&pool_->leases) == 0;
+                UnmapViewOfFile(pool_);
             }
-            Handle directory;
-            err = OpenProfileDirectory(profile, directory);
-            if (err != ERROR_SUCCESS) return err;
-            lock.reset(CreateFileW((profile + L"\\ModernIEFrame.lock").c_str(),
-                GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
-                FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, NULL));
-            if (lock.valid()) return ClearPendingHistory(profile);
-            err = GetLastError();
-            if (err != ERROR_SHARING_VIOLATION && err != ERROR_LOCK_VIOLATION) return err;
-            if (!allowSecondary) return ERROR_BUSY;
+            pool_ = NULL;
+            mapping_.reset();
+            leased_ = false;
+            request_ = -1;
+            return last;
         }
+
+        bool Publish(HANDLE file, const Wide& nonce, DWORD pid)
+        {
+            mapping_.reset(CreateFileMappingW(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE,
+                0, sizeof(BrowserPool), (L"Local\\JadeTabs_" + nonce).c_str()));
+            if (!mapping_.valid() || GetLastError() == ERROR_ALREADY_EXISTS) return false;
+            pool_ = static_cast<BrowserPool*>(MapViewOfFile(mapping_.get(), FILE_MAP_WRITE, 0, 0, sizeof(BrowserPool)));
+            if (!pool_) return false;
+            pool_->pid = pid;
+            InterlockedExchange(&pool_->leases, 1);
+            leased_ = true;
+            DWORD written = 0;
+            return WriteFile(file, nonce.c_str(), 72, &written, NULL) && written == 72;
+        }
+
+        bool Join(const Wide& file, const Wide& nonce, HWND parent, Handle& job, Handle& process,
+            DWORD& pid, bool restricted)
+        {
+            Handle reader;
+            if (OpenProfileHandle(file, reader, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT)) return false;
+            if (CheckProfileHandlePath(reader.get(), file, L"Jade profile lock final path", restricted))
+                return false;
+            wchar_t key[37] = {};
+            DWORD bytes = 0;
+            if (!ReadFile(reader.get(), key, 72, &bytes, NULL) ||
+                bytes != 72 || !IsTicketId(key)) return false;
+            const auto openJob = reinterpret_cast<decltype(&::OpenJobObjectW)>(
+                GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "OpenJobObjectW"));
+            if (!openJob) return false;
+            job.reset(openJob(JOB_OBJECT_QUERY | JOB_OBJECT_TERMINATE, FALSE, (Wide(L"Jade_") + key).c_str()));
+            if (!job.valid()) return false;
+            mapping_.reset(OpenFileMappingW(FILE_MAP_WRITE, FALSE, (Wide(L"Local\\JadeTabs_") + key).c_str()));
+            if (!mapping_.valid()) return false;
+            pool_ = static_cast<BrowserPool*>(MapViewOfFile(mapping_.get(), FILE_MAP_WRITE, 0, 0, sizeof(BrowserPool)));
+            if (!pool_) return false;
+            pid = pool_->pid;
+            const auto openProcess = reinterpret_cast<decltype(&::OpenProcess)>(
+                GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "OpenProcess"));
+            if (!openProcess) return false;
+            process.reset(openProcess(SYNCHRONIZE | PROCESS_QUERY_INFORMATION, FALSE, pid));
+            BOOL member = FALSE;
+            if (!process.valid() || !IsProcessInJob(process.get(), job.get(), &member) || !member ||
+                WaitForSingleObject(process.get(), 0) != WAIT_TIMEOUT) return false;
+            LONG n = pool_->leases;
+            while (n > 0 && n < 4096)
+            {
+                if (InterlockedCompareExchange(&pool_->leases, n + 1, n) == n)
+                {
+                    leased_ = true;
+                    break;
+                }
+                n = pool_->leases;
+            }
+            if (!leased_) return false;
+            for (int i = 0; i < 32; ++i)
+            {
+                auto& r = pool_->requests[i];
+                if (InterlockedCompareExchange(&r.state, 2, 0)) continue;
+                request_ = i;
+                nonce_ = nonce;
+                r.pid = GetCurrentProcessId();
+                r.parent = HandleToULong(parent);
+                wcscpy_s(r.nonce, nonce.c_str());
+                InterlockedExchange(&r.state, 1);
+                return true;
+            }
+            return false;
+        }
+
+        void Dispatch(std::string& queue)
+        {
+            if (!leased_ || queue.size() + 128 >= kBridgeLimit) return;
+            for (auto& r : pool_->requests)
+            {
+                if (r.state != 1 || InterlockedCompareExchange(&r.state, 2, 1) != 1) continue;
+                DWORD owner = 0;
+                const Wide nonce(r.nonce, 36);
+                if (IsTicketId(nonce) && GetWindowThreadProcessId(static_cast<HWND>(ULongToHandle(r.parent)), &owner) &&
+                    owner == r.pid)
+                    queue += "OPEN_TAB|" + std::to_string(owner) + "|" + std::to_string(r.parent) +
+                        "|" + EncodeUtf8(nonce) + "\n";
+                InterlockedExchange(&r.state, 0);
+                break;
+            }
+        }
+    };
+
+    DWORD LockProfile(const Wide& parent, Wide& profile, Handle& lock,
+        DWORD& provision, bool legacy, bool restricted, bool openOnly)
+    {
+        Handle parentDirectory, directory;
+        profile = parent + L"\\User Data";
+        provision = OpenProfileDirectory(ProfileIoPath(parent, restricted), parentDirectory,
+            true, openOnly, legacy);
+        if (!provision)
+            provision = OpenProfileDirectory(ProfileIoPath(profile, restricted), directory,
+                false, openOnly, legacy);
+        if (provision) return provision;
+        const Wide file = ProfileIoPath(profile + L"\\ModernIEFrame.lock", restricted);
+        DWORD err = OpenProfileHandle(file, lock, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ,
+            OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT);
+        if (err)
+        {
+            Trace(L"Jade profile lock open", err, file);
+            return err == ERROR_SHARING_VIOLATION || err == ERROR_LOCK_VIOLATION ? ERROR_BUSY : err;
+        }
+        err = CheckProfileHandlePath(lock.get(), file, L"Jade profile lock final path", restricted);
+        BY_HANDLE_FILE_INFORMATION info = {};
+        if (!err && !GetFileInformationByHandle(lock.get(), &info))
+        {
+            err = GetLastError();
+            Trace(L"Jade profile GetFileInformationByHandle", err, file);
+        }
+        if (!err && (info.nNumberOfLinks != 1 ||
+            (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))))
+        {
+            err = ERROR_ACCESS_DENIED;
+            Trace(L"Jade profile lock validation", err, file);
+        }
+        if (err)
+        {
+            lock.reset();
+            return err;
+        }
+        err = ClearPendingHistory(profile);
+        if (err) Trace(L"Jade profile ClearPendingHistory", err, profile);
+        return err;
+    }
+
+    HRESULT PrepareProtectedDesktopProfile(Wide& parent)
+    {
+        HRESULT hr = E_FAIL;
+        for (int attempt = 0; attempt != 2; ++attempt)
+        {
+            CComPtr<IDispatch> broker;
+            hr = broker.CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER);
+            if (FAILED(hr)) return hr;
+            DISPPARAMS params = {};
+            CComVariant reply;
+            hr = broker->Invoke(7, IID_NULL, LOCALE_INVARIANT, DISPATCH_METHOD, &params, &reply, NULL, NULL);
+            if (hr == RPC_E_SERVER_DIED || hr == RPC_E_DISCONNECTED) continue;
+            if (FAILED(hr)) return hr;
+            if (reply.vt != VT_BSTR || !reply.bstrVal || !reply.bstrVal[0])
+                return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);
+            parent = reply.bstrVal;
+            return S_OK;
+        }
+        return hr;
+    }
+
+    DWORD LockPersistentProfile(Wide& profile, Handle& lock, bool legacy, bool restricted)
+    {
+        if (!JadeOS().identityKnown) return ERROR_ACCESS_DENIED;
+        DWORD provision = ERROR_SUCCESS;
+        DWORD err;
+        if (restricted)
+        {
+            Wide parent;
+            const HRESULT hr = PrepareProtectedDesktopProfile(parent);
+            bool useFallback = FAILED(hr);
+            if (useFallback)
+            {
+                err = FolderError(hr);
+                Trace(L"Jade profile broker failed", err, L"LocalAppData");
+            }
+            else
+            {
+                err = LockProfile(parent, profile, lock, provision, legacy, true, true);
+                // A failed history cleanup leaves the validated lock held.
+                // Keep that failure, and let a busy profile join its owner.
+                useFallback = !lock.valid() && (err == ERROR_BAD_PATHNAME ||
+                    err == ERROR_ACCESS_DENIED || err == ERROR_NETWORK_ACCESS_DENIED ||
+                    err == ERROR_PRIVILEGE_NOT_HELD ||
+                    err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND);
+            }
+            if (useFallback)
+            {
+                const Wide fallback = ProtectedProfileParent();
+                if (!fallback.empty() && _wcsicmp(fallback.c_str(), parent.c_str()))
+                {
+                    Trace(L"Jade protected profile fallback", err, fallback + L"\\User Data");
+                    err = LockProfile(fallback, profile, lock, provision, legacy, true, false);
+                }
+            }
+        }
+        else
+        {
+            // XP and Server 2003 have no LocalAppDataLow.
+            const Wide parent = ProfileParent();
+            if (parent.empty()) return ERROR_PATH_NOT_FOUND;
+            err = LockProfile(parent, profile, lock, provision, legacy, false, false);
+        }
+        if (legacy && provision)
+            Trace(L"Jade profile create/label failed", provision, profile);
+        else if (legacy && !err)
+            Trace(JadeOS().major >= 6 ? L"Jade profile ready, Low label OK" :
+                L"Jade profile ready, label N/A", 0, profile);
         return err;
     }
 
@@ -633,10 +888,48 @@ namespace
             GetClassNameW(window, name, _countof(name)) && _wcsicmp(name, L"Edit") == 0;
     }
 
+    // A reused address Edit HWND alone cannot distinguish Enter from later typing.
+    struct AddressInput { const FrameControl* owner; DWORD tick; };
+    std::map<DWORD, AddressInput> addressInputs;
+
+    DWORD LastInputTick()
+    {
+        const auto query = reinterpret_cast<decltype(&::GetLastInputInfo)>(
+            GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetLastInputInfo"));
+        LASTINPUTINFO info = {sizeof(info)};
+        return query && query(&info) ? info.dwTime : 0;
+    }
+
+    bool AddressUnchanged(const FrameControl* owner)
+    {
+        const DWORD tick = LastInputTick();
+        CComCritSecLock<CComAutoCriticalSection> lock(docObjectCallsLock);
+        const auto it = addressInputs.find(GetCurrentThreadId());
+        return tick && it != addressInputs.end() && it->second.owner == owner &&
+            it->second.tick == tick;
+    }
+
     bool CanRestoreNavigationFocus(HWND recorded, HWND current, HWND host)
     {
         if (!recorded) return false;
-        if (recorded == current && IsOtherProcessEdit(recorded)) return true;
+        if (recorded == current && !IsFindControl(recorded))
+        {
+            if (IsOtherProcessEdit(recorded)) return true;
+            // IE8 can host the address combo and the document in one process.
+            wchar_t name[64] = {};
+            if (IeHostMajorVersion() == 8 && host &&
+                ::GetAncestor(recorded, GA_ROOT) == ::GetAncestor(host, GA_ROOT) &&
+                ::GetClassNameW(recorded, name, _countof(name)) && !_wcsicmp(name, L"Edit"))
+            {
+                for (HWND parent = ::GetParent(recorded); parent; parent = ::GetParent(parent))
+                {
+                    if (::GetClassNameW(parent, name, _countof(name)) &&
+                        (!_wcsicmp(name, L"Address Band Root") || !_wcsicmp(name, L"AddressEditBox")))
+                        return true;
+                    if (parent == ::GetAncestor(host, GA_ROOT)) break;
+                }
+            }
+        }
         return !::IsWindow(recorded) && (!current || (host && ::IsChild(current, host)));
     }
 
@@ -788,6 +1081,59 @@ static void PlayInformationBarSound()
         ::PlaySoundW(path, NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
 }
 
+// IE owns the process activation context. Select Jade's DLL manifest only
+// while registering and creating the bar controls on this thread.
+class JadeControlStyles final
+{
+public:
+    JadeControlStyles()
+    {
+        const auto kernel = GetModuleHandleW(L"kernel32.dll");
+        const auto create = reinterpret_cast<decltype(&CreateActCtxW)>(
+            GetProcAddress(kernel, "CreateActCtxW"));
+        const auto activate = reinterpret_cast<decltype(&ActivateActCtx)>(
+            GetProcAddress(kernel, "ActivateActCtx"));
+        deactivate_ = reinterpret_cast<decltype(deactivate_)>(
+            GetProcAddress(kernel, "DeactivateActCtx"));
+        release_ = reinterpret_cast<decltype(release_)>(
+            GetProcAddress(kernel, "ReleaseActCtx"));
+        if (!create || !activate || !deactivate_ || !release_) return;
+
+        ACTCTXW context = {sizeof(context)};
+        context.dwFlags = ACTCTX_FLAG_HMODULE_VALID | ACTCTX_FLAG_RESOURCE_NAME_VALID;
+        context.hModule = _AtlBaseModule.GetModuleInstance();
+        context.lpResourceName = MAKEINTRESOURCEW(2); // DLL isolation-aware manifest.
+        context_ = create(&context);
+        if (context_ == INVALID_HANDLE_VALUE || !activate(context_, &cookie_)) return;
+        active_ = true;
+
+        controls_ = LoadLibraryW(L"comctl32.dll");
+        if (!controls_) return;
+        const auto init = reinterpret_cast<decltype(&InitCommonControlsEx)>(
+            GetProcAddress(controls_, "InitCommonControlsEx"));
+        INITCOMMONCONTROLSEX classes = {sizeof(classes), ICC_STANDARD_CLASSES | ICC_BAR_CLASSES};
+        if (init) init(&classes);
+    }
+
+    ~JadeControlStyles()
+    {
+        if (controls_) FreeLibrary(controls_);
+        if (active_) deactivate_(0, cookie_);
+        if (context_ != INVALID_HANDLE_VALUE) release_(context_);
+    }
+
+    JadeControlStyles(const JadeControlStyles&) = delete;
+    JadeControlStyles& operator=(const JadeControlStyles&) = delete;
+
+private:
+    decltype(&DeactivateActCtx) deactivate_ = NULL;
+    decltype(&ReleaseActCtx) release_ = NULL;
+    HANDLE context_ = INVALID_HANDLE_VALUE;
+    HMODULE controls_ = NULL;
+    ULONG_PTR cookie_ = 0;
+    bool active_ = false;
+};
+
 class JadeMediaBar : public CWindowImpl<JadeMediaBar>
 {
 public:
@@ -854,6 +1200,7 @@ public:
         font_ = CreateFontW(-MulDiv(9, dpi, 72), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
             DEFAULT_PITCH, LOBYTE(LOWORD(GetVersion())) >= 6 ? L"Segoe UI" : L"Tahoma");
+        const JadeControlStyles styles;
         RECT rect = {};
         if (!background_ || !Create(parent, rect, NULL, WS_CHILD | WS_CLIPCHILDREN |
                                     WS_CLIPSIBLINGS, WS_EX_CONTROLPARENT)) return false;
@@ -1106,6 +1453,7 @@ class JadeFindBar final {
   }
   void Open(HWND parent) {
     if (!bar_) {
+      const JadeControlStyles styles;
       const auto module = _AtlBaseModule.GetModuleInstance();
       // A child window owns WM_COMMAND for its controls.
       WNDCLASSW cls{};
@@ -1507,14 +1855,19 @@ public:
                 erasedFromMap = true;
             }
         }
+        SetTabIcon(std::string());
+        const bool shared = lease_.Active();
+        if (shared && pipeConnected_) lease_.Dispatch(outgoing_);
+        const bool lastBrowserTab = lease_.Leave();
         bool drained = false;
-        if (process_.valid() && job_.valid())
+        if (process_.valid() && job_.valid() && (!shared || browserPid_))
         {
             HWND window = NULL;
             if (browserPid_ && WaitForSingleObject(process_.get(), 0) == WAIT_TIMEOUT)
             {
                 window = shellHwnd_;
-                if (!ActiveBrowserWindow(window))
+                if (!ActiveBrowserWindow(window)) window = NULL;
+                if (!window && !shared)
                 {
                     WindowSearch search = {browserPid_, NULL, 0, ie8_};
                     if (::IsWindow(tabHwnd_))
@@ -1583,6 +1936,7 @@ public:
                         Trace(flushed ? L"Vega confirmed cookie flush" :
                             L"Vega cookie flush was not acknowledged", elapsed, profile_);
                 }
+                if (closePosted && !lastBrowserTab) break;
                 JOBOBJECT_BASIC_ACCOUNTING_INFORMATION accounting = {};
                 if (!QueryInformationJobObject(job_.get(), JobObjectBasicAccountingInformation,
                     &accounting, sizeof(accounting), NULL)) break;
@@ -1597,7 +1951,7 @@ public:
                     ::PeekMessageW(&message, NULL, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
                 }
             } while (GetTickCount() - start < (waitingForFlush ? kFlushAckTimeout + 3000 : 8000));
-            Trace(drained ? L"Vega job exited normally" :
+            Trace(!lastBrowserTab ? L"Vega tab released shared browser" : drained ? L"Vega job exited normally" :
                 L"Vega job required forced shutdown", GetTickCount() - start, profile_);
         }
         pipe_.reset();
@@ -1607,7 +1961,7 @@ public:
         shellHwnd_ = NULL;
         restoreBrowserFocus_ = false;
         failedInputThreads_.clear();
-        if (!drained && job_.valid() && process_.valid())
+        if (lastBrowserTab && !drained && job_.valid() && process_.valid())
         {
             TerminateJobObject(job_.get(), 0);
             WaitForSingleObject(process_.get(), 1000);
@@ -1620,7 +1974,7 @@ public:
         guardStop_.reset();
         process_.reset();
         job_.reset();
-        if (profileLock_.valid() && !profile_.empty() && drained)
+        if ((shared || profileLock_.valid()) && !profile_.empty() && drained)
         {
             const DWORD err = ClearPendingHistory(profile_);
             if (err) Trace(L"Jade browsing data deletion pending", err, profile_);
@@ -1645,6 +1999,16 @@ public:
     LRESULT OnCleanupTimer(UINT, WPARAM id, LPARAM, BOOL&)
     {
         if (id != kSessionCleanupTimer || activeView_ || inDestructor_) return 0;
+        // A parked tab can be the only connected owner during a DocObject
+        // handoff. Service join requests without dispatching stale view events.
+        if (pipeConnected_ && lease_.Active())
+        {
+            lease_.Dispatch(outgoing_);
+            DWORD sent = 0;
+            if (!outgoing_.empty() && WriteFile(pipe_.get(), outgoing_.data(),
+                static_cast<DWORD>(outgoing_.size()), &sent, NULL))
+                outgoing_.erase(0, sent);
+        }
         // KillTimer does not remove a WM_TIMER already in the STA queue.
         // A stale tick must never shorten a later parking interval.
         if (GetTickCount() - parkedAt_ < kParkCleanupDelayMs) return 0;
@@ -1680,6 +2044,457 @@ public:
     }
 
     LONG refCount_;
+    struct IconSlot
+    {
+        HWND window = NULL;
+        HICON original = NULL;
+
+        void Restore(HICON owned)
+        {
+            DWORD pid = 0;
+            if (window && owned && ::GetWindowThreadProcessId(window, &pid) &&
+                pid == GetCurrentProcessId() &&
+                reinterpret_cast<HICON>(::SendMessageW(window, WM_GETICON, ICON_SMALL, 0)) == owned)
+                ::SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(original));
+            window = NULL;
+            original = NULL;
+        }
+
+        bool Apply(HWND target, HICON icon, Wide& result, const wchar_t* name)
+        {
+            if (!target || !icon) return false;
+            window = target;
+            original = reinterpret_cast<HICON>(::SendMessageW(target, WM_SETICON, ICON_SMALL,
+                                                              reinterpret_cast<LPARAM>(icon)));
+            // WM_SETICON returns the old handle. ICON_SMALL2 is read-only.
+            const auto smallIcon = reinterpret_cast<HICON>(::SendMessageW(target, WM_GETICON, ICON_SMALL, 0));
+            const auto small2 = reinterpret_cast<HICON>(::SendMessageW(target, WM_GETICON, ICON_SMALL2, 0));
+            wchar_t line[192] = {};
+            swprintf_s(line, L"%s=%p icon=%p match=%d prev=%p small=%p small2=%p ",
+                       name, target, icon, smallIcon == icon || small2 == icon, original, smallIcon, small2);
+            result += line;
+            return smallIcon == icon || small2 == icon;
+        }
+    };
+
+    IconSlot tabSlot_, parentSlot_;
+    HICON tabIcon_ = NULL;
+    CComPtr<IDispatch> frameIcon_;
+    std::string pendingIcon_;
+    int pendingIconEntry_ = 0;
+
+#if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
+    Wide faviconUrl_, faviconFile_;
+    int faviconUrlEntry_ = 0;
+    unsigned unsupportedFaviconCommands_ = 0;
+
+    struct FaviconIco
+    {
+        BYTE bytes[22 + 40 + 1024 + 64] = {};
+    };
+
+    static Wide CanonicalFaviconUrl(const Wide& page)
+    {
+        if (!IsWebUrl(page)) return Wide();
+
+        // IE11 looks up /favicon.ico on the page origin, even for CDN icons.
+        const size_t authority = page.find(L"://") + 3;
+        const size_t end = page.find_first_of(L"/?#", authority);
+        const size_t userInfo = page.rfind(L'@', end);
+        const size_t host = userInfo == Wide::npos ? authority : userInfo + 1;
+        if (host >= page.size() || host == end || page[host] == L':') return Wide();
+
+        // Keep the entire host and port together, including bracketed IPv6.
+        return page.substr(0, authority) + page.substr(host, end - host) + L"/favicon.ico";
+    }
+
+    static FaviconIco MakeFaviconIco(const BYTE* pixels)
+    {
+        FaviconIco ico;
+        auto& bytes = ico.bytes;
+        // ICO header, one directory entry, then a 32-bit bottom-up DIB and AND mask.
+        bytes[2] = bytes[4] = 1;
+        bytes[6] = bytes[7] = 16;
+        bytes[10] = 1;
+        bytes[12] = 32;
+        bytes[14] = 104;
+        bytes[15] = 4;
+        bytes[18] = 22;
+        bytes[22] = 40;
+        bytes[26] = 16;
+        bytes[30] = 32;
+        bytes[34] = 1;
+        bytes[36] = 32;
+        for (unsigned y = 0; y != 16; ++y)
+        {
+            for (unsigned x = 0; x != 16; ++x)
+            {
+                const BYTE* pixel = pixels + 4 * (y * 16 + x);
+                // Vega sends premultiplied BGRA in the ICO's bottom-up order.
+                BYTE* out = bytes + 62 + 4 * (y * 16 + x);
+                const unsigned alpha = pixel[3];
+                out[3] = pixel[3];
+                if (alpha)
+                {
+                    for (unsigned c = 0; c != 3; ++c)
+                        out[c] = static_cast<BYTE>(std::min(255u, (pixel[c] * 255u + alpha / 2) / alpha));
+                }
+                else
+                    bytes[1086 + y * 4 + x / 8] |= static_cast<BYTE>(0x80 >> (x % 8));
+            }
+        }
+
+        return ico;
+    }
+
+    static HRESULT WriteFaviconFile(const FaviconIco& ico, Wide& path, Wide& url)
+    {
+        const auto& bytes = ico.bytes;
+        const Wide base = IsLowIntegrity() || JadeOS().container
+            ? ProtectedProfileParent() : ProfileParent();
+        if (base.empty()) return E_ACCESSDENIED;
+        const Wide folder = base + L"\\Favicons";
+        for (const auto* dir : {&base, &folder})
+            if (!CreateDirectoryW(dir->c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+                return HRESULT_FROM_WIN32(GetLastError());
+
+        static LONG serial = 0;
+        const Wide candidate = folder + L"\\tab-" + std::to_wstring(GetCurrentProcessId()) +
+            L"-" + std::to_wstring(GetTickCount()) + L"-" +
+            std::to_wstring(InterlockedIncrement(&serial)) + L".ico";
+        wchar_t fileUrl[INTERNET_MAX_URL_LENGTH] = {};
+        DWORD length = _countof(fileUrl);
+        const auto toUrl = reinterpret_cast<decltype(&UrlCreateFromPathW)>(
+            GetProcAddress(GetModuleHandleW(L"shlwapi.dll"), "UrlCreateFromPathW"));
+        if (!toUrl) return E_NOTIMPL;
+        const HRESULT hr = toUrl(candidate.c_str(), fileUrl, &length, 0);
+        if (FAILED(hr)) return hr;
+        Handle file(CreateFileW(candidate.c_str(), GENERIC_WRITE, FILE_SHARE_READ,
+                                NULL, CREATE_NEW, FILE_ATTRIBUTE_TEMPORARY, NULL));
+        if (!file.valid()) return HRESULT_FROM_WIN32(GetLastError());
+        DWORD written = 0;
+        const BOOL ok = WriteFile(file.get(), bytes, sizeof(bytes), &written, NULL);
+        const DWORD error = ok ? ERROR_WRITE_FAULT : GetLastError();
+        file.reset();
+        if (!ok || written != sizeof(bytes))
+        {
+            DeleteFileW(candidate.c_str());
+            return HRESULT_FROM_WIN32(error);
+        }
+        path = candidate;
+        url = fileUrl;
+        return S_OK;
+    }
+
+    static HRESULT StoreFaviconViaDesktop(IDispatch* broker, const Wide& url,
+                                          const FaviconIco& ico, FaviconCacheStatus& status)
+    {
+        CComVariant args[2];
+        args[0].parray = SafeArrayCreateVector(VT_UI1, 0, sizeof(ico.bytes));
+        if (!args[0].parray) return E_OUTOFMEMORY;
+        args[0].vt = VT_ARRAY | VT_UI1;
+        memcpy(args[0].parray->pvData, ico.bytes, sizeof(ico.bytes));
+        args[1].bstrVal = SysAllocStringLen(url.data(), static_cast<UINT>(url.size()));
+        if (!args[1].bstrVal) return E_OUTOFMEMORY;
+        args[1].vt = VT_BSTR;
+        DISPPARAMS params = {args, NULL, _countof(args), 0};
+        CComVariant reply;
+        const HRESULT hr = broker->Invoke(kStoreFavicon, IID_NULL, LOCALE_INVARIANT,
+                                           DISPATCH_METHOD, &params, &reply, NULL, NULL);
+        if (FAILED(hr)) return hr;
+        SAFEARRAY* results = reply.vt == (VT_ARRAY | VT_UI4) ? reply.parray : NULL;
+        if (!results || SafeArrayGetDim(results) != 1 ||
+            SafeArrayGetElemsize(results) != sizeof(ULONG) || !results->pvData ||
+            results->rgsabound[0].cElements != 3 || results->rgsabound[0].lLbound)
+            return E_UNEXPECTED;
+        const auto* codes = static_cast<const ULONG*>(results->pvData);
+        status = {codes[0], codes[1], codes[2]};
+        return S_OK;
+    }
+
+    HRESULT DeliverIeFavicon(const BYTE* pixels, HWND view, IWebBrowser2* browser,
+                             IOleClientSite* site, Wide& detail, Wide& cacheDetail)
+    {
+        const auto field = [&detail](const wchar_t* name, HRESULT hr) {
+            wchar_t value[96] = {};
+            swprintf_s(value, L"%s=%08X ", name, static_cast<unsigned>(hr));
+            detail += value;
+        };
+        const auto* owner = activeView_;
+        const int entry = lastCommitEntry_;
+        const HICON icon = tabIcon_;
+        const Wide page = currentUrl_;
+        const auto stillCurrent = [&] {
+            return !closing_ && activeView_ == owner && entry == lastCommitEntry_ &&
+                icon == tabIcon_ && page == currentUrl_ && ::IsWindowVisible(view);
+        };
+
+        const FaviconIco ico = MakeFaviconIco(pixels);
+        const Wide cacheUrl = entry == faviconUrlEntry_ && IsFaviconCacheUrl(faviconUrl_)
+            ? CanonicalFaviconUrl(page) : Wide();
+        FaviconCacheStatus cache;
+        const wchar_t* route = L"skipped";
+        HRESULT brokerStatus = S_OK;
+        const bool validUrl = IsFaviconCacheUrl(cacheUrl);
+        const auto privateMode = reinterpret_cast<BOOL (WINAPI*)()>(
+            GetProcAddress(GetModuleHandleW(L"ieframe.dll"), "IEIsInPrivateBrowsing"));
+        const bool inPrivate = privateMode && privateMode();
+        if (inPrivate)
+            route = L"inprivate";
+        else if (validUrl && IsFaviconIco(ico.bytes, sizeof(ico.bytes)))
+        {
+            CComPtr<IDispatch> broker = frameIcon_;
+            if (!broker && (IsLowIntegrity() || JadeOS().container))
+                brokerStatus = broker.CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER);
+            if (stillCurrent())
+            {
+                if (broker)
+                {
+                    route = L"desktop";
+                    brokerStatus = StoreFaviconViaDesktop(broker, cacheUrl, ico, cache);
+                }
+                else
+                {
+                    route = L"direct";
+                    cache = StoreFavicon(cacheUrl, ico.bytes, sizeof(ico.bytes));
+                }
+            }
+        }
+        else if (!cacheUrl.empty())
+            cache.create = ERROR_INVALID_PARAMETER;
+
+        wchar_t cacheStatus[192] = {};
+        swprintf_s(cacheStatus,
+            L" cache-route=%s cache-broker=%08X cache-create=%08X cache-write=%08X cache-commit=%08X",
+            route, static_cast<unsigned>(brokerStatus), static_cast<unsigned>(cache.create),
+            static_cast<unsigned>(cache.write), static_cast<unsigned>(cache.commit));
+        cacheDetail = L" cache-url=";
+        cacheDetail += inPrivate || cacheUrl.empty() ? L"(none)" : validUrl ? cacheUrl : L"(invalid)";
+        cacheDetail += cacheStatus;
+        if (!stillCurrent()) return E_ABORT;
+
+        if (validUrl && !inPrivate)
+        {
+            const auto cacheInfo = reinterpret_cast<decltype(&GetUrlCacheEntryInfoW)>(
+                GetProcAddress(GetModuleHandleW(L"wininet.dll"), "GetUrlCacheEntryInfoW"));
+            DWORD size = 0;
+            HRESULT hr = E_NOTIMPL;
+            if (cacheInfo)
+            {
+                const BOOL ok = cacheInfo(cacheUrl.c_str(), NULL, &size);
+                const DWORD error = ok ? ERROR_SUCCESS : GetLastError();
+                hr = error == ERROR_INSUFFICIENT_BUFFER ? S_OK : HRESULT_FROM_WIN32(error);
+            }
+            field(L"icon-cache-lookup", hr);
+        }
+
+        if (IsWebUrl(page))
+        {
+            CComPtr<IUrlHistoryStg2> history;
+            HRESULT hr = history.CoCreateInstance(CLSID_CUrlHistory, NULL, CLSCTX_INPROC_SERVER);
+            if (SUCCEEDED(hr) && stillCurrent())
+            {
+                STATURL visit = {};
+                visit.cbSize = sizeof(visit);
+                hr = history->QueryUrl(page.c_str(), 0, &visit);
+                CoTaskMemFree(visit.pwcsUrl);
+                CoTaskMemFree(visit.pwcsTitle);
+            }
+            field(L"page-history-lookup", hr);
+        }
+
+        CComQIPtr<IOleCommandTarget> browserCommands(browser), siteCommands(site);
+        CComQIPtr<IServiceProvider> services(site);
+        CComPtr<IOleCommandTarget> shellCommands;
+        HRESULT shell = services ? services->QueryService(SID_SShellBrowser, IID_PPV_ARGS(&shellCommands))
+                                 : E_NOINTERFACE;
+        if (!stillCurrent()) return E_ABORT;
+        IOleCommandTarget* targets[] = {browserCommands, siteCommands, shellCommands};
+        const wchar_t* names[] = {L"browser", L"site", L"shell"};
+        const GUID* groups[] = {NULL, &CGID_Explorer, &CGID_ShellDocView};
+        const wchar_t* groupNames[] = {L"default", L"Explorer", L"ShellDocView"};
+        Wide url = cache.commit == ERROR_SUCCESS ? cacheUrl : Wide();
+        HRESULT result = OLECMDERR_E_NOTSUPPORTED;
+        for (unsigned t = 0; t != _countof(targets); ++t)
+        {
+            if (!targets[t])
+            {
+                field(names[t], t == 2 ? shell : E_NOINTERFACE);
+                continue;
+            }
+            for (unsigned g = 0; g != _countof(groups); ++g)
+            {
+                const unsigned bit = 1u << (t * _countof(groups) + g);
+                if (unsupportedFaviconCommands_ & bit) continue;
+                if (!stillCurrent()) return E_ABORT;
+                OLECMD cmd = {79, 0};
+                const HRESULT query = targets[t]->QueryStatus(groups[g], 1, &cmd, NULL);
+                const Wide name = Wide(names[t]) + L"." + groupNames[g];
+                field((name + L".query").c_str(), query);
+                if (query == S_OK) field(L"flags", static_cast<HRESULT>(cmd.cmdf));
+                if (!stillCurrent()) return E_ABORT;
+                if (query == OLECMDERR_E_NOTSUPPORTED || query == OLECMDERR_E_UNKNOWNGROUP ||
+                    (query == S_OK && !(cmd.cmdf & OLECMDF_SUPPORTED)))
+                {
+                    unsupportedFaviconCommands_ |= bit;
+                    continue;
+                }
+                if (query != S_OK || !(cmd.cmdf & OLECMDF_ENABLED))
+                {
+                    result = query == S_OK ? OLECMDERR_E_DISABLED : query;
+                    continue;
+                }
+                if (url.empty())
+                {
+                    const HRESULT hr = WriteFaviconFile(ico, faviconFile_, url);
+                    field(L"local-ico", hr);
+                    if (FAILED(hr)) return hr;
+                }
+                CComVariant arg(url.c_str());
+                result = targets[t]->Exec(groups[g], cmd.cmdID, OLECMDEXECOPT_DONTPROMPTUSER, &arg, NULL);
+                field((name + L".exec").c_str(), result);
+                if (!stillCurrent()) return E_ABORT;
+                if (result == S_OK) return S_OK;
+                if (result == OLECMDERR_E_NOTSUPPORTED || result == OLECMDERR_E_UNKNOWNGROUP)
+                    unsupportedFaviconCommands_ |= bit;
+            }
+        }
+        return result;
+    }
+#endif
+
+    void ReplayIcon(HWND view, IWebBrowser2* browser, IOleClientSite* site)
+    {
+        if (pendingIcon_.empty() || closing_ || !view || !::IsWindowVisible(view)) return;
+        std::string pixels;
+        pixels.swap(pendingIcon_);
+        if (pendingIconEntry_ != lastCommitEntry_) return;
+        AddRef();
+        SetTabIcon(pixels, view, true, browser, site);
+        Release();
+    }
+
+    void SetTabIcon(const std::string& hex, HWND view = NULL, bool replay = false,
+                    IWebBrowser2* browser = NULL, IOleClientSite* site = NULL)
+    {
+        pendingIcon_.clear();
+        pendingIconEntry_ = 0;
+#if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
+        const CComPtr<IWebBrowser2> iconBrowser(browser);
+        const CComPtr<IOleClientSite> iconSite(site);
+        if (!faviconFile_.empty())
+        {
+            DeleteFileW(faviconFile_.c_str());
+            faviconFile_.clear();
+        }
+#else
+        (void)browser;
+        (void)site;
+#endif
+        const auto create = reinterpret_cast<decltype(&::CreateIcon)>(
+            GetProcAddress(GetModuleHandleW(L"user32.dll"), "CreateIcon"));
+        const auto destroy = reinterpret_cast<decltype(&::DestroyIcon)>(
+            GetProcAddress(GetModuleHandleW(L"user32.dll"), "DestroyIcon"));
+        if (!create || !destroy) return;
+        HICON next = NULL;
+        BYTE pixels[16 * 16 * 4], mask[16 * 2] = {};
+        if (!hex.empty())
+        {
+            if (hex.size() != sizeof(pixels) * 2 || hex.find_first_not_of("0123456789abcdef") != hex.npos)
+                return;
+            const auto nibble = [](char c) { return c <= '9' ? c - '0' : c - 'a' + 10; };
+            for (size_t i = 0; i < sizeof(pixels); ++i)
+                pixels[i] = static_cast<BYTE>(16 * nibble(hex[2*i]) + nibble(hex[2*i+1]));
+            for (size_t i = 0; i < 256; ++i)
+                if (!pixels[i*4+3]) mask[i/8] |= static_cast<BYTE>(0x80 >> (i%8));
+            next = create(NULL, 16, 16, 1, 32, mask, pixels);
+            if (!next) { Trace(L"Jade favicon CreateIcon", GetLastError()); return; }
+        }
+        tabSlot_.Restore(tabIcon_);
+        parentSlot_.Restore(tabIcon_);
+        if (tabIcon_) destroy(tabIcon_);
+        tabIcon_ = next;
+        CComPtr<IDispatch> old;
+        old.Attach(frameIcon_.Detach());
+        old.Release();
+        if (!next || tabIcon_ != next || closing_) return;
+
+        HWND target = NULL, parent = NULL, remote = NULL;
+        Wide detail = replay ? L"replay " : L"";
+        for (HWND w = view; w; w = ::GetParent(w))
+        {
+            DWORD pid = 0;
+            wchar_t cls[64] = {};
+            if (!::GetWindowThreadProcessId(w, &pid) || pid != GetCurrentProcessId() ||
+                !::GetClassNameW(w, cls, _countof(cls))) break;
+            if (!_wcsicmp(cls, L"Shell DocObject View")) target = w;
+            if (!_wcsicmp(cls, L"TabWindowClass"))
+            {
+                target = w;
+                HWND candidate = ::GetParent(w);
+                if (IeHostMajorVersion() == 11 && candidate &&
+                    ::GetClassNameW(candidate, cls, _countof(cls)) &&
+                    (!_wcsicmp(cls, L"Frame Tab") || !_wcsicmp(cls, L"TabWindowClass")))
+                {
+                    if (::GetWindowThreadProcessId(candidate, &pid) && pid == GetCurrentProcessId())
+                        parent = candidate;
+                    else
+                        remote = candidate;
+                }
+                break;
+            }
+            if (!_wcsicmp(cls, L"IEFrame")) break;
+        }
+        bool applied = tabSlot_.Apply(target, next, detail, L"tab");
+        if (parentSlot_.Apply(parent, next, detail, L"parent")) applied = true;
+
+        HRESULT result = applied ? S_OK : S_FALSE;
+#if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
+        if (remote && target && tabIcon_ == next && !closing_)
+        {
+            // The frame process owns this tab's parent. Pass pixels, never a
+            // low-integrity USER handle. Keep the broker's icon alive per tab.
+            CComPtr<IDispatch> broker;
+            const HRESULT activation = broker.CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER);
+            wchar_t line[96] = {};
+            swprintf_s(line, L"remote=%p CoCreate(IDispatch)=%08X ", remote, static_cast<unsigned>(activation));
+            detail += line;
+            result = activation;
+            if (broker && tabIcon_ == next && !closing_)
+            {
+                const Wide pixelsW(hex.begin(), hex.end());
+                CComVariant args[2];
+                args[0].vt = VT_UI4;
+                args[0].ulVal = static_cast<ULONG>(reinterpret_cast<ULONG_PTR>(target));
+                args[1] = pixelsW.c_str();
+                DISPPARAMS params = {args, NULL, 2, 0};
+                CComVariant response;
+                detail += L"Invoke(9) ";
+                result = broker->Invoke(9, IID_NULL, LOCALE_INVARIANT, DISPATCH_METHOD,
+                                        &params, &response, NULL, NULL);
+                if (response.vt == VT_BSTR && response.bstrVal) detail += response.bstrVal;
+                if (SUCCEEDED(result) && tabIcon_ == next && !closing_)
+                    frameIcon_.Attach(broker.Detach());
+            }
+        }
+#else
+        (void)remote;
+#endif
+        if (!target) detail += L"no-tab-window";
+#if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
+        if (IeHostMajorVersion() == 11 && JadeOS().modern() && tabIcon_ == next && !closing_)
+        {
+            Wide cacheDetail;
+            const HRESULT command = DeliverIeFavicon(pixels, view, iconBrowser, iconSite, detail, cacheDetail);
+            wchar_t status[48] = {};
+            swprintf_s(status, L"window-status=%08X ", static_cast<unsigned>(result));
+            Trace(L"Jade favicon delivery", command, Wide(status) + detail + cacheDetail);
+            return;
+        }
+#endif
+        Trace(L"Jade favicon delivery", result, detail);
+    }
+
     HWND tabHwnd_;
     HWND shellHwnd_;
     Wide sessionId_;
@@ -1689,6 +2504,7 @@ public:
     Handle guardStop_;
     Handle process_;
     Handle profileLock_;
+    BrowserLease lease_;
     DWORD browserPid_;
     DWORD started_;
     std::string incoming_;
@@ -1704,6 +2520,7 @@ public:
     struct Page { Wide url, title; int nav_entry_id = 0; };
     std::vector<Page> history_{Page{}};
     int current_history_index_;
+    int searchForwardEntry_ = 0;
     bool externalNavigation_ = false;
     bool HasPage(int index) const
     {
@@ -1724,9 +2541,25 @@ public:
     {
         return pendingIndex_ >= 0 ? pendingIndex_ : current_history_index_;
     }
+    bool ReportedTravel(bool back, int entryId) const
+    {
+        // Vega may reconstruct an evicted MSN landing page after Bing in its
+        // physical history. The existing Jade pair retains its logical order.
+        if (searchForwardEntry_ > 0 && EntryId(1) == searchForwardEntry_)
+        {
+            if (entryId == EntryId(0)) return !back;
+            if (entryId == searchForwardEntry_ && !EntryId(2)) return back;
+        }
+        if (lastCommitSequence_) return back ? vegaBack_ : vegaForward_;
+        return EntryId(current_history_index_ + (back ? -1 : 1)) != 0;
+    }
     bool CanTravel(bool back) const
     {
-        return EntryId(TravelIndex() + (back ? -1 : 1)) != 0;
+        const int cursor = TravelIndex();
+        const int committedEntry = pendingIndex_ < 0 && lastCommitEntry_
+            ? lastCommitEntry_ : EntryId(cursor);
+        return ReportedTravel(back, committedEntry) &&
+            EntryId(cursor + (back ? -1 : 1)) != 0;
     }
     void AppendPage()
     {
@@ -1745,6 +2578,8 @@ public:
     unsigned travelSequence_ = 0;
     unsigned pendingTravelSequence_ = 0;
     unsigned lastCommitSequence_ = 0;
+    int lastCommitEntry_ = 0;
+    bool vegaBack_ = false, vegaForward_ = false;
     int pendingTravelEntry_ = 0;
     Wide pendingTravelUrl_;
     bool reloadQuiet_ = false;
@@ -2437,7 +3272,7 @@ STDMETHODIMP FrameControl::SetRectComplex(LPRECT, LPRECT, LPRECT, LPRECT) { retu
 Wide JadePrimaryProfile()
 {
     const Wide parent = ProfileParent();
-    return parent.empty() ? Wide() : parent + L"\\UserData";
+    return parent.empty() ? Wide() : parent + L"\\User Data";
 }
 
 STDMETHODIMP FrameControl::Show(BOOL show)
@@ -2478,13 +3313,29 @@ STDMETHODIMP FrameControl::Show(BOOL show)
     }
     if (wasShown != viewShown_ && OwnsSession())
         SendCommand(viewShown_ ? "VIEW_SHOWN" : "VIEW_HIDDEN");
+    if (viewShown_ && docUiActive_ && OwnsSession()) session_->ReplayIcon(m_hWnd, tabBrowser_, m_spClientSite);
     return S_OK;
 }
 
 STDMETHODIMP FrameControl::OnDocWindowActivate(BOOL active)
 {
     const HRESULT hr = IOleInPlaceActiveObjectImpl<FrameControl>::OnDocWindowActivate(active);
-    if (active && m_hWnd && OwnsSession() && NeedsRendererFocus())
+    // During reactivation IE can briefly report no focus before restoring
+    // its address Edit. Only resume a document that already owns the queue.
+    if (active && m_hWnd && OwnsSession() && NeedsRendererFocus() &&
+        InWindowTree(m_hWnd, RealFocus()) && MayTakeFocus(m_hWnd))
+        PostMessage(WM_APP + 37, kAutomaticBrowserInput);
+    return hr;
+}
+
+STDMETHODIMP FrameControl::OnFrameWindowActivate(BOOL active)
+{
+    const HRESULT hr = IOleInPlaceActiveObjectImpl<FrameControl>::OnFrameWindowActivate(active);
+    GUITHREADINFO input = {sizeof(input)};
+    if (active && m_hWnd && OwnsSession() && docObjectMode_ && docUiActive_ &&
+        viewShown_ && NeedsRendererFocus() && MayTakeFocus(m_hWnd) &&
+        ::GetGUIThreadInfo(0, &input) && InWindowTree(m_hWnd, input.hwndFocus) &&
+        !(input.flags & (GUI_INMENUMODE | GUI_POPUPMENUMODE | GUI_SYSTEMMENUMODE | GUI_INMOVESIZE)))
         PostMessage(WM_APP + 37, kAutomaticBrowserInput);
     return hr;
 }
@@ -2498,6 +3349,7 @@ STDMETHODIMP FrameControl::UIActivate(BOOL activate)
         if (docUiActive_)
         {
             if (m_hWnd && NeedsRendererFocus()) PostMessage(WM_APP + 37, kAutomaticBrowserInput);
+            if (viewShown_ && docUiActive_ && OwnsSession()) session_->ReplayIcon(m_hWnd, tabBrowser_, m_spClientSite);
             return S_OK;
         }
         const ScopedDocObjectCall call;
@@ -2521,6 +3373,7 @@ STDMETHODIMP FrameControl::UIActivate(BOOL activate)
         if (!docUiActive_ || docInPlaceSite_.p != site.p) return S_OK;
         if (uiWindow) uiWindow->SetActiveObject(active, L"Jade");
         if (m_hWnd) PostMessage(WM_APP + 37, kAutomaticBrowserInput);
+        if (viewShown_ && docUiActive_ && OwnsSession()) session_->ReplayIcon(m_hWnd, tabBrowser_, m_spClientSite);
     }
     else if (docUiActive_)
     {
@@ -2810,6 +3663,11 @@ bool FrameControl::AttachOrStartSession()
     if (session_->activeView_ != this)
     {
         session_->updates_.clear();
+#if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
+        session_->unsupportedFaviconCommands_ = 0;
+        session_->faviconUrl_.clear();
+        session_->faviconUrlEntry_ = 0;
+#endif
         session_->CancelTravel();
         session_->profileBusy_ = false;
         session_->waitingForProfile_ = false;
@@ -2858,7 +3716,7 @@ bool FrameControl::AttachOrStartSession()
                 ChangeStyle(shell, VegaEmbeddedExStyle(ex), GWL_EXSTYLE);
             if (reparenting)
             {
-                ThreadInput scoped(shell, session_->failedInputThreads_);
+                ThreadInput scoped(shell);
                 ::SetParent(shell, m_hWnd);
             }
             if (!OwnsSession()) return true;
@@ -2929,6 +3787,10 @@ bool FrameControl::AttachOrStartSession()
     {
         launchAttempted_ = true;
         session_->history_.assign(1, TabSession::Page{});
+        session_->lastCommitSequence_ = 0;
+        session_->lastCommitEntry_ = 0;
+        session_->searchForwardEntry_ = 0;
+        session_->vegaBack_ = session_->vegaForward_ = false;
         canGoBack_ = session_->canGoBack_ = false;
         canGoForward_ = session_->canGoForward_ = false;
         session_->CancelTravel();
@@ -3101,12 +3963,88 @@ const ULONG kAddTravelEntry = 60;
 const ULONG kUpdateTravelEntry = 61;
 const ULONG kUpdateBackForwardState = 62;
 
+bool SearchTravelUrl(const Wide& url, const wchar_t* requiredDomain = NULL)
+{
+    const size_t scheme = url.find(L"://");
+    if (scheme == Wide::npos) return false;
+    const size_t start = scheme + 3;
+    const Wide host = url.substr(start, url.find_first_of(L"/:?#", start) - start);
+    for (const wchar_t* domain : {L"msn.com", L"bing.com"})
+    {
+        if (requiredDomain && _wcsicmp(requiredDomain, domain)) continue;
+        const size_t length = wcslen(domain);
+        if (host.size() < length) continue;
+        const size_t pos = host.size() - length;
+        if ((!pos || host[pos - 1] == L'.') && !_wcsicmp(host.c_str() + pos, domain)) return true;
+    }
+    return false;
+}
+
+DWORD TravelBackCount(ITravelLogStg* log, const wchar_t* stage)
+{
+    DWORD count = 0;
+    const HRESULT hr = log ? log->GetCount(TLEF_RELATIVE_BACK, &count) : E_NOINTERFACE;
+    Trace(L"TravelLog GetCount", hr, Wide(stage) + L" back=" +
+        (hr == S_OK ? std::to_wstring(count) : Wide(L"unknown")));
+    return hr == S_OK ? count : MAXDWORD;
+}
+
+bool RelativeTravelUrl(ITravelLogStg* log, int offset, Wide& url)
+{
+    CComPtr<ITravelLogEntry> entry;
+    HRESULT hr = log->GetRelativeEntry(offset, &entry);
+    CComHeapPtr<wchar_t> address;
+    if (hr == S_OK && entry) hr = entry->GetURL(&address);
+    if (hr != S_OK || !address)
+    {
+        Trace(L"TravelLog relative URL unavailable", hr, std::to_wstring(offset));
+        return false;
+    }
+    url = StripFramePrefix(static_cast<LPWSTR>(address));
+    return true;
+}
+
+bool CanInsertTravelUrl(ITravelLogStg* log, DWORD count, bool back, const Wide& url)
+{
+    if (!log || count == MAXDWORD || count > INT_MAX) return false;
+    for (DWORD i = 0; i < count; ++i)
+    {
+        const int offset = static_cast<int>(i + 1);
+        Wide existing;
+        if (!RelativeTravelUrl(log, back ? -offset : offset, existing)) return false;
+        if (existing == url)
+        {
+            Trace(L"TravelLog entry already present", ERROR_SUCCESS,
+                std::to_wstring(back ? -offset : offset));
+            return false;
+        }
+    }
+    return true;
+}
+
+bool AtSearchStart(const TabSession* tab)
+{
+    return tab->searchForwardEntry_ > 0 && tab->current_history_index_ == 0 &&
+        tab->EntryId(1) == tab->searchForwardEntry_;
+}
+
 bool ExecTravelCommand(IOleCommandTarget* target, ULONG command)
 {
-    // Some IE sites implement Exec without advertising these commands via QueryStatus.
-    if (!target) return false;
+    const Wide id = L"command=" + std::to_wstring(command);
+    if (!target)
+    {
+        Trace(L"TravelLog missing command target", static_cast<DWORD>(E_NOINTERFACE), id);
+        return false;
+    }
+    // These are DocObject notifications. IE can accept Exec even when it
+    // does not advertise an enabled UI command. Send each exactly once
+    // while the caller still owns the departing snapshot.
+    OLECMD status = {command, 0};
+    const HRESULT query = target->QueryStatus(NULL, 1, &status, NULL);
+    if (query != S_OK || !(status.cmdf & OLECMDF_SUPPORTED) || !(status.cmdf & OLECMDF_ENABLED))
+        Trace(L"TravelLog QueryStatus advisory", query, id + L" flags=" + std::to_wstring(status.cmdf));
     const HRESULT hr = target->Exec(NULL, command, OLECMDEXECOPT_DONTPROMPTUSER, NULL, NULL);
-    Trace(L"TravelLog Exec", hr, std::to_wstring(command));
+    Trace(L"TravelLog Exec", hr, id);
     return hr == S_OK;
 }
 
@@ -3122,14 +4060,27 @@ void FreezePage(TabSession* tab, int index, const Wide& fallbackUrl, const Wide&
     tab->departing_.active = IsWebUrl(tab->departing_.url) && tab->departing_.sessionId.size() < 39;
 }
 
-bool PublishTravelCommands(IOleCommandTarget* target, IWebBrowser2* browser, HWND view,
+void PublishTravelCommands(IOleCommandTarget* target, IWebBrowser2* browser, HWND view,
     bool back, bool forward)
 {
-    if (ExecTravelCommand(target, kUpdateBackForwardState)) return true;
-    NotifyTravelState(browser, CSC_NAVIGATEBACK, back);
-    NotifyTravelState(browser, CSC_NAVIGATEFORWARD, forward);
+    const CComPtr<IOleCommandTarget> commands(target);
+    const CComPtr<IWebBrowser2> activeBrowser(browser);
+    NotifyTravelState(activeBrowser, CSC_NAVIGATEBACK, back);
+    NotifyTravelState(activeBrowser, CSC_NAVIGATEFORWARD, forward);
+
+    OLECMD status = {kUpdateBackForwardState, 0};
+    const DWORD required = OLECMDF_SUPPORTED | OLECMDF_ENABLED;
+    if (commands && commands->QueryStatus(NULL, 1, &status, NULL) == S_OK &&
+        (status.cmdf & required) == required)
+    {
+        const HRESULT hr = commands->Exec(NULL, kUpdateBackForwardState,
+            OLECMDEXECOPT_DONTPROMPTUSER, NULL, NULL);
+        Trace(L"TravelLog Exec", hr, L"command=62");
+        // IE can republish stale native cursor states during command 62.
+        NotifyTravelState(activeBrowser, CSC_NAVIGATEBACK, back);
+        NotifyTravelState(activeBrowser, CSC_NAVIGATEFORWARD, forward);
+    }
     UpdateJadeButtons(view, back, forward);
-    return false;
 }
 }
 
@@ -3177,6 +4128,10 @@ void FrameControl::SyncAddressBar(const Wide& url)
     const int restore = known >= 0 ? known :
         tab->HasPage(update.restoreIndex) ? update.restoreIndex : -1;
     const bool add = update.addEntry && restore < 0;
+    if (update.entryId && (SearchTravelUrl(url) || SearchTravelUrl(currentUrl_)))
+        Trace(L"Jade TravelLog decision", 0, L"entry_id=" + std::to_wstring(update.entryId) +
+            L" action=" + (add ? L"add" : restore >= 0 ? L"restore" :
+                update.kind == 'R' ? L"replace" : update.kind == 'L' ? L"reload" : L"update"));
 #ifndef BUILD_LEGACY_IE6
     if (update.kind == 'L')
     {
@@ -3257,12 +4212,30 @@ void FrameControl::SyncAddressBar(const Wide& url)
         if (!current()) return;
     }
     if (!current() || previous != tab->current_history_index_) return;
+    CComPtr<ITravelLogStg> searchLog;
+    TabSession::DepartingSnapshot searchPage;
+    DWORD backBefore = MAXDWORD;
     if (add)
     {
         FreezePage(tab, previous, tab->savingUrl_.empty() ? currentUrl_ : tab->savingUrl_, pageTitle_);
         const Wide sessionId = tab->sessionId_;
-        if (tab->departing_.active) ExecTravelCommand(commands, kAddTravelEntry);
+        if (SearchTravelUrl(url) || SearchTravelUrl(tab->savingUrl_))
+            Trace(L"Jade search departing snapshot", tab->departing_.entryId,
+                tab->departing_.active ? L"ready" : L"unavailable");
+        if (tab->departing_.active && tab->departing_.entryId > 0 &&
+            SearchTravelUrl(tab->departing_.url, L"msn.com") && SearchTravelUrl(url, L"bing.com"))
+        {
+            searchPage = tab->departing_;
+            if (previous == 0 && JadeEdgeHost()) tab->searchForwardEntry_ = update.entryId;
+            AttachTravelLog();
+            searchLog = travelLog_;
+            backBefore = TravelBackCount(searchLog, L"before command=60");
+        }
+        if (tab->departing_.active && current() && tab->sessionId_ == sessionId &&
+            previous == tab->current_history_index_)
+            ExecTravelCommand(commands, kAddTravelEntry);
         tab->departing_.active = false;
+        if (searchLog) TravelBackCount(searchLog, L"after command=60");
         if (!current() || tab->sessionId_ != sessionId || previous != tab->current_history_index_)
             return;
     }
@@ -3302,22 +4275,47 @@ void FrameControl::SyncAddressBar(const Wide& url)
         Trace(L"DocObject navigation event service unavailable", static_cast<DWORD>(E_NOINTERFACE), url);
     if (current())
     {
-        canGoBack_ = tab->canGoBack_ = tab->CanTravel(true);
-        canGoForward_ = tab->canGoForward_ = tab->CanTravel(false);
-        bool nativeBack = false, nativeForward = false;
-        if (!canGoBack_ || !canGoForward_)
-        {
-            AttachTravelLog();
-            CComPtr<ITravelLogStg> log(travelLog_);
-            CComPtr<ITravelLogEntry> before, after;
-            if (log && current() && !canGoBack_)
-                nativeBack = log->GetRelativeEntry(-1, &before) == S_OK && before;
-            if (log && current() && !canGoForward_)
-                nativeForward = log->GetRelativeEntry(1, &after) == S_OK && after;
-        }
+        const int activeEntry = tab->EntryId(tab->current_history_index_);
+        canGoBack_ = tab->canGoBack_ = tab->ReportedTravel(true, activeEntry);
+        canGoForward_ = tab->canGoForward_ = tab->ReportedTravel(false, activeEntry);
+        if (searchLog && current()) TravelBackCount(searchLog, L"before command=62");
         if (current())
-            PublishTravelCommands(commands, browser, m_hWnd, canGoBack_ || nativeBack,
-                canGoForward_ || nativeForward);
+            PublishTravelCommands(commands, browser, m_hWnd, canGoBack_, canGoForward_);
+
+        // IE may defer its snapshot until NavigateComplete or the state refresh.
+        // Check the final cursor before inserting a URL-only entry. The BHO
+        // maps that URL back to the existing Vega entry on BeforeNavigate2.
+        const auto sameSearch = [&]() {
+            return searchLog && current() && tab->sessionId_ == searchPage.sessionId &&
+                tab->current_history_index_ == previous + 1 && tab->EntryId(previous) == searchPage.entryId &&
+                tab->EntryId(previous + 1) == update.entryId && tab->pendingIndex_ < 0;
+        };
+        if (sameSearch())
+        {
+            const DWORD backAfter = TravelBackCount(searchLog, L"after command=62");
+            Wide prior;
+            if (backBefore != MAXDWORD && backAfter <= backBefore &&
+                CanInsertTravelUrl(searchLog, backAfter, true, searchPage.url) &&
+                sameSearch())
+            {
+                CComPtr<ITravelLogEntry> inserted;
+                const Wide& title = searchPage.title.empty() ? searchPage.url : searchPage.title;
+                // NULL is relative to the current cursor. TRUE places MSN behind Bing.
+                const HRESULT hr = searchLog->CreateEntry(searchPage.url.c_str(), title.c_str(),
+                    NULL, TRUE, &inserted);
+                Trace(L"TravelLog CreateEntry MSN", hr, L"entry_id=" + std::to_wstring(searchPage.entryId));
+                if (sameSearch())
+                {
+                    const DWORD repaired = TravelBackCount(searchLog, L"after CreateEntry");
+                    if (repaired != MAXDWORD && repaired && RelativeTravelUrl(searchLog, -1, prior) &&
+                        prior == searchPage.url && sameSearch())
+                    {
+                        PublishTravelCommands(commands, browser, m_hWnd, canGoBack_, canGoForward_);
+                        if (sameSearch()) TravelBackCount(searchLog, L"after repair command=62");
+                    }
+                }
+            }
+        }
     }
     if (current() && commands)
         commands->Exec(NULL, OLECMDID_UPDATECOMMANDS, 0, NULL, NULL);
@@ -3384,40 +4382,20 @@ bool FrameControl::Start(Wide& error)
     }
     const Wide shellDirectory = exe.substr(0, exe.find_last_of(L'\\'));
     const bool vega = !_wcsicmp(exe.c_str() + shellDirectory.size() + 1, L"vega.exe");
-    const Wide parentDirectory = ProfileParent();
-    if (parentDirectory.empty())
-    {
-        error = L"Could not create or access the Jade profile.";
-        return false;
-    }
+    const WORD ie = IeHostMajorVersion();
+    const bool legacyProfile = ie == 7 || ie == 8;
+    const bool restrictedProfile = IsLowIntegrity() || JadeOS().container;
     Wide profile;
-    const bool allowSecondary = session_->waitingForProfile_ &&
-        GetTickCount() - session_->profileWaitStart_ >= 2500;
-    const DWORD profileError = LockProfile(parentDirectory, profile, session_->profileLock_, allowSecondary);
-    if (profileError == ERROR_BUSY && !session_->profileLock_.valid())
+    const DWORD profileError =
+        LockPersistentProfile(profile, session_->profileLock_, legacyProfile, restrictedProfile);
+    const bool joining = profileError == ERROR_BUSY && !session_->profileLock_.valid();
+    if (profileError != ERROR_SUCCESS && !joining)
     {
-        if (!session_->profileBusy_)
-        {
-            if (!SetTimer(kPoll, 50))
-            {
-                error = L"Could not start the Jade profile timer.";
-                return false;
-            }
-            session_->profileBusy_ = true;
-        }
-        launchAttempted_ = false;
-        return true;
-    }
-    if (profileError != ERROR_SUCCESS)
-    {
-        Trace(L"Vega profile preparation failed", profileError, profile.empty() ? parentDirectory : profile);
-        error = L"Could not secure or lock a persistent Vega profile.";
+        session_->profileLock_.reset();
+        Trace(L"Vega profile preparation failed", profileError, profile);
+        error = L"Could not secure or lock the Jade profile.";
         return false;
     }
-    Trace(L"Vega locked persistent profile", 0, profile);
-    if (session_->profileBusy_) SetTimer(kPoll, 40);
-    session_->profileBusy_ = session_->waitingForProfile_ = false;
-    profile_ = session_->profile_ = profile;
     const Wide nonce = NewTicket();
     if (nonce.empty())
     {
@@ -3436,6 +4414,45 @@ bool FrameControl::Start(Wide& error)
         return false;
     }
 
+    session_->ie8_ = ie == 8;
+    const HWND embedParent = session_->ie8_ && session_->m_hWnd ? session_->m_hWnd : m_hWnd;
+    if (joining && !session_->lease_.Join(
+        ProfileIoPath(profile + L"\\ModernIEFrame.lock", restrictedProfile), nonce,
+        embedParent, session_->job_, session_->process_, session_->browserPid_, restrictedProfile))
+    {
+        session_->lease_.Leave();
+        session_->pipe_.reset();
+        session_->process_.reset();
+        session_->job_.reset();
+        session_->browserPid_ = 0;
+        if (session_->waitingForProfile_ && GetTickCount() - session_->profileWaitStart_ >= kLaunchTimeout)
+        {
+            error = L"The active Jade browser could not accept this tab.";
+            return false;
+        }
+        if (!session_->profileBusy_)
+        {
+            if (!SetTimer(kPoll, 50))
+            {
+                error = L"Could not start the Jade profile timer.";
+                return false;
+            }
+            session_->profileBusy_ = true;
+        }
+        launchAttempted_ = false;
+        return true;
+    }
+    if (session_->profileBusy_) SetTimer(kPoll, 40);
+    session_->profileBusy_ = session_->waitingForProfile_ = false;
+    profile_ = session_->profile_ = profile;
+    if (joining)
+    {
+        browserPid_ = session_->browserPid_;
+        started_ = session_->started_ = GetTickCount();
+        Trace(L"Vega joined profile owner", browserPid_, profile);
+        return true;
+    }
+    Trace(L"Vega locked persistent profile", 0, profile);
     Trace(L"Vega pipe created");
     session_->job_.reset(CreateJobObjectW(NULL, jobName.c_str()));
     if (!session_->job_.valid() || GetLastError() == ERROR_ALREADY_EXISTS)
@@ -3499,7 +4516,6 @@ bool FrameControl::Start(Wide& error)
         gpu +
         (directWrite ? L"" : L" --disable-direct-write") + L" " + Quote(target_);
     Trace(L"Vega executable located", 0, exe);
-    session_->ie8_ = IeHostMajorVersion() == 8;
     const DWORD launchFlags = CREATE_SUSPENDED | CREATE_NO_WINDOW;
     const Wide standardLog = chromeLog.empty() ? Wide() : chromeLog + L".stdio";
     if (session_->ie8_)
@@ -3557,6 +4573,11 @@ bool FrameControl::Start(Wide& error)
             Trace(L"Vega profile lock transfer failed", GetLastError(), profile);
             break;
         }
+        if (!session_->lease_.Publish(session_->profileLock_.get(), nonce, pi.dwProcessId))
+        {
+            Trace(L"Vega profile publication failed", GetLastError());
+            break;
+        }
         if (ResumeThread(thread.get()) != static_cast<DWORD>(-1))
         {
             browserPid_ = pi.dwProcessId;
@@ -3599,7 +4620,7 @@ bool FrameControl::Embed(HWND window)
         RefreshBrowserChrome();
         return true;
     }
-    ThreadInput scoped(window, session_->failedInputThreads_);
+    ThreadInput scoped(window);
     if (!ChangeStyle(window, embedded))
     {
         if (ie8) Trace(L"IE8 Vega SetWindowLongPtrW style failed", GetLastError());
@@ -3734,6 +4755,11 @@ bool FrameControl::CanReclaimSession() const
 void FrameControl::RecordNavigationFocus()
 {
     navigationFocus_ = RealFocus();
+    const DWORD tick = LastInputTick();
+    {
+        CComCritSecLock<CComAutoCriticalSection> lock(docObjectCallsLock);
+        addressInputs[GetCurrentThreadId()] = {this, tick};
+    }
     LogDiagnostic(this, L"Browser input focus at document load", firstAttachFocusChecked_ ? 1 : 0,
         L"focus=" + DescribeWindow(navigationFocus_));
 }
@@ -3744,7 +4770,8 @@ void FrameControl::CheckFirstAttachFocus()
     firstAttachFocusChecked_ = true;
     const HWND current = RealFocus();
     const wchar_t* decision = L"leaving focus with its current window";
-    if (CanRestoreNavigationFocus(navigationFocus_, current, m_hWnd))
+    if (CanRestoreNavigationFocus(navigationFocus_, current, m_hWnd) &&
+        (current != navigationFocus_ || AddressUnchanged(this)))
     {
         if (PostMessage(WM_APP + 37, kNavigationBrowserInput))
         {
@@ -3769,7 +4796,7 @@ void FrameControl::ResetChildInput()
 bool FrameControl::RelayInputActive() const
 {
     if (!OwnsSession() || !ActiveBrowserWindow(child_)) return false;
-    const DWORD thread = GetWindowThreadProcessId(child_, NULL);
+    const DWORD thread = GetWindowThreadProcessId(BrowserInputTarget(child_), NULL);
     return thread && session_->failedInputThreads_.find(thread) != session_->failedInputThreads_.end();
 }
 
@@ -3794,37 +4821,49 @@ void FrameControl::NotifyRelayFocus(bool focused, HWND other)
 #endif
 }
 
-void FrameControl::FocusBrowser()
+void FrameControl::FocusBrowser(WPARAM request)
 {
     if (!OwnsSession() || !ActiveBrowserWindow(child_)) return;
-    if (session_->findBar_.BlocksRendererFocus()) return;
-    HWND renderer = NULL;
-    if (NeedsRendererFocus())
-        ::EnumChildWindows(child_, FindRendererInput, reinterpret_cast<LPARAM>(&renderer));
-    const HWND input = renderer ? renderer : child_;
-    const auto alreadyFocused = [&]() {
+    // Only the already validated one-shot Enter handoff may leave this Edit.
+    const HWND recorded = request == kNavigationBrowserInput ? RealFocus() : NULL;
+    const HWND input = BrowserInputTarget(child_);
+    const auto eligible = [&]() {
+        if (!OwnsSession() || !ActiveBrowserWindow(child_) || !::IsWindowVisible(input) ||
+            !InWindowTree(child_, input) || session_->findBar_.BlocksRendererFocus()) return false;
         const HWND focus = RealFocus();
-        return InWindowTree(input, focus) || IsFindControl(focus);
+        if (IsFindControl(focus) || InWindowTree(input, focus)) return false;
+        if (request == 0) return true;
+        if (!CheckForeground(this, m_hWnd, request) ||
+            InWindowTree(session_->mediaBar_.m_hWnd, focus)) return false;
+        return MayTakeFocus(m_hWnd) ||
+            (recorded && recorded == focus && AddressUnchanged(this) &&
+             CanRestoreNavigationFocus(recorded, focus, m_hWnd));
     };
-    if (alreadyFocused()) return;
-    ThreadInput scoped(input, session_->failedInputThreads_);
-    if (!OwnsSession() || !InWindowTree(child_, input) || alreadyFocused()) return;
+    if (!eligible()) return;
 
-    const bool relay = RelayInputActive();
-    if (!relay && !scoped.CanFocusChild()) return;
-    const HWND target = relay ? m_hWnd : input;
-    if (relay && RealFocus() == m_hWnd)
+    ThreadInput scoped(input);
+    const DWORD thread = scoped.TargetThread();
+    if (!thread || !eligible() || BrowserInputTarget(child_) != input) return;
+    DWORD error = scoped.Error();
+    if (scoped.CanFocusChild())
     {
-        NotifyRelayFocus(true, NULL);
-        return;
+        LogFocus(this, L"Browser input before SetFocus", 0, L"target=" + DescribeWindow(input));
+        SetLastError(ERROR_SUCCESS);
+        const HWND previous = ::SetFocus(input);
+        error = previous ? ERROR_SUCCESS : GetLastError();
+        LogFocus(this, L"Browser input after SetFocus", error, L"returned=" + DescribeWindow(previous));
+        if (!OwnsSession() || BrowserInputTarget(child_) != input) return;
+        if (InWindowTree(input, RealFocus()))
+        {
+            session_->failedInputThreads_.erase(thread);
+            return;
+        }
     }
 
-    LogFocus(this, L"Browser input before SetFocus", 0, L"target=" + DescribeWindow(target));
-    SetLastError(ERROR_SUCCESS);
-    const HWND previous = ::SetFocus(target);
-    const DWORD error = previous ? ERROR_SUCCESS : GetLastError();
-    LogFocus(this, L"Browser input after SetFocus", error, L"returned=" + DescribeWindow(previous));
-    if (relay && RealFocus() == m_hWnd)
+    if (error != ERROR_ACCESS_DENIED || !eligible()) return;
+    session_->failedInputThreads_.insert(thread);
+    const HWND previous = RealFocus() == m_hWnd ? NULL : ::SetFocus(m_hWnd);
+    if (OwnsSession() && RealFocus() == m_hWnd && !session_->findBar_.BlocksRendererFocus())
         NotifyRelayFocus(true, previous);
 }
 
@@ -3840,6 +4879,8 @@ LRESULT FrameControl::ActivateBrowserInput(UINT, WPARAM request, LPARAM, BOOL&)
         return 0;
     };
 
+    if (m_hWnd && ::GetPropW(m_hWnd, L"Jade.PageMenu"))
+        return skip(L"native page menu owns input");
     if (IsFindControl(RealFocus())) return skip(L"Find bar owns keyboard input");
     if (OwnsSession() && session_->findBar_.BlocksRendererFocus())
         return skip(L"Find bar is opening or editing");
@@ -3854,21 +4895,23 @@ LRESULT FrameControl::ActivateBrowserInput(UINT, WPARAM request, LPARAM, BOOL&)
         return skip(L"permission bar has focus");
     if (fromHostFocus && RealFocus() != m_hWnd)
         return skip(L"focus left the host window");
-    if (fromNavigation && !CanRestoreNavigationFocus(recorded, RealFocus(), m_hWnd))
+    if (fromNavigation && (!CanRestoreNavigationFocus(recorded, RealFocus(), m_hWnd) ||
+        (recorded == RealFocus() && !AddressUnchanged(this))))
         return skip(L"foreground focus no longer allows the recorded handoff");
-    if (automatic && !fromNavigation && !MayTakeFocus(m_hWnd))
-    {
-        if (session_ && session_->FocusRestorePending())
-            session_->restoreBrowserFocus_ = false;
-        return skip(L"focus is outside the view");
-    }
     if (!ActiveBrowserWindow(child_))
         return skip(L"browser child is unavailable");
-    if (automatic && !CheckForeground(this, m_hWnd, request))
+    if (!::IsWindowVisible(m_hWnd) || !::IsWindowVisible(child_) || (docObjectMode_ && !viewShown_))
+        return skip(L"view is hidden");
+    if (request != 0 && !CheckForeground(this, m_hWnd, request))
         return skip(L"IE window is outside the foreground tree");
     if (automatic && !fromNavigation && session_->FocusRestorePending() && docObjectMode_ &&
         (!docUiActive_ || !viewShown_))
         return skip(L"waiting for the view to be UI active and shown");
+    if (automatic && !fromNavigation && !MayTakeFocus(m_hWnd))
+    {
+        session_->restoreBrowserFocus_ = false;
+        return skip(L"focus is outside the view");
+    }
 
     if (docObjectMode_)
     {
@@ -3908,7 +4951,9 @@ LRESULT FrameControl::ActivateBrowserInput(UINT, WPARAM request, LPARAM, BOOL&)
 
     if (!OwnsSession() || !ActiveBrowserWindow(child_))
         return skip(L"browser child or session changed during activation");
-    if (automatic && !CheckForeground(this, m_hWnd, request))
+    if (!::IsWindowVisible(m_hWnd) || !::IsWindowVisible(child_) || (docObjectMode_ && !viewShown_))
+        return skip(L"view hidden during activation");
+    if (request != 0 && !CheckForeground(this, m_hWnd, request))
         return skip(L"foreground tree changed during activation");
     if (fromHostFocus && RealFocus() != m_hWnd && !InWindowTree(child_, RealFocus()))
         return skip(L"focus left the host window during activation");
@@ -3919,12 +4964,16 @@ LRESULT FrameControl::ActivateBrowserInput(UINT, WPARAM request, LPARAM, BOOL&)
             session_->restoreBrowserFocus_ = false;
         return skip(L"focus moved outside the view during activation");
     }
-    FocusBrowser();
+    FocusBrowser(fromNavigation && !mayRestore ? kAutomaticBrowserInput : request);
+    if (OwnsSession() && NeedsCommitFocus() && !session_->findBar_.BlocksRendererFocus() &&
+        ((request != 0 && InWindowTree(child_, RealFocus())) ||
+         (RelayInputActive() && RealFocus() == m_hWnd)))
+        SendCommand("FOCUS_PAGE");
     if (OwnsSession())
     {
         const HWND focus = RealFocus();
         if (session_->FocusRestorePending() &&
-            (InWindowTree(child_, focus) || (RelayInputActive() && focus == m_hWnd) || !MayTakeFocus(m_hWnd)))
+            (InWindowTree(child_, focus) || (RelayInputActive() && focus == m_hWnd)))
             session_->restoreBrowserFocus_ = false;
         RefreshBrowserChrome();
     }
@@ -3934,11 +4983,11 @@ LRESULT FrameControl::ActivateBrowserInput(UINT, WPARAM request, LPARAM, BOOL&)
 LRESULT FrameControl::OnFocus(UINT, WPARAM previous, LPARAM, BOOL&)
 {
     LogFocus(this, L"Browser input OnFocus");
-    if (RealFocus() == m_hWnd)
+    if (OwnsSession() && RealFocus() == m_hWnd && !session_->findBar_.BlocksRendererFocus() &&
+        !::GetPropW(m_hWnd, L"Jade.PageMenu"))
     {
         NotifyRelayFocus(true, reinterpret_cast<HWND>(previous));
-        if (!(OwnsSession() && session_->findBar_.BlocksRendererFocus()))
-            PostMessage(WM_APP + 37, kHostFocusBrowserInput);
+        PostMessage(WM_APP + 37, kHostFocusBrowserInput);
     }
     return 0;
 }
@@ -3992,7 +5041,10 @@ LRESULT FrameControl::OnParentNotify(UINT, WPARAM event, LPARAM position, BOOL& 
         IsConsoleWindow(reinterpret_cast<HWND>(position)))
         return 0;
     LogFocus(this, L"Browser input OnParentNotify", LOWORD(event));
-    if (LOWORD(event) == WM_LBUTTONDOWN && ActiveBrowserWindow(child_))
+    const UINT button = LOWORD(event);
+    if (OwnsSession() && ActiveBrowserWindow(child_) &&
+        (button == WM_LBUTTONDOWN || button == WM_RBUTTONDOWN ||
+         button == WM_MBUTTONDOWN || button == WM_XBUTTONDOWN))
     {
         POINT point = {GET_X_LPARAM(position), GET_Y_LPARAM(position)};
         const HWND hit = ::ChildWindowFromPointEx(m_hWnd, point, CWP_SKIPINVISIBLE | CWP_SKIPDISABLED);
@@ -4070,12 +5122,66 @@ HRESULT FrameControl::RelayAccelerator(const MSG& message)
     return S_OK;
 }
 
+namespace
+{
+    // Chrome Frame's active-document contract: only S_OK consumes a key.
+    // Forward synchronously; queued pipe messages may outlive physical Ctrl.
+    HRESULT ForwardIEKey(HWND view, IOleInPlaceFrame* frame, IOleClientSite* site, UINT key)
+    {
+        if (!view || ::GetPropW(view, L"Jade.IEKey")) return S_FALSE;
+        CComPtr<IOleInPlaceFrame> target(frame);
+        CComPtr<IOleClientSite> client(site);
+        if (!::SetPropW(view, L"Jade.IEKey", reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(key))))
+            return S_FALSE;
+        MSG msg = {};
+        msg.hwnd = view;
+        msg.message = WM_KEYDOWN;
+        msg.wParam = key;
+        msg.time = GetTickCount();
+        const auto scan = reinterpret_cast<decltype(&::MapVirtualKeyW)>(
+            GetProcAddress(GetModuleHandleW(L"user32.dll"), "MapVirtualKeyW"));
+        msg.lParam = 1 | (scan ? (scan(key, MAPVK_VK_TO_VSC) << 16) : 0);
+        const bool ctrl = key != VK_F6;
+        HRESULT hr = S_FALSE;
+        BYTE keys[256];
+        if (target && GetKeyboardState(keys) && !(keys[VK_MENU] & 128) &&
+            !(keys[VK_SHIFT] & 128) && !(keys[VK_RMENU] & 128))
+        {
+            const auto setKeys = reinterpret_cast<decltype(&::SetKeyboardState)>(
+                GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetKeyboardState"));
+            const bool adjust = ctrl && !(keys[VK_CONTROL] & 128);
+            BYTE adjusted[256];
+            CopyMemory(adjusted, keys, sizeof(keys));
+            adjusted[VK_CONTROL] |= 128;
+            adjusted[VK_LCONTROL] |= 128;
+            if ((ctrl || !(keys[VK_CONTROL] & 128)) &&
+                (!adjust || (setKeys && setKeys(adjusted))))
+            {
+                hr = target->TranslateAccelerator(&msg, 0);
+                if (adjust) setKeys(keys);
+            }
+        }
+        if (hr != S_OK && client && ::IsWindow(view))
+        {
+            CComQIPtr<IOleControlSite> control(client);
+            const DWORD oleCtrl = 2; // IOleControlSite grfModifiers, bit 1
+            if (control) hr = control->TranslateAccelerator(&msg, ctrl ? oleCtrl : 0);
+        }
+        ::RemovePropW(view, L"Jade.IEKey");
+        Trace(L"Jade IE frame accelerator", hr, key == VK_F6 ? Wide(L"F6") : Wide(1, static_cast<wchar_t>(key)));
+        return hr;
+    }
+}
+
 STDMETHODIMP FrameControl::TranslateAccelerator(MSG* message)
 {
     if (!message) return E_POINTER;
     if (session_ && session_->historyClosed_ && message->message == WM_KEYDOWN &&
         message->wParam == VK_F5 && RunBrowserCommand("RELOAD")) return S_OK;
     if (!OwnsSession()) return S_FALSE;
+    if (m_hWnd && message->message == WM_KEYDOWN &&
+        reinterpret_cast<ULONG_PTR>(::GetPropW(m_hWnd, L"Jade.IEKey")) == message->wParam)
+        return S_FALSE;
     const HWND focus = RealFocus();
     if (IsFindControl(message->hwnd))
         return session_->findBar_.Translate(message) ? S_OK : S_FALSE;
@@ -4118,9 +5224,11 @@ STDMETHODIMP FrameControl::TranslateAccelerator(MSG* message)
                 if (key == 'H')
                 {
                     if (repeat) return S_OK;
-                    // ShowJadeHistory owns the Medium broker. A Low PostMessage
-                    // of WM_COMMAND is dropped by UIPI and must not swallow the key.
-                    return FAILED(ShowJadeHistory(tabBrowser_, m_hWnd)) ? S_FALSE : S_OK;
+                    CComPtr<IModernIEFrame> keepAlive(this);
+                    if (ForwardIEKey(m_hWnd, docFrame_, m_spClientSite, 'H') == S_OK)
+                        return S_OK;
+                    return OwnsSession() && m_hWnd && ShowJadeHistory(tabBrowser_, m_hWnd) == S_OK
+                        ? S_OK : S_FALSE;
                 }
                 if (key == 'P' && (repeat || RunBrowserCommand("PRINT_PAGE"))) return S_OK;
                 if (key == 'F' && (repeat || RunBrowserCommand("FIND_PAGE"))) return S_OK;
@@ -4138,8 +5246,23 @@ STDMETHODIMP FrameControl::TranslateAccelerator(MSG* message)
     if (message->message == WM_KEYDOWN || message->message == WM_SYSKEYDOWN)
     {
         const WPARAM key = message->wParam;
-        if (key == VK_F6 || (GetKeyState(VK_CONTROL) < 0 && (key == VK_TAB || key == 'L')) ||
-            (GetKeyState(VK_MENU) < 0 && key == 'D')) return S_FALSE;
+        const bool ctrl = GetKeyState(VK_CONTROL) < 0;
+        const bool alt = GetKeyState(VK_MENU) < 0 ||
+            (static_cast<ULONG_PTR>(message->lParam) & (1UL << 29)) != 0;
+        const bool altGr = ctrl && GetKeyState(VK_RMENU) < 0;
+        if (message->message == WM_KEYDOWN && !alt && !altGr && GetKeyState(VK_SHIFT) >= 0 &&
+            ((!ctrl && key == VK_F6) || (ctrl && (key == 'L' || key == 'T' || key == 'W'))))
+        {
+            if (message->lParam & 0x40000000) return S_OK;
+            CComPtr<IModernIEFrame> keepAlive(this);
+            return ForwardIEKey(m_hWnd, docFrame_, m_spClientSite, static_cast<UINT>(key)) == S_OK
+                ? S_OK : S_FALSE;
+        }
+        if (key == VK_F6 ||
+            (ctrl && !alt && (key == VK_TAB || key == 'L' || key == 'T' ||
+                              key == 'W' || key == 'N' || key == 'E' || key == 'K')) ||
+            (alt && !altGr && key != VK_LEFT && key != VK_RIGHT))
+            return S_FALSE;
     }
     if (focus == m_hWnd && RelayInputActive())
         return RelayAccelerator(*message);
@@ -4212,7 +5335,7 @@ LRESULT FrameControl::OnTimer(UINT, WPARAM id, LPARAM, BOOL&)
         {
             session_->profileWaitStart_ = GetTickCount();
             session_->waitingForProfile_ = true;
-            Trace(L"Jade waiting for primary profile", 2500);
+            Trace(L"Jade waiting for profile owner", kLaunchTimeout);
         }
         // Return to IE between ticks. No nested message loop or COM call.
         Wide error;
@@ -4282,7 +5405,7 @@ LRESULT FrameControl::OnTimer(UINT, WPARAM id, LPARAM, BOOL&)
         ::EnumChildWindows(m_hWnd, FindContentShell, reinterpret_cast<LPARAM>(&search));
         if (!search.window && session_->m_hWnd)
             ::EnumChildWindows(session_->m_hWnd, FindContentShell, reinterpret_cast<LPARAM>(&search));
-        if (!search.window)
+        if (!search.window && !session_->lease_.Active())
             EnumWindows(FindContentShell, reinterpret_cast<LPARAM>(&search));
         const bool embedded = search.window && Embed(search.window);
         if (ie8 && !OwnsSession()) return 0;
@@ -4294,6 +5417,8 @@ LRESULT FrameControl::OnTimer(UINT, WPARAM id, LPARAM, BOOL&)
         }
     }
     PollBridge();
+    if (!OwnsSession()) return 0;
+    if (viewShown_ && docUiActive_ && OwnsSession()) session_->ReplayIcon(m_hWnd, tabBrowser_, m_spClientSite);
     if (!OwnsSession()) return 0;
     if (child_ && GetTickCount() - lastChromeRefresh_ >= 1000)
         RefreshBrowserChrome();
@@ -4444,7 +5569,7 @@ STDMETHODIMP FrameControl::Exec(const GUID* group, DWORD command, DWORD, VARIANT
     {
         const bool allowed = docObjectMode_ && OwnsSession() ?
             session_->CanTravel(travelBack) : (travelBack ? canGoBack_ : canGoForward_);
-        if (!allowed) return OLECMDERR_E_NOTSUPPORTED;
+        if (!allowed) return OLECMDERR_E_DISABLED;
     }
     return RunBrowserCommand(message) ? S_OK : OLECMDERR_E_DISABLED;
 }
@@ -4541,8 +5666,6 @@ bool FrameControl::RunBrowserCommand(const char* command)
                 }
                 return false;
             }
-            canGoBack_ = session_->canGoBack_ = session_->CanTravel(true);
-            canGoForward_ = session_->canGoForward_ = session_->CanTravel(false);
             return true;
         }
 #endif
@@ -4865,6 +5988,15 @@ STDMETHODIMP FrameControl::LoadHistoryPosition(LPWSTR anchor, DWORD position)
     };
     const TravelHit armed = ArmedTravel(session_);
     if (armed.found()) return commit(armed);
+    if (AtSearchStart(session_))
+    {
+        const Wide bing = session_->history_[1].url;
+        AttachTravelLog();
+        if (OwnsSession() && AtSearchStart(session_) && session_->history_[1].url == bing &&
+            ((anchor && StripFramePrefix(anchor) == bing) || CurrentTravelUrl(travelLog_) == bing) &&
+            OwnsSession() && AtSearchStart(session_) && session_->history_[1].url == bing)
+            return commit(HitFromSlot(session_, 1));
+    }
     bool current = false;
     const TravelHit cookie = HitForCookie(session_, position, &current);
     if (cookie.found()) return commit(cookie);
@@ -4975,6 +6107,15 @@ STDMETHODIMP FrameControl::LoadHistory(IStream* stream, IBindCtx*)
     const TravelHit armed = ArmedTravel(session_);
     if (armed.found()) return commit(armed);
 
+    if (AtSearchStart(session_))
+    {
+        const Wide bing = session_->history_[1].url;
+        AttachTravelLog();
+        if (OwnsSession() && AtSearchStart(session_) && session_->history_[1].url == bing &&
+            CurrentTravelUrl(travelLog_) == bing &&
+            OwnsSession() && AtSearchStart(session_) && session_->history_[1].url == bing)
+            return commit(HitFromSlot(session_, 1));
+    }
     if (loaded.page && loaded.session == session_->sessionId_ && loaded.entry && IsFrameUrl(loaded.url))
     {
         const int known = session_->KnownPosition(static_cast<int>(loaded.entry));
@@ -5056,6 +6197,7 @@ bool FrameControl::SetTravelTarget(int index, DWORD id, const Wide& url)
     const std::string command = "TRAVEL_ID|" + std::to_string(sequence) + "|" +
         std::to_string(id) + "|" + EncodeUtf8(target);
     if (!SendCommand(command) || !OwnsSession() || session_->sessionId_ != sessionId) return false;
+    Trace(L"TravelLog TRAVEL_ID", sequence, L"entry_id=" + std::to_wstring(id));
     session_->updates_.clear();
     session_->externalNavigation_ = false;
     session_->pending_travel_log_entry_id_ = static_cast<int>(id);
@@ -5197,7 +6339,8 @@ void FrameControl::PollBridge()
         session_->pipeConnected_ = true;
         pipeConnected_ = true;
         Trace(L"Vega connected to pipe");
-        if (session_->ie8_) SendCommand("REPORT_WINDOW");
+        SendCommand("REPORT_WINDOW");
+        if (session_->lease_.Joined()) SendCommand("JOIN_NAV|" + EncodeUtf8(target_));
         if (JadeOS().modern() && session_->zoom_ != 100)
             SendCommand("ZOOM|" + std::to_string(session_->zoom_));
         if (docObjectMode_) SendCommand(viewShown_ ? "VIEW_SHOWN" : "VIEW_HIDDEN");
@@ -5206,6 +6349,7 @@ void FrameControl::PollBridge()
         if (owner_) owner_->PublishUrl(ticket_, currentUrl_);
         if (session_ != polled || !OwnsSession()) return;
     }
+    session_->lease_.Dispatch(session_->outgoing_);
     FlushCommands();
     for (unsigned i = 0; i < 4 && session_->pipeConnected_ && !session_->fallbackPending_; ++i)
     {
@@ -5248,6 +6392,84 @@ void FrameControl::HandleBridge(const std::string& message)
     if (split == std::string::npos || !session_) return;
     const std::string event = message.substr(0, split);
     Wide value;
+    if (event == "DOWNLOAD")
+    {
+        if (!owner_ || !OwnsSession()) return;
+        const auto size = message.find('|', split + 1);
+        if (!DecodeUtf8(message.substr(split + 1, size - split - 1), value) ||
+            !IsNativeDownloadUrl(value)) return;
+        owner_->Download(ticket_, value);
+        return;
+    }
+    if (event == "TAB_ICON" || event == "FAVICON_URL")
+    {
+        if (!OwnsSession()) return;
+        if (message == "TAB_ICON|")
+        {
+            session_->SetTabIcon(std::string());
+            return;
+        }
+        const size_t sep = message.find('|', split + 1);
+        if (sep == std::string::npos || sep == split + 1) return;
+        char* end = NULL;
+        const unsigned long id = strtoul(message.c_str() + split + 1, &end, 10);
+        if (end != message.c_str() + sep || !id || id > INT_MAX ||
+            static_cast<int>(id) != session_->lastCommitEntry_) return;
+        // Vega follows FAVICON_URL with the decoded bitmap, including for SVG.
+        // IE11 rejects the remote URL on the document and browser sites.
+        CComPtr<IModernIEFrame> keepAlive(this);
+        if (event == "FAVICON_URL")
+        {
+            if (message.size() - sep - 1 > 4096 ||
+                !DecodeUtf8(message.substr(sep + 1), value) || !IsWebUrl(value)) return;
+            if (IeHostMajorVersion() == 11)
+            {
+#if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
+                session_->faviconUrl_ = value;
+                session_->faviconUrlEntry_ = static_cast<int>(id);
+#endif
+                return;
+            }
+            CComQIPtr<IOleCommandTarget> site(docInPlaceSite_);
+            CComQIPtr<IOleCommandTarget> client(m_spClientSite.p);
+            CComVariant iconUrl(value.c_str());
+            const HRESULT result = site ? site->Exec(NULL, 79, OLECMDEXECOPT_DONTPROMPTUSER,
+                &iconUrl, NULL) : E_NOINTERFACE;
+            if (result != S_OK && client && client.p != site.p && OwnsSession() &&
+                static_cast<int>(id) == session_->lastCommitEntry_)
+                client->Exec(NULL, 79, OLECMDEXECOPT_DONTPROMPTUSER, &iconUrl, NULL);
+            return;
+        }
+        const std::string pixels = message.substr(sep + 1);
+        if (pixels.size() != 2048 || pixels.find_first_not_of("0123456789abcdef") != pixels.npos)
+            return;
+        auto* const tab = session_;
+        tab->AddRef();
+        if (!viewShown_ || !docUiActive_ || !m_hWnd || !::IsWindowVisible(m_hWnd))
+        {
+            tab->pendingIcon_ = pixels;
+            tab->pendingIconEntry_ = static_cast<int>(id);
+            Trace(L"Jade favicon queued", S_FALSE, L"view hidden or inactive");
+        }
+        else
+            tab->SetTabIcon(pixels, m_hWnd, false, tabBrowser_, m_spClientSite);
+        tab->Release();
+        return;
+    }
+    if ((message == "LOADING|1" || message == "LOADING|0") && OwnsSession())
+    {
+        CComQIPtr<IOleCommandTarget> commands(docInPlaceSite_);
+        if (!commands) commands = m_spClientSite.p;
+        if (!commands) commands = tabBrowser_.p;
+        if (commands)
+        {
+            CComVariant busy(static_cast<LONG>(message.back() == '1'));
+            const HRESULT hr = commands->Exec(NULL, OLECMDID_SETDOWNLOADSTATE,
+                OLECMDEXECOPT_DONTPROMPTUSER, &busy, NULL);
+            if (FAILED(hr)) Trace(L"Jade IE loading state", hr);
+        }
+        return;
+    }
     if (message == "SHOW_FIND|1" && OwnsSession())
     {
         RunBrowserCommand("FIND_PAGE");
@@ -5326,26 +6548,53 @@ void FrameControl::HandleBridge(const std::string& message)
                  !session_->SetVideoFullscreen(true))) SendCommand("EXIT_FULLSCREEN");
         return;
     }
-    if (message == "PAGE_READY|1" && OwnsSession() && NeedsRendererFocus())
+    if (message == "PAGE_READY|1" && OwnsSession() && NeedsCommitFocus())
     {
         if (m_hWnd && viewShown_ && !session_->findBar_.BlocksRendererFocus())
-            PostMessage(WM_APP + 37, kAutomaticBrowserInput);
+        {
+            // First attach can precede both UI activation and renderer creation.
+            // Retry the same one-shot handoff only if IE still owns that Edit
+            // and there has been no further user input since document load.
+            const HWND recorded = navigationFocus_;
+            if (firstAttachFocusChecked_) navigationFocus_ = NULL;
+            if (firstAttachFocusChecked_ && recorded && recorded == RealFocus() &&
+                CanRestoreNavigationFocus(recorded, recorded, m_hWnd) && AddressUnchanged(this))
+            {
+                if (!pendingNavigationFocus_ && PostMessage(WM_APP + 37, kNavigationBrowserInput))
+                    pendingNavigationFocus_ = recorded;
+            }
+            else
+                PostMessage(WM_APP + 37, kAutomaticBrowserInput);
+        }
         return;
     }
-    if (message == "SHOW_HISTORY|1" && OwnsSession())
+    if (message == "SHOW_HISTORY|1" || event == "IE_KEY")
     {
-        ShowJadeHistory(tabBrowser_, m_hWnd);
+        const UINT key = message == "SHOW_HISTORY|1" ? 'H' :
+            message == "IE_KEY|L" ? 'L' : message == "IE_KEY|T" ? 'T' :
+            message == "IE_KEY|W" ? 'W' : message == "IE_KEY|F6" ? VK_F6 : 0;
+        const HWND focus = RealFocus();
+        if (!key || !OwnsSession() || !m_hWnd || !::IsWindowVisible(m_hWnd) ||
+            session_->findBar_.BlocksRendererFocus() ||
+            (focus != m_hWnd && !InWindowTree(child_, focus))) return;
+        CComPtr<IModernIEFrame> keepAlive(this);
+        if (ForwardIEKey(m_hWnd, docFrame_, m_spClientSite, key) != S_OK &&
+            key == 'H' && OwnsSession() && m_hWnd)
+            ShowJadeHistory(tabBrowser_, m_hWnd);
         return;
     }
     if ((event == "HISTORY" || event == "HISTORY_TITLE") && OwnsSession())
     {
-        if (session_->phase_ == TabSession::TravelPhase::Reload || session_->reloadQuiet_) return;
+        // Vega has already filtered reloads, traversals and private documents.
+        // Its title may arrive after the host has entered another reload.
         const size_t end = message.find('|', split + 1);
         Wide url, title;
         if (end != std::string::npos && DecodeUtf8(message.substr(split + 1, end - split - 1), url) &&
             DecodeUtf8(message.substr(end + 1), title))
-            RecordJadeVisit(url, title);
-        if (event == "HISTORY_TITLE" && OwnsSession() && IsWebUrl(url))
+            RecordJadeVisit(url, title, event == "HISTORY_TITLE");
+        if (!OwnsSession() || session_->phase_ == TabSession::TravelPhase::Reload ||
+            session_->reloadQuiet_) return;
+        if (event == "HISTORY_TITLE" && IsWebUrl(url))
         {
             pageTitle_ = title;
             session_->pageTitle_ = title;
@@ -5421,20 +6670,57 @@ void FrameControl::HandleBridge(const std::string& message)
         {
             session_->current_history_index_ = known;
             session_->history_[known].nav_entry_id = static_cast<int>(entryId);
+            session_->lastCommitEntry_ = static_cast<int>(entryId);
         }
         session_->pendingTravelSequence_ = 0;
         session_->pendingTravelEntry_ = 0;
         session_->pendingTravelUrl_.clear();
         session_->CancelTravel();
         session_->externalNavigation_ = false;
-        canGoBack_ = session_->canGoBack_ = session_->CanTravel(true);
-        canGoForward_ = session_->canGoForward_ = session_->CanTravel(false);
+        const int activeEntry = session_->EntryId(session_->current_history_index_);
+        canGoBack_ = session_->canGoBack_ = session_->ReportedTravel(true, activeEntry);
+        canGoForward_ = session_->canGoForward_ = session_->ReportedTravel(false, activeEntry);
 #ifndef BUILD_LEGACY_IE6
         if (docObjectMode_)
         {
             CComQIPtr<IOleCommandTarget> commands(docInPlaceSite_);
             if (!commands) commands = tabBrowser_;
-            PublishTravelCommands(commands, tabBrowser_, m_hWnd, canGoBack_, canGoForward_);
+            const bool searchStart = AtSearchStart(session_);
+            if (searchStart)
+            {
+                const CComPtr<IWebBrowser2> browser(tabBrowser_);
+                const Wide sessionId = session_->sessionId_;
+                const int bingId = session_->searchForwardEntry_;
+                const Wide bingUrl = session_->history_[1].url;
+                const Wide bingTitle = session_->history_[1].title;
+                const auto stillAtStart = [&]() {
+                    return OwnsSession() && session_->sessionId_ == sessionId &&
+                        AtSearchStart(session_) && session_->searchForwardEntry_ == bingId &&
+                        session_->history_[1].url == bingUrl && !session_->pendingTravelSequence_;
+                };
+                AttachTravelLog();
+                const CComPtr<ITravelLogStg> log(travelLog_);
+                DWORD forward = MAXDWORD;
+                const HRESULT query = log ? log->GetCount(TLEF_RELATIVE_FORE, &forward) : E_NOINTERFACE;
+                Trace(L"TravelLog GetCount", query, L"before Bing repair forward=" +
+                    (query == S_OK ? std::to_wstring(forward) : Wide(L"unknown")));
+                if (query == S_OK && CanInsertTravelUrl(log, forward, false, bingUrl) && stillAtStart())
+                {
+                    CComPtr<ITravelLogEntry> inserted;
+                    const HRESULT hr = log->CreateEntry(bingUrl.c_str(),
+                        bingTitle.empty() ? bingUrl.c_str() : bingTitle.c_str(), NULL, FALSE, &inserted);
+                    Trace(L"TravelLog CreateEntry Bing", hr, L"entry_id=" + std::to_wstring(bingId));
+                }
+                Wide next;
+                const bool nativeForward = log && stillAtStart() &&
+                    RelativeTravelUrl(log, 1, next) && next == bingUrl;
+                Trace(L"TravelLog Bing next entry", nativeForward ? ERROR_SUCCESS : ERROR_NOT_FOUND,
+                    L"entry_id=" + std::to_wstring(bingId));
+                if (stillAtStart())
+                    PublishTravelCommands(commands, browser, m_hWnd, false, canGoForward_);
+            }
+            else
+                PublishTravelCommands(commands, tabBrowser_, m_hWnd, canGoBack_, canGoForward_);
         }
 #endif
         Trace(L"Jade travel committed", sequence, url);
@@ -5477,7 +6763,7 @@ void FrameControl::HandleBridge(const std::string& message)
         }
         return;
     }
-    if (event == "WINDOW" && session_->ie8_ && OwnsSession() && !child_)
+    if (event == "WINDOW" && OwnsSession() && !child_)
     {
         const std::string hex = message.substr(split + 1);
         if (hex.empty() || hex.size() > 8 || hex.find_first_not_of("0123456789ABCDEFabcdef") != hex.npos) return;
@@ -5514,8 +6800,14 @@ void FrameControl::HandleBridge(const std::string& message)
     else if (event == "IE_TRAVEL" && OwnsSession() && tabBrowser_)
     {
         CComPtr<IWebBrowser2> browser(tabBrowser_);
-        if (message == "IE_TRAVEL|BACK" && !RunBrowserCommand("GO_BACK") && !canGoBack_) browser->GoBack();
-        else if (message == "IE_TRAVEL|FORWARD" && !RunBrowserCommand("GO_FORWARD") && !canGoForward_) browser->GoForward();
+        if (message == "IE_TRAVEL|BACK")
+        {
+            if (!RunBrowserCommand("GO_BACK") && !docObjectMode_ && !canGoBack_) browser->GoBack();
+        }
+        else if (message == "IE_TRAVEL|FORWARD")
+        {
+            if (!RunBrowserCommand("GO_FORWARD") && !docObjectMode_ && !canGoForward_) browser->GoForward();
+        }
     }
     else if (event == "CAN_GO_BACK" || event == "CAN_GO_FORWARD")
     {
@@ -5596,15 +6888,39 @@ void FrameControl::HandleBridge(const std::string& message)
         if (!DecodeUtf8(payload.substr(cursor), url) || !IsFrameUrl(url)) return;
         if (sequence <= session_->lastCommitSequence_) return;
         const char kind = fields[4][0];
-        if (session_->pendingTravelSequence_ && static_cast<int>(entryId) != session_->pendingTravelEntry_ &&
+        const bool superseded = session_->pendingTravelSequence_ &&
+            static_cast<int>(entryId) != session_->pendingTravelEntry_ &&
             !(kind == 'T' && url == session_->pendingTravelUrl_) &&
-            (kind == 'T' || kind == 'N' || kind == 'S'))
-            return;
+            (kind == 'T' || kind == 'N' || kind == 'S');
+        if (SearchTravelUrl(url) || SearchTravelUrl(currentUrl_))
+        {
+            // Trace the effective IPC kind. Omit credentials, search terms and fragments.
+            const Wide path = url.substr(0, url.find_first_of(L"?#"));
+            Trace(L"Jade NAV_COMMIT", 0, L"entry_id=" + std::to_wstring(entryId) +
+                L" pending=" + std::to_wstring(session_->pendingTravelSequence_) +
+                L" kind=" + static_cast<wchar_t>(kind) + L" replace=" + (kind == 'R' ? L"1" : L"0") +
+                L" back=" + (fields[5] == "1" ? L"1" : L"0") +
+                (superseded ? L" action=ignore-superseded" : L"") +
+                L" url=" + (path.find(L'@') == Wide::npos ? path.substr(0, 256) : Wide(L"[redacted]")));
+        }
+        if (superseded) return;
         session_->lastCommitSequence_ = static_cast<unsigned>(sequence);
-        session_->canGoBack_ = fields[5] == "1";
-        session_->canGoForward_ = fields[6] == "1";
-        canGoBack_ = session_->canGoBack_;
-        canGoForward_ = session_->canGoForward_;
+        session_->lastCommitEntry_ = static_cast<int>(entryId);
+        session_->vegaBack_ = fields[5] == "1";
+        session_->vegaForward_ = fields[6] == "1";
+        canGoBack_ = session_->canGoBack_ = session_->ReportedTravel(true, static_cast<int>(entryId));
+        canGoForward_ = session_->canGoForward_ = session_->ReportedTravel(false, static_cast<int>(entryId));
+#ifndef BUILD_LEGACY_IE6
+        if (docObjectMode_)
+        {
+            const CComPtr<IWebBrowser2> browser(tabBrowser_);
+            CComQIPtr<IOleCommandTarget> commands(docInPlaceSite_);
+            if (!commands) commands = m_spClientSite.p;
+            if (!OwnsSession() || session_->lastCommitSequence_ != sequence) return;
+            PublishTravelCommands(commands, browser, m_hWnd, canGoBack_, canGoForward_);
+            if (!OwnsSession() || session_->lastCommitSequence_ != sequence) return;
+        }
+#endif
         if (kind == 'L')
         {
             session_->phase_ = TabSession::TravelPhase::Reload;
@@ -5702,9 +7018,6 @@ void FrameControl::HandleBridge(const std::string& message)
         if (session_->updates_.empty())
         {
             session_->history_[session_->current_history_index_].title = value;
-            if (session_->phase_ != TabSession::TravelPhase::Reload && !session_->reloadQuiet_ &&
-                IsWebUrl(session_->currentUrl_))
-                RecordJadeVisit(session_->currentUrl_, value);
         }
         CComQIPtr<IOleCommandTarget> commands(docInPlaceSite_);
         if (docObjectMode_ && commands)
@@ -5719,7 +7032,9 @@ void FrameControl::HandleBridge(const std::string& message)
         if (owner_) owner_->OpenPopup(ticket_, value);
     }
     else if (owner_ && OwnsSession() && event == "DOWNLOAD_DIRECT" && JadeDirectDownloadUrl(value))
-        owner_->Download(ticket_, value);
-    else if (owner_ && event == "DOWNLOAD" && IsNativeDownloadUrl(value))
-        owner_->Download(ticket_, value);
+    {
+        // Inline responses can replace the DocObject if navigated directly.
+        // Stage them in Vega so IE receives the same attachment as any other download.
+        SendCommand("SAVE_DOWNLOAD|" + EncodeUtf8(value));
+    }
 }

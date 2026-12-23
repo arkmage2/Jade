@@ -34,3 +34,9 @@ SHA256SUMS.txt
 *.log
 *.dmp
 *.pyc
+
+# Keep release artifacts and signing material out of the source export.
+/logs/
+/exchange/
+*.cab
+*.snk

@@ -18,7 +18,7 @@ def imports():
             with pefile.PE(str(path),fast_load=True) as pe:
                 assert pe.FILE_HEADER.Machine==(0x8664 if cpu=='x64' and not proxy else 0x14c)
                 checks.append(str(path)+' '+sha(path))
-        proc=subprocess.run([sys.executable,str(logs/'audit-pe-imports.py'),';'.join(map(str,dirs)),str(WORK/cpu/'JadeInstallerCA.dll')],text=True,capture_output=True)
+        proc=subprocess.run([sys.executable,str(BASE.parent/'tools/audit-pe-imports.py'),';'.join(map(str,dirs)),str(WORK/cpu/'JadeInstallerCA.dll')],text=True,capture_output=True)
         checks.append(name+' '+cpu+' '+('PARTIAL, x86 reference plus native Jade unwind imports' if proxy else 'local export reference'))
         checks.append(proc.stdout.strip())
         if proxy:
@@ -79,8 +79,8 @@ def check_acl_conditions(path,conditions,bits):
             for name,props,expected in scenarios:
                 for key in ('Installed','REMOVE','REINSTALL','UPGRADINGPRODUCTCODE','WIX_UPGRADE_DETECTED'):
                     assert m.MsiSetPropertyW(handle,key,props.get(key,''))==0
-                allowed=m.MsiEvaluateConditionW(handle,'Installed OR VersionNT < 604')
-                assert allowed==int('Installed' in props or nt<604),(nt,name,allowed)
+                # The native Gate decides whether consent is needed. No MSI upper OS bound.
+                assert m.MsiEvaluateConditionW(handle,'NOT Installed')==int(name in ('install','upgrade'))
                 assert m.MsiEvaluateConditionW(handle,conditions['JadeGate'])==int(name in ('install','upgrade','repair'))
                 for bit in bits:
                     for verb in ('Grant','UndoGrant','Revoke','UndoRevoke'):
@@ -193,8 +193,10 @@ def check_msi(arch,suffix):
     info=d.GetSummaryInformation(0)
     assert info.GetProperty(7)==(b'Intel;1033' if arch=='x86' else b'x64;1033') and info.GetProperty(14)==301
     props=dict(rows(d,'Property'))
-    assert 'JADE_ACCEPT_UNTESTED' not in props.get('SecureCustomProperties','').split(';')
-    assert ['Installed OR VersionNT < 604','Sorry, Jade does not support Windows 10 and 11'] in list(rows(d,'LaunchCondition'))
+    assert 'JADE_ACCEPT_UNTESTED' in props['SecureCustomProperties'].split(';')
+    assert 'JADE_ACCEPT_UNTESTED' not in props
+    assert all('VersionNT' not in cond or cond in ('Installed OR VersionNT64','Installed OR NOT VersionNT64')
+               for cond,_ in rows(d,'LaunchCondition'))
     for table in ('InstallUISequence','InstallExecuteSequence'):
         assert any(k=='JadeGate' and cond=='NOT Installed OR REINSTALL' for k,cond,_ in rows(d,table))
     assert props['REINSTALLMODE']=='amus' and 'REINSTALL' not in props
@@ -280,6 +282,20 @@ def check_msi(arch,suffix):
     inv=json.loads((WORK/arch/'inventory.json').read_text())
     files={r[0]:r for r in rows(d,'File')}
     comps={r[0]:r for r in rows(d,'Component')}
+    assert ex['AppSearch'] < ex['CostFinalize']
+    probes={r[0]:r[1:] for r in rows(d,'RegLocator') if r[0].startswith('JadeIEProbe')}
+    assert set(probes)=={'JadeIEProbe'+bit for bit in hosts}
+    for bit in hosts:
+        prop,probe,cid='JADE_IE_VERSION'+bit,'JadeIEProbe'+bit,'JadeRunOnce'+bit
+        assert [prop,probe] in list(rows(d,'AppSearch'))
+        assert probes[probe]==['2',r'SOFTWARE\Microsoft\Internet Explorer','Version','18' if bit=='64' else '2']
+        assert ['JadeIE7',cid] in list(rows(d,'FeatureComponents'))
+        c=comps.pop(cid)
+        assert int(c[3])==20+(256 if bit=='64' else 0)
+        assert c[4:]==[prop+' << "7."','JadeRunComplete'+bit]
+        assert sorted(r[1:5] for r in rows(d,'Registry') if r[5]==cid)==[
+            ['1',r'Software\Microsoft\Internet Explorer\Main',name,'#1']
+            for name in ('RunOnceComplete','RunOnceHasShown')]
     if arch=='x64':
         from Registration import verify_registry
         verify_registry(d,rows,comps,ex)

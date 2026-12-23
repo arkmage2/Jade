@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+[IO.Directory]::CreateDirectory((Join-Path $root 'logs')) | Out-Null
 & python "$PSScriptRoot\Build-JadeLocales.py"
 if ($LASTEXITCODE) { throw "Chromium locale extraction failed." }
 $identity = Select-String -Path "$root\chromium\src\content\shell\browser\shell_content_browser_client.cc" -Pattern 'kVegaDesktopVersion = "(\d+\.\d+\.\d+\.\d+)";'

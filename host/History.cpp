@@ -1,48 +1,44 @@
 #include "Frame.h"
 #include "JadeRuntime.inl"
 Wide JadeContainerData();
+DWORD OpenProfileHandle(const Wide& path, Handle& result, DWORD access, DWORD share,
+    DWORD disposition, DWORD flags);
 #include <DeleteBrowsingHistory.h>
 #include <urlhist.h>
 
 namespace {
-struct HistorySlot {
-    DWORD thread = 0;
-    IDispatch* desktop = nullptr;
-    IUrlHistoryStg2* local = nullptr;
-    bool denied = false;
-    Wide lastUrl;
-    Wide lastTitle;
-};
-
-HistorySlot* HistorySlotForThisThread()
-{
-    static HistorySlot slots[8];
-    const DWORD thread = GetCurrentThreadId();
-    HistorySlot* freeSlot = nullptr;
-    for (HistorySlot& slot : slots)
-    {
-        if (slot.thread == thread) return &slot;
-        if (!slot.thread && !freeSlot) freeSlot = &slot;
-    }
-    if (!freeSlot) return nullptr;
-    freeSlot->thread = thread;
-    return freeSlot;
-}
-
-bool HistoryDenied(HRESULT hr)
-{
-    return hr == E_ACCESSDENIED || hr == HRESULT_FROM_WIN32(ERROR_ACCESS_DENIED) ||
-        hr == HRESULT_FROM_WIN32(ERROR_CANCELLED);
-}
-
 bool HistoryDisconnected(HRESULT hr)
 {
     return hr == RPC_E_SERVER_DIED || hr == RPC_E_DISCONNECTED ||
         hr == CO_E_OBJNOTCONNECTED || hr == HRESULT_FROM_WIN32(RPC_S_SERVER_UNAVAILABLE);
 }
+
+// A recycled thread id is not an STA identity. Bind in the calling apartment.
+HRESULT InvokeDesktop(DISPID method, DISPPARAMS& params)
+{
+    static const CLSID desktop = {0x17f89288,0x2976,0x49f2,{0xad,0x27,0x03,0x66,0xe3,0xcd,0x35,0x73}};
+    HRESULT hr = E_FAIL;
+    for (int attempt = 0; attempt != 2; ++attempt)
+    {
+        CComPtr<IDispatch> server;
+        hr = server.CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER);
+        Trace(L"Jade history broker", hr);
+        if (FAILED(hr)) break;
+        hr = server->Invoke(method, IID_NULL, LOCALE_INVARIANT,
+            DISPATCH_METHOD, &params, NULL, NULL, NULL);
+        if (!HistoryDisconnected(hr)) break;
+    }
+    return hr;
+}
 }
 
-void RecordJadeVisit(const Wide& url, const Wide& title)
+HRESULT PrepareDesktopProfile()
+{
+    DISPPARAMS empty = {};
+    return InvokeDesktop(7, empty);
+}
+
+void RecordJadeVisit(const Wide& url, const Wide& title, bool titleOnly)
 {
     if (!IsWebUrl(url) || url.size() > 4096 || title.size() > 1024) return;
     HMODULE frame = GetModuleHandleW(L"ieframe.dll");
@@ -53,145 +49,50 @@ void RecordJadeVisit(const Wide& url, const Wide& title)
     const auto host = url.substr(url.find(L"://") + 3);
     if (host.compare(0,4,L"127.") == 0 || host.compare(0,5,L"[::1]") == 0 ||
         host.find(L'@') < host.find_first_of(L"/?#")) return;
-    HistorySlot* slot = HistorySlotForThisThread();
-    if (!slot)
-    {
-        Trace(L"Jade history AddUrl", static_cast<DWORD>(E_OUTOFMEMORY), url);
-        return;
-    }
-    if (slot->denied)
-    {
-        Trace(L"Jade history AddUrl", static_cast<DWORD>(E_ACCESSDENIED), url);
-        return;
-    }
-    if (url == slot->lastUrl && (title.empty() || title == slot->lastTitle))
-    {
-        Trace(L"Jade history coalesced", 0, url);
-        return;
-    }
-    const bool titleOnly = url == slot->lastUrl;
+    if (!_wcsnicmp(host.c_str(), L"localhost", 9) &&
+        (host.size() == 9 || host.find_first_of(L":/?#", 9) == 9)) return;
+    Wide caption = title;
+    for (auto& ch : caption) if (ch < 32) ch = L' ';
+    const auto first = caption.find_first_not_of(L' ');
+    if (first == Wide::npos) caption.clear();
+    else caption = caption.substr(first, caption.find_last_not_of(L' ') - first + 1);
     const DWORD flags = titleOnly ? ADDURL_ADDTOCACHE : ADDURL_ADDTOHISTORYANDCACHE;
     const bool broker = IsLowIntegrity() || JadeOS().container;
     HRESULT hr = E_FAIL;
     if (broker)
     {
-        static const CLSID desktop = {0x17f89288,0x2976,0x49f2,{0xad,0x27,0x03,0x66,0xe3,0xcd,0x35,0x73}};
-        const auto connect = [&]() -> HRESULT {
-            IDispatch* created = nullptr;
-            const HRESULT createdHr = CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER,
-                IID_IDispatch, reinterpret_cast<void**>(&created));
-            Trace(L"Jade history broker", createdHr, url);
-            if (HistoryDenied(createdHr)) slot->denied = true;
-            if (FAILED(createdHr)) return createdHr;
-            slot->desktop = created;
-            return S_OK;
-        };
-        const auto invoke = [&]() -> HRESULT {
-            CComVariant args[2];
-            args[0] = title.c_str();
-            args[1] = url.c_str();
-            DISPPARAMS params = { args, NULL, 2, 0 };
-            const HRESULT invoked = slot->desktop->Invoke(1, IID_NULL, LOCALE_INVARIANT,
-                DISPATCH_METHOD, &params, NULL, NULL, NULL);
-            Trace(L"Jade history AddUrl", invoked, url);
-            return invoked;
-        };
-        if (!slot->desktop && !slot->denied) hr = connect();
-        if (slot->desktop)
-        {
-            hr = invoke();
-            if (HistoryDisconnected(hr) && !slot->denied)
-            {
-                slot->desktop->Release();
-                slot->desktop = nullptr;
-                hr = connect();
-                if (SUCCEEDED(hr) && slot->desktop) hr = invoke();
-            }
-        }
+        CComVariant args[2];
+        args[0] = caption.c_str();
+        args[1] = url.c_str();
+        DISPPARAMS params = { args, NULL, 2, 0 };
+        hr = InvokeDesktop(1, params);
     }
     else
     {
-        const auto connect = [&]() -> HRESULT {
-            IUrlHistoryStg2* created = nullptr;
-            const HRESULT createdHr = CoCreateInstance(CLSID_CUrlHistory, NULL,
-                CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&created));
-            Trace(L"Jade history broker", createdHr, url);
-            if (HistoryDenied(createdHr)) slot->denied = true;
-            if (FAILED(createdHr)) return createdHr;
-            slot->local = created;
-            return S_OK;
-        };
-        if (!slot->local && !slot->denied) hr = connect();
-        if (slot->local)
-        {
-            hr = slot->local->AddUrl(url.c_str(), title.empty() ? NULL : title.c_str(), flags);
-            Trace(L"Jade history AddUrl", hr, url);
-            if (HistoryDisconnected(hr) && !slot->denied)
-            {
-                slot->local->Release();
-                slot->local = nullptr;
-                hr = connect();
-                if (SUCCEEDED(hr) && slot->local)
-                {
-                    hr = slot->local->AddUrl(url.c_str(), title.empty() ? NULL : title.c_str(), flags);
-                    Trace(L"Jade history AddUrl", hr, url);
-                }
-            }
-        }
+        CComPtr<IUrlHistoryStg2> history;
+        hr = history.CoCreateInstance(CLSID_CUrlHistory, NULL, CLSCTX_INPROC_SERVER);
+        if (SUCCEEDED(hr))
+            hr = history->AddUrl(url.c_str(), caption.empty() ? NULL : caption.c_str(), flags);
     }
-    if (SUCCEEDED(hr))
-    {
-        slot->lastUrl = url;
-        slot->lastTitle = title;
-    }
+    Trace(titleOnly ? L"Jade history title" : L"Jade history AddUrl", hr, url);
 }
 
 namespace {
-// DISPID 6 on the desktop broker. 1 is AddVisit; 2-5 belong to the printer.
 HRESULT InvokeHistoryPane(HWND frame)
 {
-    HistorySlot* slot = HistorySlotForThisThread();
-    if (!slot) return E_OUTOFMEMORY;
-    // A cached AddUrl denial must not disable explicit UI requests.
-    // COM activation and the broker still enforce caller access on each attempt.
-    static const CLSID desktop = {0x17f89288,0x2976,0x49f2,{0xad,0x27,0x03,0x66,0xe3,0xcd,0x35,0x73}};
-    const auto connect = [&]() -> HRESULT {
-        IDispatch* created = nullptr;
-        const HRESULT createdHr = CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER,
-            IID_IDispatch, reinterpret_cast<void**>(&created));
-        Trace(L"Jade history broker", createdHr);
-        if (FAILED(createdHr)) return createdHr;
-        slot->desktop = created;
-        return S_OK;
-    };
-    const auto invoke = [&]() -> HRESULT {
-        // BSTR matches AddVisit. A typeless IDispatch does not reliably marshal VT_UI8.
-        wchar_t text[32] = {};
-        unsigned __int64 value = reinterpret_cast<uintptr_t>(frame);
-        wchar_t* digits = text + 31;
-        *digits = 0;
-        do {
-            *--digits = static_cast<wchar_t>(L'0' + static_cast<wchar_t>(value % 10));
-            value /= 10;
-        } while (value && digits > text);
-        CComVariant arg(digits);
-        DISPPARAMS params = { &arg, NULL, 1, 0 };
-        const HRESULT invoked = slot->desktop->Invoke(6, IID_NULL, LOCALE_INVARIANT,
-            DISPATCH_METHOD, &params, NULL, NULL, NULL);
-        Trace(L"Jade history pane", invoked);
-        return invoked;
-    };
-    HRESULT hr = S_OK;
-    if (!slot->desktop) hr = connect();
-    if (!slot->desktop) return FAILED(hr) ? hr : E_FAIL;
-    hr = invoke();
-    if (HistoryDisconnected(hr))
-    {
-        slot->desktop->Release();
-        slot->desktop = nullptr;
-        hr = connect();
-        if (SUCCEEDED(hr) && slot->desktop) hr = invoke();
-    }
+    // BSTR matches AddVisit. A typeless IDispatch does not reliably marshal VT_UI8.
+    wchar_t text[32] = {};
+    unsigned __int64 value = reinterpret_cast<uintptr_t>(frame);
+    wchar_t* digits = text + 31;
+    *digits = 0;
+    do {
+        *--digits = static_cast<wchar_t>(L'0' + static_cast<wchar_t>(value % 10));
+        value /= 10;
+    } while (value && digits > text);
+    CComVariant arg(digits);
+    DISPPARAMS params = { &arg, NULL, 1, 0 };
+    const HRESULT hr = InvokeDesktop(6, params);
+    Trace(L"Jade history pane", hr);
     return hr;
 }
 }
@@ -207,6 +108,26 @@ HRESULT ShowJadeHistory(IWebBrowser2* browser, HWND view)
         frame = ::GetAncestor(reinterpret_cast<HWND>(handle), GA_ROOT);
     }
     if (!frame) return HRESULT_FROM_WIN32(ERROR_INVALID_WINDOW_HANDLE);
+    // Prefer this tab to the first ShellWindows item sharing its IEFrame.
+    CComPtr<IWebBrowser2> active(browser);
+    CComQIPtr<IServiceProvider> services(browser);
+    CComPtr<IWebBrowser2> top;
+    if (services && SUCCEEDED(services->QueryService(SID_STopLevelBrowser,
+            IID_PPV_ARGS(&top))) && top)
+        active = top;
+    SHANDLE_PTR hwnd = 0;
+    if (active && SUCCEEDED(active->get_HWND(&hwnd)) && hwnd &&
+        ::GetAncestor(reinterpret_cast<HWND>(hwnd), GA_ROOT) == frame)
+    {
+        CComVariant band(L"{EFA24E62-B078-11D0-89E4-00C04FC9E26E}");
+        CComVariant show;
+        show.vt = VT_BOOL;
+        show.boolVal = VARIANT_TRUE;
+        CComVariant size;
+        const HRESULT hr = active->ShowBrowserBar(&band, &show, &size);
+        Trace(L"Jade active tab History", hr);
+        if (hr == S_OK) return hr;
+    }
     return InvokeHistoryPane(frame);
 }
 #include <shlobj.h>
@@ -226,9 +147,9 @@ namespace
     // Refuse junctions and symlinks even when called by a higher-IL process.
     DWORD Pin(const Wide& path, Handle& h)
     {
-        h.reset(CreateFileW(path.c_str(), FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES, FILE_SHARE_READ, NULL,
-            OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, NULL));
-        if (!h.valid()) return GetLastError();
+        const DWORD error = OpenProfileHandle(path, h, FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES,
+            FILE_SHARE_READ, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT);
+        if (error) return error;
         BY_HANDLE_FILE_INFORMATION info = {};
         if (!GetFileInformationByHandle(h.get(), &info)) return GetLastError();
         if (!(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
@@ -391,10 +312,10 @@ namespace
         Handle parent;
         DWORD err = Pin(root, parent);
         if (err) return Missing(err) ? ERROR_SUCCESS : err;
-        return Enumerate(root + L"\\UserData*", [&](const WIN32_FIND_DATAW& entry) -> DWORD {
+        return Enumerate(root + L"\\User*", [&](const WIN32_FIND_DATAW& entry) -> DWORD {
             const Wide name(entry.cFileName);
             if (!(entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) return ERROR_SUCCESS;
-            if (_wcsicmp(name.c_str(), L"UserData") &&
+            if (_wcsicmp(name.c_str(), L"User Data") && _wcsicmp(name.c_str(), L"UserData") &&
                 (_wcsnicmp(name.c_str(), L"UserData-", 9) || name.size() <= 9)) return ERROR_SUCCESS;
             return QueueRequest(root + L"\\" + name, flags);
         });
@@ -428,10 +349,16 @@ HRESULT ClearJadeBrowsingHistory(DWORD flags)
     if (!flags) return result;
     if (JadeOS().container)
     {
+        wchar_t local[MAX_PATH] = {};
+        const HRESULT hr = SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, local);
+        if (FAILED(hr)) return hr;
+        const Wide profile = Wide(L"\\\\?\\") + local + L"\\Jade\\User Data";
+        DWORD err = QueueRequest(profile, flags);
+        if (err && !Missing(err)) return HRESULT_FROM_WIN32(err);
         const Wide folder = JadeContainerData();
-        if (folder.empty()) return E_ACCESSDENIED;
-        const DWORD err = RequestRoot(L"\\\\?\\" + folder + L"\\Jade", flags);
-        return err ? HRESULT_FROM_WIN32(err) : result;
+        if (!folder.empty())
+            err = RequestRoot(L"\\\\?\\" + folder + L"\\Jade", flags);
+        return err && !Missing(err) ? HRESULT_FROM_WIN32(err) : result;
     }
     std::vector<Wide> folders;
     const Wide low = LocalLow();

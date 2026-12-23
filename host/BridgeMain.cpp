@@ -77,8 +77,15 @@ namespace
         const UINT n = GetSystemDirectoryW(system, MAX_PATH);
         if (!n || n >= MAX_PATH) return 0;
         const std::wstring prefix = std::wstring(system) + L"\\";
-        if (LOBYTE(LOWORD(GetVersion())) < 6)
+        const auto& os = JadeOS();
+
+        // Vista's native DXGI implementation lacks IDXGIDevice2,
+        // required by ANGLE for cross-process HWND presentation.
+        if (LOBYTE(LOWORD(GetVersion())) < 6 ||
+            (os.major == 6 && os.minor == 0))
+        {
             return ProbeOpenGL(prefix) ? 21 : 0;
+        }
         const std::wstring engine = FindJadeShell(ExecutableDirectory(NULL));
         const std::wstring local = engine.substr(0, engine.find_last_of(L"\\/") + 1);
         // Probe the same optional pair that the engine loader will see.

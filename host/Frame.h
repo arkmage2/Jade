@@ -321,6 +321,7 @@ public:
 
     STDMETHOD(TranslateAccelerator)(MSG* message);
     STDMETHOD(OnDocWindowActivate)(BOOL active) override;
+    STDMETHOD(OnFrameWindowActivate)(BOOL active) override;
     STDMETHOD(QueryStatus)(const GUID* group, ULONG count, OLECMD commands[], OLECMDTEXT* text);
     STDMETHOD(Exec)(const GUID* group, DWORD command, DWORD options, VARIANT* input, VARIANT* output);
     STDMETHOD(DoVerb)(LONG verb, LPMSG msg, IOleClientSite* activeSite, LONG index, HWND parent, LPCRECT posRect);
@@ -431,7 +432,7 @@ private:
     bool RelayInputActive() const;
     void NotifyRelayFocus(bool focused, HWND other);
     HRESULT RelayAccelerator(const MSG& message);
-    void FocusBrowser();
+    void FocusBrowser(WPARAM request);
     void RefreshBrowserChrome();
 #ifndef BUILD_LEGACY_IE6
     CComPtr<IHTMLDocument2> HistoryDocument() const;

@@ -3,7 +3,7 @@ import re, uuid, xml.etree.ElementTree as ET, json
 from collections import defaultdict
 from xml.sax.saxutils import quoteattr
 import concurrent.futures
-VERSION=os.environ.get('JADE_MSI_VERSION','1.0.5')
+VERSION=os.environ.get('JADE_MSI_VERSION','1.0.24')
 NS=uuid.UUID('c6026fdd-30c9-4ad0-9637-03f1e20e0702')
 WIXNS='http://schemas.microsoft.com/wix/2006/wi'
 def license_rtf():

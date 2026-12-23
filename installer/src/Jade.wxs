@@ -18,6 +18,16 @@
       <?define Native = "CA32" ?>
       <?define Agreement = "LicenseAgreementDlg" ?>
     <?endif?>
+    <Property Id="JADE_IE_VERSION32">
+      <RegistrySearch Id="JadeIEProbe32" Root="HKLM" Key="SOFTWARE\Microsoft\Internet Explorer"
+                      Name="Version" Type="raw" Win64="no"/>
+    </Property>
+    <?if $(var.Arch) = x64 ?>
+    <Property Id="JADE_IE_VERSION64">
+      <RegistrySearch Id="JadeIEProbe64" Root="HKLM" Key="SOFTWARE\Microsoft\Internet Explorer"
+                      Name="Version" Type="raw" Win64="yes"/>
+    </Property>
+    <?endif?>
     <Property Id="JADE_DEFAULT" Secure="yes"/>
     <Property Id="JADE_SEARCH_GOOGLE" Secure="yes"/>
     <Property Id="JADE_SEARCH_DUCK" Secure="yes"/>
@@ -31,7 +41,8 @@
     <Property Id="PickDUCK" Value="1"/>
     <Property Id="DefaultPick" Value="KEEP"/>
     <Property Id="SOURCELIST" Secure="yes"/>
-    <Condition Message="Sorry, Jade does not support Windows 10 and 11">Installed OR VersionNT &lt; 604</Condition>
+    <Property Id="JADE_ACCEPT_UNTESTED" Secure="yes"/>
+    <Property Id="JADE_ESC_ADVISED" Secure="yes"/>
     <Property Id="JADE_TRUST" Secure="yes"/>
     <Property Id="JADE_CLOSE_APPS" Secure="yes"/>
     <!-- Registration verifies the exact signed host, even for equal file versions. -->
@@ -53,6 +64,32 @@
       </Directory>
       <?endif?>
     </Directory>
+    <DirectoryRef Id="TARGETDIR">
+      <Component Id="JadeRunOnce32" Guid="82D67571-7969-49C0-B4C8-04A78662DFAA" Win64="no" Permanent="yes">
+        <Condition>JADE_IE_VERSION32 &lt;&lt; "7."</Condition>
+        <RegistryKey Root="HKCU" Key="Software\Microsoft\Internet Explorer\Main">
+          <RegistryValue Id="JadeRunComplete32" Name="RunOnceComplete" Type="integer" Value="1" KeyPath="yes"/>
+          <RegistryValue Id="JadeRunShown32" Name="RunOnceHasShown" Type="integer" Value="1"/>
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+    <?if $(var.Arch) = x64 ?>
+    <DirectoryRef Id="TARGETDIR">
+      <Component Id="JadeRunOnce64" Guid="D799410C-2AF4-4B0A-B179-4B86C423ACA6" Win64="yes" Permanent="yes">
+        <Condition>JADE_IE_VERSION64 &lt;&lt; "7."</Condition>
+        <RegistryKey Root="HKCU" Key="Software\Microsoft\Internet Explorer\Main">
+          <RegistryValue Id="JadeRunComplete64" Name="RunOnceComplete" Type="integer" Value="1" KeyPath="yes"/>
+          <RegistryValue Id="JadeRunShown64" Name="RunOnceHasShown" Type="integer" Value="1"/>
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+    <?endif?>
+    <Feature Id="JadeIE7" Title="IE7 RunOnce" Level="1" Display="hidden" Absent="disallow">
+      <ComponentRef Id="JadeRunOnce32"/>
+      <?if $(var.Arch) = x64 ?>
+      <ComponentRef Id="JadeRunOnce64"/>
+      <?endif?>
+    </Feature>
     <?include Payload.wxi ?>
     <Binary Id="$(var.Native)" SourceFile="work\$(var.Arch)\JadeInstallerCA.dll"/>
     <CustomAction Id="JadeStageSource" BinaryKey="$(var.Native)" DllEntry="StageSource" Execute="firstSequence" Return="check"/>

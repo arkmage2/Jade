@@ -134,12 +134,12 @@ int processes(Mode mode) {
     return count;
 }
 }
-constexpr bool unsupportedWindows(int nt, DWORD major) {
+constexpr bool warnWindows(int nt, DWORD major) {
     return nt >= 604 || major >= 10;
 }
-static_assert(!unsupportedWindows(601,6) && !unsupportedWindows(602,6) &&
-              !unsupportedWindows(603,6) && unsupportedWindows(604,6) &&
-              unsupportedWindows(603,10) && unsupportedWindows(1000,10), "Windows gate");
+static_assert(!warnWindows(601,6) && !warnWindows(602,6) &&
+              !warnWindows(603,6) && warnWindows(604,6) &&
+              warnWindows(603,10) && warnWindows(1000,10), "Windows gate");
 namespace {
 struct SearchProvider {
     const wchar_t *code, *id, *name, *url, *icon, *suggest;
@@ -252,9 +252,29 @@ ACTION(StageSource) {
     } else detail(h,L"Local MSI fallback added to SOURCELIST",0);
     return ERROR_SUCCESS;
 }
+bool escEnabled(const wchar_t* component) {
+    wchar_t path[160];
+    if (FAILED(StringCchPrintfW(path,ARRAYSIZE(path),
+        L"SOFTWARE\\Microsoft\\Active Setup\\Installed Components\\%s",component))) return false;
+    HKEY key=NULL;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,path,0,KEY_QUERY_VALUE,&key)!=ERROR_SUCCESS) return false;
+    DWORD value=0,type=0,size=sizeof(value);
+    const LONG rc=RegQueryValueExW(key,L"IsInstalled",NULL,&type,reinterpret_cast<BYTE*>(&value),&size);
+    RegCloseKey(key);
+    return rc==ERROR_SUCCESS && type==REG_DWORD && size==sizeof(value) && value==1;
+}
 ACTION(Gate) {
     OSVERSIONINFOEXW os={};os.dwOSVersionInfoSize=sizeof(os);
     if (!GetVersionExW(reinterpret_cast<OSVERSIONINFOW*>(&os))) return failed;
+    if (os.wProductType!=VER_NT_WORKSTATION && interactive(h) &&
+        number(h,L"JADE_ESC_ADVISED")!=1 &&
+        (escEnabled(L"{A509B1A7-37EF-4b3f-8CFC-4F3A74704073}") ||
+         escEnabled(L"{A509B1A8-37EF-4b3f-8CFC-4F3A74704073}"))) {
+        MessageBoxW(NULL,L"Internet Explorer Enhanced Security Configuration is enabled. "
+            L"Disable IE Enhanced Security Configuration in Server Manager or Control Panel "
+            L"so Jade can work properly.",L"Jade Setup",MB_OK|MB_ICONWARNING);
+        MsiSetPropertyW(h,L"JADE_ESC_ADVISED",L"1");
+    }
     const int nt=number(h,L"VersionNT"),ie=ieMajor();
     // MSI can report 6.3 on Windows 10/11, even for an elevated install.
     OSVERSIONINFOW exact={};
@@ -262,9 +282,20 @@ ACTION(Gate) {
     typedef LONG (WINAPI* QueryVersion)(OSVERSIONINFOW*);
     const auto query=reinterpret_cast<QueryVersion>(GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlGetVersion"));
     const bool known=query && !query(&exact);
-    if (unsupportedWindows(nt, known ? exact.dwMajorVersion : os.dwMajorVersion) ||
-        (!known && os.dwBuildNumber >= 10240))
-        return reject(h,L"Sorry, Jade does not support Windows 10 and 11");
+    if (warnWindows(nt, known ? exact.dwMajorVersion : os.dwMajorVersion) ||
+        (!known && os.dwBuildNumber >= 10240)) {
+        wchar_t installed[64],accepted[16];
+        if (!get(h,L"Installed",installed,ARRAYSIZE(installed))) return failed;
+        if (!installed[0] && (!get(h,L"JADE_ACCEPT_UNTESTED",accepted,ARRAYSIZE(accepted)) ||
+                              lstrcmpW(accepted,L"1")!=0)) {
+            if (!ask(h,L"Windows 10 and 11 are not actively developed or tested due to their specifics "
+                       L"and the different role of Internet Explorer on these systems. Some features may not work properly.\n\n"
+                       L"Continue anyway?"))
+                return ERROR_INSTALL_USEREXIT;
+            // Carry consent from the UI to the elevated execute sequence.
+            if (MsiSetPropertyW(h,L"JADE_ACCEPT_UNTESTED",L"1")) return failed;
+        }
+    }
     if (nt<501 || (nt==501 && (os.dwBuildNumber<2600 || os.wServicePackMajor<3)))
         return reject(h,L"Sorry, Jade requires at least XP with Service Pack 3. Support for your version coming soon.");
     if (nt==502 && (os.dwBuildNumber<3790 || os.wServicePackMajor<2))

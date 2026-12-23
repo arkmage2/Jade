@@ -541,8 +541,21 @@ void FrameControl::ShowBrowserMenu(const std::vector<std::string>& fields)
     }
     const HWND frame = ::GetAncestor(m_hWnd, GA_ROOT);
     if (frame) ::SetForegroundWindow(frame);
-    const UINT command = ::TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON,
-                                             x, y, m_hWnd, NULL);
+    // Give the modal menu loop the keyboard queue that receives Escape.
+    const HWND owner = m_hWnd;
+    GUITHREADINFO input = {sizeof(input)};
+    const bool pageFocused = child_ && ::GetGUIThreadInfo(0, &input) &&
+        (input.hwndFocus == child_ || ::IsChild(child_, input.hwndFocus));
+    const bool tracking = ::SetPropW(owner, L"Jade.PageMenu", menu) != FALSE;
+    if (tracking && pageFocused) ::SetFocus(owner);
+    const UINT command = ::IsWindow(owner) ? ::TrackPopupMenuEx(menu,
+        TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, x, y, owner, NULL) : 0;
+    if (tracking && ::GetPropW(owner, L"Jade.PageMenu") == menu)
+    {
+        ::RemovePropW(owner, L"Jade.PageMenu");
+        if (pageFocused && ::GetFocus() == owner && OwnsSession())
+            ::PostMessageW(owner, WM_APP + 37, 1, 0); // guarded automatic restore
+    }
     ::DestroyMenu(menu);
     if (!m_hWnd) return;
     ::PostMessageW(m_hWnd, WM_NULL, 0, 0);

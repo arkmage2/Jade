@@ -1,6 +1,7 @@
 #include "Frame.h"
 #include "JadeRuntime.inl"
 #include <shlwapi.h>
+#include <shlobj.h>
 #include <aclapi.h>
 #include <sddl.h>
 
@@ -58,69 +59,197 @@ Wide JadeContainerData()
     return result;
 }
 
+// Capture the original error before closing a previous handle or logging.
+DWORD OpenProfileHandle(const Wide& path, Handle& result, DWORD access, DWORD share,
+    DWORD disposition, DWORD flags)
+{
+    HANDLE file = CreateFileW(path.c_str(), access, share, NULL, disposition, flags, NULL);
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        const DWORD error = GetLastError();
+        if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+        {
+            wchar_t args[160];
+            swprintf_s(args, _countof(args),
+                L"dwDesiredAccess=0x%08lX dwShareMode=0x%08lX dwCreationDisposition=%lu flags=0x%08lX ",
+                access, share, disposition, flags);
+            Trace(L"Jade profile CreateFileW", error, args + path);
+        }
+        return error;
+    }
+    result.reset(file);
+    return ERROR_SUCCESS;
+}
+
+// Get the normalized path of the object that the filesystem actually opened.
+DWORD CheckProfileHandlePath(HANDLE file, const Wide& requested, const wchar_t* event, bool required)
+{
+    typedef DWORD (WINAPI* FinalPath)(HANDLE, LPWSTR, DWORD, DWORD);
+    const auto getPath = reinterpret_cast<FinalPath>(
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetFinalPathNameByHandleW"));
+    if (!getPath)
+    {
+        if (required) Trace(event, ERROR_PROC_NOT_FOUND, requested);
+        return required ? ERROR_PROC_NOT_FOUND : ERROR_SUCCESS;
+    }
+
+    wchar_t buffer[MAX_PATH];
+    DWORD length = getPath(file, buffer, _countof(buffer), 0);
+    DWORD error = length ? ERROR_INSUFFICIENT_BUFFER : GetLastError();
+    Wide actual;
+    if (length && length < _countof(buffer))
+        actual.assign(buffer, length);
+    else if (length && length <= 32768)
+    {
+        std::vector<wchar_t> extended(length);
+        length = getPath(file, extended.data(), static_cast<DWORD>(extended.size()), 0);
+        error = length ? ERROR_INSUFFICIENT_BUFFER : GetLastError();
+        if (length && length < extended.size()) actual.assign(extended.data(), length);
+    }
+    if (actual.empty())
+    {
+        Trace(event, error, requested);
+        return required ? error : ERROR_SUCCESS;
+    }
+
+    const wchar_t virtualized[] = L"\\Virtualized\\";
+    for (size_t separator = actual.find(L'\\'); separator != Wide::npos;
+        separator = actual.find(L'\\', separator + 1))
+    {
+        if (!_wcsnicmp(actual.c_str() + separator, virtualized, _countof(virtualized) - 1))
+        {
+            Trace(event, ERROR_BAD_PATHNAME, actual);
+            return ERROR_BAD_PATHNAME;
+        }
+    }
+    Trace(event, ERROR_SUCCESS, actual);
+    return ERROR_SUCCESS;
+}
+
 // Hold the directory without FILE_SHARE_DELETE while resolving the next
 // component. Only application-owned profile directories are passed here.
-DWORD OpenProfileDirectory(const Wide& path, Handle& directory)
+DWORD OpenProfileDirectory(const Wide& path, Handle& directory, bool parent,
+    bool openOnly, bool legacy)
 {
     directory.reset();
+    const auto fail = [&](const wchar_t* operation, DWORD error) -> DWORD {
+        Trace(operation, error, path);
+        return error;
+    };
     OSVERSIONINFOW os = {sizeof(os)};
-    if (!GetVersionExW(&os)) return GetLastError();
+    if (!GetVersionExW(&os)) return fail(L"Jade profile OS version", GetLastError());
     const bool mandatoryIntegrity = os.dwMajorVersion >= 6;
     SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, FALSE};
     LocalSecurityBuffer desired, sidText, packageText;
-    if (!JadeOS().identityKnown) return ERROR_ACCESS_DENIED;
+    typedef BOOL (WINAPI* FromSddl)(LPCWSTR, DWORD, PSECURITY_DESCRIPTOR*, PULONG);
+    FromSddl convert = NULL;
+    Wide daclSddl;
+    if (!JadeOS().identityKnown) return fail(L"Jade profile identity", ERROR_ACCESS_DENIED);
+    const DWORD flags = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT;
+    const DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE;
     PSID package = JadeOS().sid();
+    const bool restricted = mandatoryIntegrity && (package || IsLowIntegrity());
+    const auto pin = [&](DWORD rights) -> DWORD {
+        const DWORD error = OpenProfileHandle(path, directory, rights, share, OPEN_EXISTING, flags);
+        if (error) return error;
+        const DWORD pathError = CheckProfileHandlePath(directory.get(), path,
+            parent ? L"Jade profile parent final path" : L"Jade profile leaf final path", restricted || openOnly);
+        if (pathError) return pathError;
+        BY_HANDLE_FILE_INFORMATION info = {};
+        if (!GetFileInformationByHandle(directory.get(), &info)) return GetLastError();
+        if (!(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
+            (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) return ERROR_DIRECTORY;
+        return ERROR_SUCCESS;
+    };
+    const wchar_t* pinStep = parent ? L"Jade profile parent open" : L"Jade profile leaf open";
+    bool existingPin = false;
+    if (openOnly || restricted)
+    {
+        // The lock file open is the write check. Keep read-only directory pins
+        // compatible with the FILE_SHARE_READ pins used by history cleanup.
+        const DWORD err = pin(parent ? 0 :
+            FILE_READ_ATTRIBUTES | FILE_LIST_DIRECTORY | FILE_TRAVERSE | READ_CONTROL);
+        if (!err)
+        {
+            if (parent) return ERROR_SUCCESS;
+            existingPin = true;
+        }
+        else
+        {
+            if (openOnly || (err != ERROR_FILE_NOT_FOUND && err != ERROR_PATH_NOT_FOUND &&
+                err != ERROR_ACCESS_DENIED)) return fail(pinStep, err);
+            directory.reset();
+        }
+    }
     const DWORD modify = FILE_GENERIC_READ | FILE_GENERIC_WRITE | FILE_GENERIC_EXECUTE | DELETE;
     std::vector<BYTE> userInfo;
     PSID user = NULL;
     PACL lowLabel = NULL;
-    if (mandatoryIntegrity)
+    // The Jade parent uses inherited security. Only User Data needs SDDL.
+    if (mandatoryIntegrity && !(legacy && parent))
     {
         HMODULE advapi = GetModuleHandleW(L"advapi32.dll");
         typedef BOOL (WINAPI* ToSddlSid)(PSID, LPWSTR*);
-        typedef BOOL (WINAPI* FromSddl)(LPCWSTR, DWORD, PSECURITY_DESCRIPTOR*, PULONG);
         const ToSddlSid toSid = reinterpret_cast<ToSddlSid>(
             GetProcAddress(advapi, "ConvertSidToStringSidW"));
-        const FromSddl convert = reinterpret_cast<FromSddl>(
+        convert = reinterpret_cast<FromSddl>(
             GetProcAddress(advapi, "ConvertStringSecurityDescriptorToSecurityDescriptorW"));
-        if (!toSid || !convert) return ERROR_PROC_NOT_FOUND;
+        if (!toSid || !convert) return fail(L"Jade profile ACL APIs", ERROR_PROC_NOT_FOUND);
         HANDLE raw = NULL;
-        if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &raw)) return GetLastError();
+        if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &raw))
+            return fail(L"Jade profile OpenProcessToken", GetLastError());
         Handle token(raw);
         DWORD bytes = 0;
         GetTokenInformation(token.get(), TokenUser, NULL, 0, &bytes);
-        if (!bytes) return GetLastError();
+        if (!bytes) return fail(L"Jade profile GetTokenInformation", GetLastError());
         userInfo.resize(bytes);
         if (!GetTokenInformation(token.get(), TokenUser, &userInfo[0], bytes, &bytes))
-            return GetLastError();
+            return fail(L"Jade profile GetTokenInformation", GetLastError());
         user = reinterpret_cast<TOKEN_USER*>(&userInfo[0])->User.Sid;
-        if (!toSid(user, reinterpret_cast<LPWSTR*>(&sidText.p))) return GetLastError();
+        if (!toSid(user, reinterpret_cast<LPWSTR*>(&sidText.p)))
+            return fail(L"Jade profile user SID", GetLastError());
         Wide sddl = Wide(L"D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;") +
             static_cast<LPCWSTR>(sidText.p) + L")";
         if (package)
         {
-            if (!toSid(package, reinterpret_cast<LPWSTR*>(&packageText.p))) return GetLastError();
+            if (!toSid(package, reinterpret_cast<LPWSTR*>(&packageText.p)))
+                return fail(L"Jade profile package SID", GetLastError());
             sddl += Wide(L"(A;OICI;0x1301bf;;;") + static_cast<LPCWSTR>(packageText.p) + L")";
         }
+        daclSddl = sddl;
         sddl += L"S:(ML;OICI;NW;;;LW)";
-        if (!convert(sddl.c_str(), 1, &desired.p, NULL)) return GetLastError();
+        if (!convert(sddl.c_str(), 1, &desired.p, NULL))
+            return fail(L"Jade profile SDDL", GetLastError());
         BOOL present = FALSE, defaulted = FALSE;
-        if (!GetSecurityDescriptorSacl(desired.p, &present, &lowLabel, &defaulted) ||
-            !present || !lowLabel) return ERROR_INVALID_SECURITY_DESCR;
+        if (!GetSecurityDescriptorSacl(desired.p, &present, &lowLabel, &defaulted))
+            return fail(L"Jade profile GetSecurityDescriptorSacl", GetLastError());
+        if (!present || !lowLabel) return fail(L"Jade profile label", ERROR_INVALID_SECURITY_DESCR);
         sa.lpSecurityDescriptor = desired.p;
     }
-    const bool created = CreateDirectoryW(path.c_str(), mandatoryIntegrity ? &sa : NULL) != FALSE;
-    if (!created && GetLastError() != ERROR_ALREADY_EXISTS) return GetLastError();
-    const DWORD flags = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT;
-    const DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE;
-    directory.reset(CreateFileW(path.c_str(), FILE_READ_ATTRIBUTES | (mandatoryIntegrity ? READ_CONTROL : 0),
-        share, NULL, OPEN_EXISTING, flags, NULL));
-    if (!directory.valid()) return GetLastError();
-    BY_HANDLE_FILE_INFORMATION info = {};
-    if (!GetFileInformationByHandle(directory.get(), &info)) return GetLastError();
-    if (!(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
-        (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) return ERROR_DIRECTORY;
-    if (created || !mandatoryIntegrity) return ERROR_SUCCESS;
+    bool created = false;
+    if (!existingPin)
+    {
+        const wchar_t* createStep = parent ? L"Jade profile parent create" : L"Jade profile leaf create";
+        created = CreateDirectoryW(path.c_str(), mandatoryIntegrity && !parent ? &sa : NULL) != FALSE;
+        DWORD creation = created ? ERROR_SUCCESS : GetLastError();
+        if (mandatoryIntegrity && !parent && !restricted &&
+            (creation == ERROR_PRIVILEGE_NOT_HELD || creation == ERROR_ACCESS_DENIED))
+        {
+            Trace(L"Jade profile leaf create with label", creation, path);
+            LocalSecurityBuffer daclOnly;
+            if (!convert(daclSddl.c_str(), 1, &daclOnly.p, NULL))
+                return fail(L"Jade profile DACL SDDL", GetLastError());
+            SECURITY_ATTRIBUTES aclAttributes = {sizeof(aclAttributes), daclOnly.p, FALSE};
+            created = CreateDirectoryW(path.c_str(), &aclAttributes) != FALSE;
+            creation = created ? ERROR_SUCCESS : GetLastError();
+        }
+        if (creation != ERROR_SUCCESS && creation != ERROR_ALREADY_EXISTS)
+            return fail(createStep, creation);
+        const DWORD opened = pin(FILE_READ_ATTRIBUTES |
+            (mandatoryIntegrity && (!parent || !JadeOS().modern()) ? READ_CONTROL : 0));
+        if (opened) return fail(pinStep, opened);
+    }
+    if (parent || !mandatoryIntegrity) return ERROR_SUCCESS;
 
     // Upgrade existing profiles in place. Preserve other DACL entries and
     // avoid propagating ACLs at every launch when they already match.
@@ -129,17 +258,28 @@ DWORD OpenProfileDirectory(const Wide& path, Handle& directory)
     LocalSecurityBuffer existing, merged;
     DWORD err = GetSecurityInfo(directory.get(), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION | labelInfo,
         NULL, NULL, &dacl, &sacl, &existing.p);
-    if (err != ERROR_SUCCESS) return err;
+    if (err != ERROR_SUCCESS) return fail(L"Jade profile GetSecurityInfo", err);
     PVOID rawLabel = NULL;
-    if (!GetAce(lowLabel, 0, &rawLabel)) return GetLastError();
+    if (!GetAce(lowLabel, 0, &rawLabel)) return fail(L"Jade profile GetAce", GetLastError());
     ACCESS_ALLOWED_ACE* label = static_cast<ACCESS_ALLOWED_ACE*>(rawLabel);
-    SECURITY_INFORMATION change = 0;
-    DWORD access = 0;
+    // Keep both path components pinned while the named API propagates the
+    // label. A writable directory alone does not ensure inheritable access.
     if (!HasProfileAce(sacl, label->Header.AceType, &label->SidStart, label->Mask))
     {
-        change |= labelInfo;
-        access |= WRITE_OWNER;
+        if (openOnly) return fail(L"Jade profile verify Low label", ERROR_ACCESS_DENIED);
+        const auto setNamed = reinterpret_cast<decltype(&SetNamedSecurityInfoW)>(
+            GetProcAddress(GetModuleHandleW(L"advapi32.dll"), "SetNamedSecurityInfoW"));
+        err = setNamed ? setNamed(const_cast<LPWSTR>(path.c_str()), SE_FILE_OBJECT,
+            labelInfo, NULL, NULL, NULL, lowLabel) : ERROR_PROC_NOT_FOUND;
+        if (err) return fail(L"Jade profile SetNamedSecurityInfoW label", err);
+        LocalSecurityBuffer verified;
+        err = GetSecurityInfo(directory.get(), SE_FILE_OBJECT, labelInfo,
+            NULL, NULL, NULL, &sacl, &verified.p);
+        if (err) return fail(L"Jade profile verify GetSecurityInfo", err);
+        if (!HasProfileAce(sacl, label->Header.AceType, &label->SidStart, label->Mask))
+            return fail(L"Jade profile verify Low label", ERROR_INVALID_SECURITY_DESCR);
     }
+    if (created || openOnly) return ERROR_SUCCESS;
     EXPLICIT_ACCESSW grants[2] = {};
     ULONG count = 0;
     auto ensure = [&](PSID sid, DWORD mask) {
@@ -152,21 +292,18 @@ DWORD OpenProfileDirectory(const Wide& path, Handle& directory)
     };
     ensure(user, FILE_ALL_ACCESS);
     ensure(package, modify);
-    if (count)
-    {
-        err = SetEntriesInAclW(count, grants, dacl, reinterpret_cast<PACL*>(&merged.p));
-        if (err != ERROR_SUCCESS) return err;
-        change |= DACL_SECURITY_INFORMATION;
-        access |= WRITE_DAC;
-    }
-    if (!change) return ERROR_SUCCESS;
+    if (!count) return ERROR_SUCCESS;
+    err = SetEntriesInAclW(count, grants, dacl, reinterpret_cast<PACL*>(&merged.p));
+    if (err != ERROR_SUCCESS) return fail(L"Jade profile SetEntriesInAcl", err);
     // SetSecurityInfo also reads the descriptor and enumerates children
     // when it propagates inheritable ACEs.
-    Handle writer(CreateFileW(path.c_str(), access | READ_CONTROL | FILE_READ_ATTRIBUTES | FILE_LIST_DIRECTORY,
-        share, NULL, OPEN_EXISTING, flags, NULL));
-    if (!writer.valid()) return GetLastError();
-    return SetSecurityInfo(writer.get(), SE_FILE_OBJECT, change, NULL, NULL,
-        static_cast<PACL>(merged.p), lowLabel);
+    Handle writer;
+    err = OpenProfileHandle(path, writer, WRITE_DAC | READ_CONTROL | FILE_READ_ATTRIBUTES | FILE_LIST_DIRECTORY,
+        share, OPEN_EXISTING, flags);
+    if (err) return err;
+    err = SetSecurityInfo(writer.get(), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, NULL, NULL,
+        static_cast<PACL>(merged.p), NULL);
+    return err ? fail(L"Jade profile SetSecurityInfo", err) : ERROR_SUCCESS;
 }
 
 Wide ModuleDirectory()
@@ -394,9 +531,13 @@ bool IsNativeDownloadUrl(const Wide& url)
 {
     if (!IsDownloadUrl(url)) return false;
     const size_t path = url.find(L'/', sizeof(L"http://127.0.0.1:") / sizeof(wchar_t) - 1);
-    const wchar_t route[] = L"/download/";
+    const wchar_t route[] = L"/dl/";
+    const size_t token = path + _countof(route) - 1;
+    const size_t slash = token + 32;
     return url.compare(path, _countof(route) - 1, route) == 0 &&
-        url.size() > path + _countof(route) - 1 && url.find(L'?') == Wide::npos;
+        url.size() > slash + 1 && url[slash] == L'/' &&
+        url.find_first_not_of(L"0123456789abcdefABCDEF", token) == slash &&
+        url.find_first_of(L"/?", slash + 1) == Wide::npos;
 }
 
 bool DecodeUtf8(const std::string& value, Wide& decoded)
@@ -509,6 +650,13 @@ void Trace(const wchar_t* event, DWORD status, const Wide& details)
     const Wide path = DiagnosticFile(L"Jade.log");
     if (!path.empty())
     {
+        WIN32_FILE_ATTRIBUTE_DATA attributes;
+        if (GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &attributes) &&
+            (attributes.nFileSizeHigh || attributes.nFileSizeLow > 5 * 1024 * 1024))
+        {
+            const Wide oldPath = path + L".old";
+            MoveFileExW(path.c_str(), oldPath.c_str(), MOVEFILE_REPLACE_EXISTING);
+        }
         Handle file(CreateFileW(path.c_str(), FILE_APPEND_DATA,
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
             OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL));

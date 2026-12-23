@@ -6,7 +6,14 @@
 
 ---
 
-
+<p align="center">
+  <img src="screenshots/IE8_XP64.png" width="49%" alt="Windows XP IE8" />
+  <img src="screenshots/IE9_Vista.png" width="49%" alt="Windows Vista IE9" />
+  <img src="screenshots/IE11_Win7.png" width="49%" alt="Windows 7 IE11" />
+  <img src="screenshots/IE11_Win8.png" width="49%" alt="Windows 8.1 IE11" />
+  <img src="screenshots/IE7_Vista_SP1.png" width="49%" alt="Windows Vista SP1 IE7" />
+  <img src="screenshots/Jade_Options.png" width="49%" alt="Jade Options" />
+</p>
 
 
 **Jade** is a native Internet Explorer ActiveX Document (`DocObject`) and MIME Filter host layer that embeds the modern **Vega** (based on Chromium `160`) lightweight rendering engine directly inside Internet Explorer, keeping IE's native UI chrome intact.
@@ -24,7 +31,7 @@ Jade supports the following Windows and Internet Explorer combinations (the MSI 
 | **Windows 8.0** (NT 6.2, build `9200`) | x86, x64 | IE10 *(Desktop IE only)* |
 | **Windows 8.1** (NT 6.3, build `9600`) | x86, x64 | IE11 *(Desktop IE only)* |
 
-*Note: Windows 10 and Windows 11 are not supported and are blocked by the installer.*
+*Note: Windows 10/11 and their Server equivalents are **not** officially developed or tested, and some features may not work as expected.*
 *Coming soon: Support for **Windows 2000**, **Windows XP SP0–SP2**, and **Internet Explorer 6** is planned for future releases.*
 
 ## Main Features
@@ -54,14 +61,9 @@ Jade supports the following Windows and Internet Explorer combinations (the MSI 
 
 * **Windows XP x64 BSOD under VirtualBox with WHP (Native Execution Manager):**
   When running a Windows XP Professional x64 (`NT 5.2`) guest in VirtualBox with Windows 11 **VBS / Core Isolation / Hyper-V** enabled (the green turtle WHP/NEM icon), VirtualBox's hypervisor translation can trigger a kernel BSOD (`BugCheck 0x3B` in `afd.sys` / `afd!AfdBind`, faulting process `svchost.exe` DNS Client) during network requests initiated by IE.
-  *Workaround:* Disable VBS / Core Isolation on the Windows 11 host so VirtualBox uses hardware VT-x/AMD-V, or use VMware.
+  *Workaround:* Disable VBS / Core Isolation on the Windows 11 host so VirtualBox uses hardware VT-x/AMD-V.
 * **IE10 / IE11 Metro (Immersive Mode) on Windows 8.x *(Won't Fix due to Architectural Limitation)*:**
   Immersive/Metro Internet Explorer on Windows 8.0 and 8.1 is strictly isolated from the rest of the operating system and does not support conventional browser extensions (`BHO` / `DocObject` / MIME filters). Because of this OS-level restriction, **this limitation cannot be fixed at this time** — Jade supports **Desktop IE only** on Windows 8.x.
-* **Focus Handoff Between IE and Jade Frame:**
-  Occasionally, keyboard focus handoff between Internet Explorer's frame (e.g., address bar) and the embedded Jade/Vega view may behave inconsistently or require clicking into the page again or sometimes refreshing it.
-* **IE7 Hanging on `runonce.msn.com`:**
-  On first launch, IE7 may try to load `runonce.msn.com` (which has been retired for years) and appear to hang on that tab.
-  *Workaround:* Open a new tab and continue browsing there. Once IE7's load attempt on the `runonce` tab times out and gives up, IE will release the lock and allow you to close that tab.
 * **IE Protected Mode Alert on First Run:**
   On first launch, Internet Explorer may display a Protected Mode warning alert. Checking **"Don't ask me again"** will prevent this alert from appearing on subsequent runs.
 
@@ -76,4 +78,3 @@ Generate and build ModernShell_x86, ModernShell_x64 and ModernShell_legacy_x64 w
 Vega is based on Chromium's content_shell. Jade's hardening patches target the baseline Chromium security level relative to stock content_shell. This is a hardening goal, not a verified security equivalence claim. Jade is an early experimental release, and unsupported Windows versions lack current OS security fixes.
 
 Prebuilt signed installers are published separately under GitHub Releases. Repository commits contain source and build inputs without signing certificates, private keys or release binaries.
-

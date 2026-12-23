@@ -5,6 +5,8 @@ Wide JadeUiText(const Wide& source);
 #include <shlwapi.h>
 #include <mshtmcid.h>
 #include <algorithm>
+#include <commctrl.h>
+#include <memory>
 
 bool IsDocObjectBindActive();
 void CloseShellForSite(HWND site);
@@ -143,6 +145,178 @@ bool JadeDirectDownloadUrl(const Wide& url)
 
 namespace
 {
+    // IE may normalize escapes in the filename. The loopback origin and
+    // unguessable token identify this tab's attachment independently of it.
+    bool IsPendingDownload(const Wide& pending, const Wide& url)
+    {
+        if (pending.empty()) return false;
+        const size_t prefix = pending.rfind(L'/') + 1;
+        return prefix && url.size() > prefix && url.compare(0, prefix, pending, 0, prefix) == 0 &&
+            url.find_first_of(L"/?#\\", prefix) == Wide::npos;
+    }
+
+    // The navigation completion event is not the end of the file transfer.
+    // Discover only new dialogs, then follow the native progress control.
+    const UINT_PTR kDownloadTimer = 2;
+    const wchar_t kDownloadWatch[] = L"Jade.NativeDownloadWatch";
+
+    bool DownloadDialog(HWND window)
+    {
+        DWORD pid = 0;
+        wchar_t name[16] = {};
+        return GetWindowThreadProcessId(window, &pid) && pid == GetCurrentProcessId() &&
+            GetClassNameW(window, name, _countof(name)) && !wcscmp(name, L"#32770");
+    }
+
+    struct DownloadWatch
+    {
+        HWND frame = NULL, dialog = NULL, progress = NULL;
+        Wide file;
+        std::vector<HWND> previous;
+        DWORD started = GetTickCount(), input = 0;
+        bool appeared = false, matched = false, replacingProgress = false;
+        HMODULE user = GetModuleHandleW(L"user32.dll");
+        decltype(&SendMessageTimeoutW) send = reinterpret_cast<decltype(&SendMessageTimeoutW)>(
+            GetProcAddress(user, "SendMessageTimeoutW"));
+        decltype(&GetLastInputInfo) lastInput = reinterpret_cast<decltype(&GetLastInputInfo)>(
+            GetProcAddress(user, "GetLastInputInfo"));
+
+        bool InputChanged()
+        {
+            LASTINPUTINFO info = {sizeof(info)};
+            if (!lastInput || !lastInput(&info)) return true;
+            const bool changed = input != info.dwTime;
+            input = info.dwTime;
+            return changed;
+        }
+
+        bool Query(HWND window, UINT message, DWORD_PTR& result)
+        {
+            return send && send(window, message, 0, 0, SMTO_ABORTIFHUNG | SMTO_BLOCK, 50, &result);
+        }
+
+        bool MatchesText(HWND window) const
+        {
+            wchar_t text[512] = {};
+            DWORD_PTR length = 0;
+            if (!send(window, WM_GETTEXT, _countof(text), reinterpret_cast<LPARAM>(text),
+                SMTO_ABORTIFHUNG | SMTO_BLOCK, 50, &length) || !length) return false;
+            const Wide value(text);
+            return value.find(L"127.0.0.1") != Wide::npos ||
+                (!file.empty() && value.find(file) != Wide::npos);
+        }
+
+        static BOOL CALLBACK Inspect(HWND child, LPARAM data)
+        {
+            auto& watch = *reinterpret_cast<DownloadWatch*>(data);
+            DWORD pid = 0;
+            wchar_t name[32] = {};
+            if (!GetWindowThreadProcessId(child, &pid) || pid != GetCurrentProcessId() ||
+                !GetClassNameW(child, name, _countof(name))) return TRUE;
+            if (!_wcsicmp(name, L"msctls_progress32") && IsWindowVisible(child))
+                watch.progress = child;
+            else if (!watch.matched && (!_wcsicmp(name, L"Static") || !_wcsicmp(name, L"SysLink")))
+                watch.matched = watch.MatchesText(child);
+            return TRUE;
+        }
+
+        static BOOL CALLBACK Discover(HWND window, LPARAM data)
+        {
+            auto& watch = *reinterpret_cast<DownloadWatch*>(data);
+            if (!DownloadDialog(window) || !IsWindowVisible(window)) return TRUE;
+            if (!watch.frame)
+            {
+                watch.previous.push_back(window);
+                return TRUE;
+            }
+            if (std::find(watch.previous.begin(), watch.previous.end(), window) != watch.previous.end())
+                return TRUE;
+            HWND owner = GetWindow(window, GW_OWNER);
+            if (owner && GetAncestor(owner, GA_ROOTOWNER) != watch.frame) return TRUE;
+            watch.matched = false;
+            watch.progress = NULL;
+            EnumChildWindows(window, Inspect, data);
+            if (!watch.matched && !(watch.progress && watch.MatchesText(window))) return TRUE;
+            watch.dialog = window;
+            return FALSE;
+        }
+
+        bool Tick()
+        {
+            if (!IsWindow(frame) || IsIconic(frame)) return false;
+            const DWORD elapsed = GetTickCount() - started;
+            const bool inputChanged = InputChanged();
+            if (!dialog || !DownloadDialog(dialog) || !IsWindowVisible(dialog))
+            {
+                if (dialog) // IE can replace the prompt with a separate transfer window.
+                {
+                    replacingProgress = progress != NULL;
+                    started = GetTickCount();
+                    dialog = progress = NULL;
+                }
+                else if (elapsed >= (replacingProgress ? 1000u : 5000u)) return false;
+                EnumWindows(Discover, reinterpret_cast<LPARAM>(this));
+                if (!dialog)
+                {
+                    const HWND active = GetForegroundWindow();
+                    return active == frame || (appeared && DownloadDialog(active) &&
+                        GetAncestor(active, GA_ROOTOWNER) == frame);
+                }
+            }
+            const HWND foreground = GetForegroundWindow();
+            if (foreground != frame && foreground != dialog &&
+                !(DownloadDialog(foreground) && GetAncestor(foreground, GA_ROOTOWNER) == frame))
+                return false;
+            const bool first = !appeared;
+            appeared = true;
+            if (!progress) EnumChildWindows(dialog, Inspect, reinterpret_cast<LPARAM>(this));
+            bool complete = replacingProgress && !progress;
+            replacingProgress = false;
+            if (progress)
+            {
+                DWORD_PTR high = 0, position = 0;
+                complete = !IsWindowVisible(progress) ||
+                    (Query(progress, PBM_GETRANGE, high) && high &&
+                     Query(progress, PBM_GETPOS, position) && position >= high);
+            }
+            const bool iconic = IsIconic(dialog) != FALSE;
+            if (iconic && (inputChanged || (!first && !complete))) return false;
+            if ((first || complete) && GetForegroundWindow() == frame)
+            {
+                HWND above = dialog;
+                for (unsigned i = 0; i < 512 && above && above != frame; ++i)
+                    above = GetWindow(above, GW_HWNDPREV);
+                if ((iconic || above == frame) && GetForegroundWindow() == frame)
+                {
+                    ShowWindow(dialog, SW_RESTORE);
+                    const HWND active = GetForegroundWindow();
+                    if ((active != frame && active != dialog) || !DownloadDialog(dialog)) return false;
+                    SetWindowPos(dialog, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                    if (GetForegroundWindow() == frame) SetForegroundWindow(dialog);
+                }
+            }
+            return !complete && elapsed < 30 * 60 * 1000;
+        }
+    };
+
+    void StopDownloadWatch(HWND site)
+    {
+        if (auto* watch = static_cast<DownloadWatch*>(RemovePropW(site, kDownloadWatch)))
+        {
+            KillTimer(site, kDownloadTimer);
+            delete watch;
+        }
+    }
+
+    void ArmDownloadWatch(HWND site, std::unique_ptr<DownloadWatch> watch)
+    {
+        if (!site || !watch || GetPropW(site, kDownloadWatch)) return;
+        if (!SetPropW(site, kDownloadWatch, watch.get())) return;
+        const UINT interval = watch->dialog ? 350 : 75;
+        watch.release();
+        if (!SetTimer(site, kDownloadTimer, interval, NULL)) StopDownloadWatch(site);
+    }
+
     CComAutoCriticalSection sitesLock;
     std::vector<FrameBho*> sites;
     std::map<DWORD, HWND> flaggedNavigationWindows;
@@ -414,6 +588,7 @@ void FrameBho::Detach()
     IObjectWithSiteImpl<FrameBho>::SetSite(NULL);
     if (m_hWnd)
     {
+        StopDownloadWatch(m_hWnd);
         DestroyWindow();
     }
 }
@@ -694,7 +869,8 @@ STDMETHODIMP FrameBho::Invoke(DISPID id, REFIID iid, LCID, WORD, DISPPARAMS* arg
              args->rgvarg[1].vt == VT_DISPATCH && SameObject(args->rgvarg[1].pdispVal, browser_))
     {
         const Wide url = StringArg(args->rgvarg[0]);
-        if (IsAddressNotification(control_, url)) return S_OK;
+        if (IsPendingDownload(downloadBypass_, url) || IsAddressNotification(control_, url))
+            return S_OK;
         if (id == DISPID_DOCUMENTCOMPLETE)
         {
             Trace(L"BHO DocumentComplete top-level", 0, url);
@@ -763,6 +939,13 @@ STDMETHODIMP FrameBho::Invoke(DISPID id, REFIID iid, LCID, WORD, DISPPARAMS* arg
         else if (args->rgvarg[0].vt == (VT_BYREF | VT_VARIANT) && args->rgvarg[0].pvarVal &&
                  args->rgvarg[0].pvarVal->vt == (VT_BYREF | VT_BOOL))
             cancelFlag = args->rgvarg[0].pvarVal->pboolVal;
+        if (IsPendingDownload(downloadBypass_, url))
+        {
+            // A cancelled or failed attachment must not commit an IE error page.
+            if (cancelFlag) *cancelFlag = VARIANT_TRUE;
+            downloadBypass_.clear();
+            return S_OK;
+        }
 
         const bool current = UrlsEquivalentIgnoringFragment(url, lastFlaggedUrl_) ||
             SwitchedNavigation(m_hWnd, url);
@@ -806,6 +989,10 @@ void FrameBho::BeforeNavigate(DISPPARAMS& args)
         return;
 
     const Wide url = StringArg(args.rgvarg[5]);
+    if (!downloadBypass_.empty() && GetTickCount() - downloadStarted_ >= kTicketLifetime)
+        downloadBypass_.clear();
+    if (IsPendingDownload(downloadBypass_, url) && !HasPostData(args.rgvarg[2]))
+        return; // Let URLMON bind the attachment without resetting the active document.
     if (IsAddressNotification(control_, url) && !HasPostData(args.rgvarg[2]))
     {
         Trace(L"BHO BeforeNavigate2 jade notification", 0, url);
@@ -842,15 +1029,6 @@ void FrameBho::BeforeNavigate(DISPPARAMS& args)
         KillTimer(1);
         pending_ = None;
         pendingUrl_.clear();
-    }
-    if (!downloadBypass_.empty() && GetTickCount() - downloadStarted_ >= kTicketLifetime)
-        downloadBypass_.clear();
-    if (!downloadBypass_.empty() && (IsNativeDownloadUrl(url) || JadeDirectDownloadUrl(url)) &&
-        UrlCompareW(url.c_str(), downloadBypass_.c_str(), FALSE) == 0)
-    {
-        downloadBypass_.clear();
-        Trace(L"BHO BeforeNavigate2 skipped native download", 0, url);
-        return;
     }
     if (((writingHost_ || hostDocument_ || !bootstrapTicket_.empty()) &&
          _wcsicmp(url.c_str(), L"about:blank") == 0) ||
@@ -1248,9 +1426,8 @@ LRESULT FrameBho::DeliverExternal(UINT, WPARAM, LPARAM, BOOL&)
     if (!control_ && ticket_.empty()) return 0;
     if (request.action == NativeDownload)
     {
-        if (!IsNativeDownloadUrl(request.url) && !JadeDirectDownloadUrl(request.url)) return 0;
-        // Use the download UI directly. Navigating to the loopback file can
-        // otherwise normalize the escaped filename before BeforeNavigate2.
+        if (!IsNativeDownloadUrl(request.url)) return 0;
+#ifdef BUILD_LEGACY_IE6
         typedef HRESULT (WINAPI* FileDownload)(LPCWSTR);
         const wchar_t* modules[] = { L"shdocvw.dll", L"ieframe.dll" };
         for (const auto name : modules)
@@ -1265,9 +1442,44 @@ LRESULT FrameBho::DeliverExternal(UINT, WPARAM, LPARAM, BOOL&)
                 result == HRESULT_FROM_WIN32(ERROR_CANCELLED)) return 0;
             break;
         }
+#endif
+        std::unique_ptr<DownloadWatch> watch;
+        const WORD version = IeHostMajorVersion();
+        if (version == 7 || version == 8)
+        {
+            StopDownloadWatch(m_hWnd);
+            SHANDLE_PTR handle = 0;
+            wchar_t name[32] = {};
+            if (SUCCEEDED(browser->get_HWND(&handle)) && handle)
+            {
+                HWND frame = reinterpret_cast<HWND>(handle);
+                if (::GetForegroundWindow() == frame && ::GetClassNameW(frame, name, _countof(name)) &&
+                    !_wcsicmp(name, L"IEFrame"))
+                {
+                    watch.reset(new (std::nothrow) DownloadWatch);
+                    if (watch && watch->send)
+                    {
+                        watch->file = request.url.substr(request.url.rfind(L'/') + 1);
+                        UrlUnescapeW(&watch->file[0], NULL, NULL, URL_UNESCAPE_INPLACE);
+                        watch->file.resize(wcslen(watch->file.c_str()));
+                        watch->InputChanged();
+                        ::EnumWindows(DownloadWatch::Discover, reinterpret_cast<LPARAM>(watch.get()));
+                        watch->frame = frame;
+                    }
+                    else watch.reset();
+                }
+            }
+        }
+        // Navigate on the originating tab, outside the bridge callback.
         downloadBypass_ = request.url;
         downloadStarted_ = GetTickCount();
+        // Navigate may pump the modal dialog before it returns. The first
+        // timer message can run only after we enter that handoff.
+        const HWND site = m_hWnd;
+        if (watch) ArmDownloadWatch(site, std::move(watch));
         const HRESULT hr = Navigate(browser, request.url, navNoHistory);
+        if (FAILED(hr) && (version == 7 || version == 8) && site == m_hWnd && site)
+            StopDownloadWatch(site);
         Trace(L"BHO dispatched native IE download", hr, request.url);
         if (FAILED(hr) && downloadBypass_ == request.url)
             downloadBypass_.clear();
@@ -1285,8 +1497,7 @@ LRESULT FrameBho::DeliverExternal(UINT, WPARAM, LPARAM, BOOL&)
 
 void FrameBho::Download(const Wide& ticket, const Wide& url)
 {
-    if ((control_ || !ticket.empty()) && ticket == ticket_ &&
-        (IsNativeDownloadUrl(url) || JadeDirectDownloadUrl(url)))
+    if ((control_ || !ticket.empty()) && ticket == ticket_ && IsNativeDownloadUrl(url))
         QueueExternal(NativeDownload, url);
 }
 
@@ -1345,6 +1556,17 @@ void FrameBho::NetworkError(const Wide& ticket, const Wide& url, bool tls)
 
 LRESULT FrameBho::OnBhoTimer(UINT, WPARAM id, LPARAM, BOOL& handled)
 {
+    if (id == kDownloadTimer)
+    {
+        // Restoring a window can reenter IE and detach this site.
+        CComPtr<IObjectWithSite> keepAlive(this);
+        const HWND site = m_hWnd;
+        std::unique_ptr<DownloadWatch> watch(static_cast<DownloadWatch*>(::RemovePropW(site, kDownloadWatch)));
+        KillTimer(kDownloadTimer);
+        if (watch && watch->Tick() && site == m_hWnd)
+            ArmDownloadWatch(site, std::move(watch));
+        return 0;
+    }
     if (id == 1)
     {
         KillTimer(1);

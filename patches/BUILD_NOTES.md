@@ -63,7 +63,7 @@ msbuild host/ModernIEFrame.vcxproj /m /p:Configuration=Legacy-x64 /p:Platform=x6
 if ($LASTEXITCODE) { throw 'Legacy x64 failed' }
 ~~~
 
-The alternative logs/Build-Host.ps1 finds v141_xp, refreshes the locale and version resources, builds these targets and stages the host binaries. Stage the engines after the host binaries using python -B logs/stage-jade-engines.py with the required local runtime inputs installed. The release installer driver expects maintainer-provisioned signing material and signing tooling under installer/certs, plus the staged payloads and legacy shims. Obtain or provision those locally. The source export cannot produce the signed release on its own.
+The alternative tools/Build-Host.ps1 finds v141_xp, refreshes the locale and version resources, builds these targets and stages the host binaries. Stage the engines after the host binaries using python -B tools/stage-jade-engines.py with the required local runtime inputs installed. The release installer driver expects maintainer-provisioned signing material and signing tooling under installer/certs, plus the staged payloads and legacy shims. Obtain or provision those locally. The source export cannot produce the signed release on its own.
 
 ## Security scope
 
