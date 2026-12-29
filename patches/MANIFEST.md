@@ -4,7 +4,7 @@ Paths are relative to the Chromium src checkout. Each patch applies to its liste
 
 | Repository | Base commit | Patch | Paths |
 | --- | --- | --- | ---: |
-| . | 2618d6374589d9c37d46949b0d3d19eca029e81a | [0001-chromium.patch](0001-chromium.patch) | 1013 |
+| . | 2618d6374589d9c37d46949b0d3d19eca029e81a | [0001-chromium.patch](0001-chromium.patch) | 1033 |
 | net/third_party/quiche/src | ac027f3065b8dcdf268386040785a5dc759f79a9 | [0008-net-third_party-quiche-src.patch](0008-net-third_party-quiche-src.patch) | 1 |
 | third_party/angle | d1c0f87e4626e19a4803cda526afa7eeffbe109a | [0010-third_party-angle.patch](0010-third_party-angle.patch) | 252 |
 | third_party/boringssl/src | 8f2554dc344d403fd6d628773d39637c323eb801 | [0014-third_party-boringssl-src.patch](0014-third_party-boringssl-src.patch) | 3 |

@@ -5,6 +5,8 @@
 #include <DeleteBrowsingHistory.h>
 #include <shlguid.h>
 #include <comdef.h>
+#include <commctrl.h>
+#include <prsht.h>
 #include <commdlg.h>
 #include <algorithm>
 #include <shellapi.h>
@@ -12,7 +14,12 @@
 #pragma comment(lib, "comdlg32.lib")
 
 Wide JadePrimaryProfile();
+INT_PTR CALLBACK JadePrivacyPage(HWND, UINT, WPARAM, LPARAM);
+INT_PTR CALLBACK JadeDiagnosticsPage(HWND, UINT, WPARAM, LPARAM);
+INT_PTR CALLBACK JadePerformancePage(HWND, UINT, WPARAM, LPARAM);
+bool JadeCopyReport(HWND dialog);
 HRESULT ClearJadeBrowsingHistory(DWORD flags);
+void JadeAskEngines(LONG what);
 extern const CLSID CLSID_JadeOptions =
     {0xb4c840df,0xc026,0x4a72,{0x9b,0xcd,0x85,0x66,0x8b,0xf2,0x41,0x16}};
 
@@ -32,6 +39,7 @@ namespace
     {
         Wide tag = UserUiCulture();
         tag.resize(tag.find(L'-') == Wide::npos ? tag.size() : tag.find(L'-'));
+        if (tag == L"it") return MAKELANGID(LANG_ITALIAN, SUBLANG_ITALIAN);
         return MAKELANGID(tag == L"pl" ? LANG_POLISH : tag == L"de" ? LANG_GERMAN :
             tag == L"ru" ? LANG_RUSSIAN : LANG_ENGLISH, SUBLANG_DEFAULT);
     }
@@ -57,8 +65,14 @@ namespace
         const char* text = data ? static_cast<const char*>(LockResource(data)) : NULL;
         if (!text) return Wide();
         const std::string source("\n"+std::string(text,SizeofResource(module,res)));
-        const auto tag=EncodeUtf8(UserUiCulture());
-        for (const auto& language : {tag,tag.substr(0,tag.find('-')),std::string("en-US")})
+        std::string tag=EncodeUtf8(UserUiCulture());
+        std::vector<std::string> languages(1,tag);
+        for (size_t end; (end=tag.rfind('-'))!=tag.npos;) languages.push_back(tag=tag.substr(0,end));
+        // Chromium names these two languages differently from Windows.
+        if (tag=="he") languages.push_back("iw");
+        if (tag=="nb" || tag=="nn") languages.push_back("no");
+        languages.push_back("en-US");
+        for (const auto& language : languages)
         {
             const std::string prefix="\n"+language+"\t"+key+"\t";
             const size_t start=source.find(prefix);
@@ -92,37 +106,84 @@ namespace
 }
 
 Wide JadeChromiumLabel(const char* key) { return ChromiumLabel(key); }
+Wide JadeOptionTextEnglish(UINT id) { return Label(MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), id); }
+Wide JadeOptionText(UINT id)
+{
+    const Wide text = Label(OptionsLanguage(), id);
+    return text.empty() ? JadeOptionTextEnglish(id) : text;
+}
+
+bool PromptJadeSafeMode(HWND owner)
+{
+    struct Message { LANGID language; const wchar_t* title; const wchar_t* body; };
+    static const Message messages[] = {
+        {LANG_ENGLISH, L"Jade Safe Mode",
+            L"Vega crashed during the previous session.\n\nWould you like to start Jade in Safe Mode? (Uses SwiftShader software rendering for this session.)"},
+        {LANG_POLISH, L"Tryb awaryjny Jade",
+            L"Vega uleg\u0142a awarii podczas poprzedniej sesji.\n\nCzy uruchomi\u0107 Jade w trybie awaryjnym? (U\u017cywa renderowania programowego SwiftShader na t\u0119 sesj\u0119.)"},
+        {LANG_GERMAN, L"Jade Abgesicherter Modus",
+            L"Vega ist w\u00e4hrend der vorherigen Sitzung abgest\u00fcrzt.\n\nM\u00f6chten Sie Jade im abgesicherten Modus starten? (Verwendet SwiftShader-Software-Rendering f\u00fcr diese Sitzung.)"},
+        {LANG_ITALIAN, L"Modalit\u00e0 provvisoria di Jade",
+            L"Vega si \u00e8 arrestato durante la sessione precedente.\n\nAvviare Jade in modalit\u00e0 provvisoria? Per questa sessione verr\u00e0 usato il rendering software."},
+        {LANG_RUSSIAN, L"\u0411\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u044b\u0439 \u0440\u0435\u0436\u0438\u043c Jade",
+            L"\u0420\u0430\u0431\u043e\u0442\u0430 Vega \u0430\u0432\u0430\u0440\u0438\u0439\u043d\u043e \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043b\u0430\u0441\u044c \u0432 \u043f\u0440\u0435\u0434\u044b\u0434\u0443\u0449\u0435\u043c \u0441\u0435\u0430\u043d\u0441\u0435.\n\n\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c Jade \u0432 \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u043c \u0440\u0435\u0436\u0438\u043c\u0435? (\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u0442\u0441\u044f \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u043d\u044b\u0439 \u0440\u0435\u043d\u0434\u0435\u0440\u0438\u043d\u0433 SwiftShader \u043d\u0430 \u044d\u0442\u043e\u0442 \u0441\u0435\u0430\u043d\u0441.)"},
+    };
+    const LANGID language = PRIMARYLANGID(OptionsLanguage());
+    const Message* prompt = &messages[0];
+    for (const auto& message : messages)
+        if (message.language == language) prompt = &message;
+    return MessageBoxW(owner, prompt->body, prompt->title,
+        MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) == IDYES;
+}
 
 Wide JadeUiText(const Wide& source)
 {
-    struct Message { const wchar_t *en, *pl, *de, *ru; };
+    struct Message { const wchar_t *en, *pl, *de, *ru, *it; };
     static const Message messages[] = {
-        {L"Jade Options", L"Opcje Jade", L"Jade-Optionen", L"\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b Jade"},
-        {L"Jade closed this page to clear browsing data. Press F5 to reopen it.", L"Jade zamkn\u0119\u0142a stron\u0119, aby wyczy\u015bci\u0107 dane przegl\u0105dania. Naci\u015bnij F5, aby otworzy\u0107 j\u0105 ponownie.", L"Jade hat diese Seite zum L\u00f6schen der Browserdaten geschlossen. Dr\u00fccken Sie F5, um sie erneut zu \u00f6ffnen.", L"Jade \u0437\u0430\u043a\u0440\u044b\u043b\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 \u0434\u043b\u044f \u043e\u0447\u0438\u0441\u0442\u043a\u0438 \u0434\u0430\u043d\u043d\u044b\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430. \u041d\u0430\u0436\u043c\u0438\u0442\u0435 F5, \u0447\u0442\u043e\u0431\u044b \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0435\u0451 \u0441\u043d\u043e\u0432\u0430."},
-        {L"Could not start the browser window monitor.", L"Nie uda\u0142o si\u0119 uruchomi\u0107 monitora okna przegl\u0105darki.", L"Die \u00dcberwachung des Browserfensters konnte nicht gestartet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043d\u0430\u0447\u0430\u0442\u044c \u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u043e\u043a\u043d\u0430 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430."},
-        {L"The Jade engine was not found in this installation.", L"W tej instalacji brakuje silnika Jade.", L"Das Browsermodul dieser Jade-Installation fehlt.", L"\u0412 \u044d\u0442\u043e\u0439 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0435 \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442 \u0434\u0432\u0438\u0436\u043e\u043a Jade."},
-        {L"Could not create or access the Jade profile.", L"Nie mo\u017cna utworzy\u0107 lub otworzy\u0107 profilu Jade.", L"Das Jade-Profil konnte nicht erstellt oder ge\u00f6ffnet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0438\u043b\u0438 \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0440\u043e\u0444\u0438\u043b\u044c Jade."},
-        {L"Could not start the Jade profile timer.", L"Nie mo\u017cna rozpocz\u0105\u0107 oczekiwania na profil Jade.", L"Der Zeitgeber f\u00fcr das Jade-Profil konnte nicht gestartet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u0442\u0430\u0439\u043c\u0435\u0440 \u043e\u0436\u0438\u0434\u0430\u043d\u0438\u044f \u043f\u0440\u043e\u0444\u0438\u043b\u044f Jade."},
-        {L"Could not secure or lock a persistent Vega profile.", L"Nie mo\u017cna zabezpieczy\u0107 lub zablokowa\u0107 profilu Vega.", L"Das Vega-Profil konnte nicht gesch\u00fctzt oder gesperrt werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0449\u0438\u0442\u0438\u0442\u044c \u0438\u043b\u0438 \u0437\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043f\u0440\u043e\u0444\u0438\u043b\u044c Vega."},
-        {L"Could not create a browser session identifier.", L"Nie mo\u017cna utworzy\u0107 identyfikatora sesji.", L"Die Sitzungskennung konnte nicht erstellt werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440 \u0441\u0435\u0430\u043d\u0441\u0430."},
-        {L"Could not create the Vega pipe.", L"Nie mo\u017cna utworzy\u0107 kana\u0142u komunikacji z Vega.", L"Der Kommunikationskanal zu Vega konnte nicht erstellt werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u043a\u0430\u043d\u0430\u043b \u0441\u0432\u044f\u0437\u0438 \u0441 Vega."},
-        {L"Could not create a Vega process job.", L"Nie mo\u017cna utworzy\u0107 grupy proces\u00f3w Vega.", L"Die Vega-Prozessgruppe konnte nicht erstellt werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0433\u0440\u0443\u043f\u043f\u0443 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0432 Vega."},
-        {L"Could not start the browser job watchdog.", L"Nie mo\u017cna uruchomi\u0107 nadzoru nad procesami przegl\u0105darki.", L"Die Prozess\u00fcberwachung konnte nicht gestartet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u043c\u043e\u043d\u0438\u0442\u043e\u0440 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430."},
-        {L"The browser job watchdog did not initialize.", L"Nie uda\u0142o si\u0119 zainicjowa\u0107 nadzoru nad procesami przegl\u0105darki.", L"Die Prozess\u00fcberwachung konnte nicht initialisiert werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0438\u043d\u0438\u0446\u0438\u0430\u043b\u0438\u0437\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043c\u043e\u043d\u0438\u0442\u043e\u0440 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430."},
-        {L"Could not launch Vega in a process job.", L"Nie mo\u017cna uruchomi\u0107 Vega w grupie proces\u00f3w.", L"Vega konnte nicht in der Prozessgruppe gestartet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c Vega \u0432 \u0433\u0440\u0443\u043f\u043f\u0435 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0432."},
-        {L"Jade could not claim this page's navigation ticket.", L"Jade nie mog\u0142a odebra\u0107 biletu nawigacji tej strony.", L"Jade konnte das Navigationsticket dieser Seite nicht \u00fcbernehmen.", L"Jade \u043d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u044c \u043c\u0430\u0440\u043a\u0435\u0440 \u043f\u0435\u0440\u0435\u0445\u043e\u0434\u0430 \u0434\u043b\u044f \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b."},
-        {L"Vega exited or its embedded window closed.", L"Vega zako\u0144czy\u0142a dzia\u0142anie lub jej okno zosta\u0142o zamkni\u0119te.", L"Vega wurde beendet oder das eingebettete Fenster wurde geschlossen.", L"\u0420\u0430\u0431\u043e\u0442\u0430 Vega \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430 \u0438\u043b\u0438 \u0432\u0441\u0442\u0440\u043e\u0435\u043d\u043d\u043e\u0435 \u043e\u043a\u043d\u043e \u0437\u0430\u043a\u0440\u044b\u0442\u043e."},
-        {L"Could not embed a Vega window from this launch.", L"Nie mo\u017cna osadzi\u0107 okna uruchomionego procesu Vega.", L"Das gestartete Vega-Fenster konnte nicht eingebettet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u0441\u0442\u0440\u043e\u0438\u0442\u044c \u043e\u043a\u043d\u043e \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u0430 Vega."},
-        {L"Vega is embedded. Its navigation pipe is unavailable.", L"Okno Vega jest osadzone. Kana\u0142 nawigacji jest niedost\u0119pny.", L"Vega ist eingebettet. Der Navigationskanal ist nicht verf\u00fcgbar.", L"\u041e\u043a\u043d\u043e Vega \u0432\u0441\u0442\u0440\u043e\u0435\u043d\u043e. \u041a\u0430\u043d\u0430\u043b \u043d\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u0438 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d."},
-        {L"Opening Internet Explorer's error page...", L"Otwieranie strony b\u0142\u0119du programu Internet Explorer\u2026", L"Die Fehlerseite von Internet Explorer wird ge\u00f6ffnet\u2026", L"\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043e\u0448\u0438\u0431\u043a\u0438 Internet Explorer\u2026"},
-        {L"Could not update the Cat whitelist.", L"Nie uda\u0142o si\u0119 zapisa\u0107 wyj\u0105tk\u00f3w Cat.", L"Die Cat-Ausnahmen konnten nicht gespeichert werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0438\u0441\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f Cat."},
-        {L"Try this address in Internet Explorer? Internet Explorer will apply its own certificate and TLS checks.", L"Otworzy\u0107 ten adres w programie Internet Explorer? Program sprawdzi certyfikat i po\u0142\u0105czenie TLS.", L"Diese Adresse in Internet Explorer \u00f6ffnen? Internet Explorer pr\u00fcft das Zertifikat und die TLS-Verbindung.", L"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u044d\u0442\u043e\u0442 \u0430\u0434\u0440\u0435\u0441 \u0432 Internet Explorer? \u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442 \u0441\u0435\u0440\u0442\u0438\u0444\u0438\u043a\u0430\u0442 \u0438 \u0441\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 TLS."},
+        {L"%ORIGIN% wants to open a pop-up window.", L"%ORIGIN% chce otworzy\u0107 wyskakuj\u0105ce okno.", L"%ORIGIN% m\u00f6chte ein Pop-up-Fenster \u00f6ffnen.", L"%ORIGIN% \u0445\u043e\u0447\u0435\u0442 \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0432\u0441\u043f\u043b\u044b\u0432\u0430\u044e\u0449\u0435\u0435 \u043e\u043a\u043d\u043e.", L"%ORIGIN% vuole aprire una finestra popup."},
+        {L"Allow once", L"Zezw\u00f3l raz", L"Einmal zulassen", L"\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044c \u043e\u0434\u0438\u043d \u0440\u0430\u0437", L"Consenti una volta"},
+        {L"Always allow", L"Zawsze zezwalaj", L"Immer zulassen", L"\u0412\u0441\u0435\u0433\u0434\u0430 \u0440\u0430\u0437\u0440\u0435\u0448\u0430\u0442\u044c", L"Consenti sempre"},
+        {L"Reject", L"Odrzu\u0107", L"Ablehnen", L"\u041e\u0442\u043a\u043b\u043e\u043d\u0438\u0442\u044c", L"Rifiuta"},
+        {L"Jade Options", L"Opcje Jade", L"Jade-Optionen", L"\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b Jade", L"Opzioni di Jade"},
+        {L"Jade closed this page to clear browsing data. Press F5 to reopen it.", L"Jade zamkn\u0119\u0142a stron\u0119, aby wyczy\u015bci\u0107 dane przegl\u0105dania. Naci\u015bnij F5, aby otworzy\u0107 j\u0105 ponownie.", L"Jade hat diese Seite zum L\u00f6schen der Browserdaten geschlossen. Dr\u00fccken Sie F5, um sie erneut zu \u00f6ffnen.", L"Jade \u0437\u0430\u043a\u0440\u044b\u043b\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 \u0434\u043b\u044f \u043e\u0447\u0438\u0441\u0442\u043a\u0438 \u0434\u0430\u043d\u043d\u044b\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430. \u041d\u0430\u0436\u043c\u0438\u0442\u0435 F5, \u0447\u0442\u043e\u0431\u044b \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0435\u0451 \u0441\u043d\u043e\u0432\u0430.", L"Jade ha chiuso questa pagina per cancellare i dati di navigazione. Premi F5 per riaprirla."},
+        {L"Could not start the browser window monitor.", L"Nie uda\u0142o si\u0119 uruchomi\u0107 monitora okna przegl\u0105darki.", L"Die \u00dcberwachung des Browserfensters konnte nicht gestartet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043d\u0430\u0447\u0430\u0442\u044c \u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u043e\u043a\u043d\u0430 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430.", L"Impossibile avviare il monitoraggio della finestra del browser."},
+        {L"The Jade engine was not found in this installation.", L"W tej instalacji brakuje silnika Jade.", L"Das Browsermodul dieser Jade-Installation fehlt.", L"\u0412 \u044d\u0442\u043e\u0439 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0435 \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442 \u0434\u0432\u0438\u0436\u043e\u043a Jade.", L"Il motore di Jade non \u00e8 presente in questa installazione."},
+        {L"Could not create or access the Jade profile.", L"Nie mo\u017cna utworzy\u0107 lub otworzy\u0107 profilu Jade.", L"Das Jade-Profil konnte nicht erstellt oder ge\u00f6ffnet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0438\u043b\u0438 \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0440\u043e\u0444\u0438\u043b\u044c Jade.", L"Impossibile creare il profilo di Jade o accedervi."},
+        {L"Could not create the temporary InPrivate profile. Jade did not open the page.", L"Nie mo\u017cna utworzy\u0107 tymczasowego profilu InPrivate. Jade nie otworzy\u0142a strony.", L"Das tempor\u00e4re InPrivate-Profil konnte nicht erstellt werden. Jade hat die Seite nicht ge\u00f6ffnet.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u0439 \u043f\u0440\u043e\u0444\u0438\u043b\u044c InPrivate. \u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043d\u0435 \u043e\u0442\u043a\u0440\u044b\u0442\u0430.", L"Impossibile creare il profilo InPrivate temporaneo. Jade non ha aperto la pagina."},
+        {L"Could not start the Jade profile timer.", L"Nie mo\u017cna rozpocz\u0105\u0107 oczekiwania na profil Jade.", L"Der Zeitgeber f\u00fcr das Jade-Profil konnte nicht gestartet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u0442\u0430\u0439\u043c\u0435\u0440 \u043e\u0436\u0438\u0434\u0430\u043d\u0438\u044f \u043f\u0440\u043e\u0444\u0438\u043b\u044f Jade.", L"Impossibile avviare il timer del profilo di Jade."},
+        {L"Could not secure or lock a persistent Vega profile.", L"Nie mo\u017cna zabezpieczy\u0107 lub zablokowa\u0107 profilu Vega.", L"Das Vega-Profil konnte nicht gesch\u00fctzt oder gesperrt werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0449\u0438\u0442\u0438\u0442\u044c \u0438\u043b\u0438 \u0437\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043f\u0440\u043e\u0444\u0438\u043b\u044c Vega.", L"Impossibile proteggere o bloccare un profilo permanente di Vega."},
+        {L"Could not create a browser session identifier.", L"Nie mo\u017cna utworzy\u0107 identyfikatora sesji.", L"Die Sitzungskennung konnte nicht erstellt werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440 \u0441\u0435\u0430\u043d\u0441\u0430.", L"Impossibile creare un identificatore di sessione del browser."},
+        {L"Could not create the Vega pipe.", L"Nie mo\u017cna utworzy\u0107 kana\u0142u komunikacji z Vega.", L"Der Kommunikationskanal zu Vega konnte nicht erstellt werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u043a\u0430\u043d\u0430\u043b \u0441\u0432\u044f\u0437\u0438 \u0441 Vega.", L"Impossibile creare il canale di comunicazione con Vega."},
+        {L"Could not create a Vega process job.", L"Nie mo\u017cna utworzy\u0107 grupy proces\u00f3w Vega.", L"Die Vega-Prozessgruppe konnte nicht erstellt werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0433\u0440\u0443\u043f\u043f\u0443 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0432 Vega.", L"Impossibile creare il gruppo di processi di Vega."},
+        {L"Could not start the browser job watchdog.", L"Nie mo\u017cna uruchomi\u0107 nadzoru nad procesami przegl\u0105darki.", L"Die Prozess\u00fcberwachung konnte nicht gestartet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u043c\u043e\u043d\u0438\u0442\u043e\u0440 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430.", L"Impossibile avviare il monitoraggio dei processi del browser."},
+        {L"The browser job watchdog did not initialize.", L"Nie uda\u0142o si\u0119 zainicjowa\u0107 nadzoru nad procesami przegl\u0105darki.", L"Die Prozess\u00fcberwachung konnte nicht initialisiert werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0438\u043d\u0438\u0446\u0438\u0430\u043b\u0438\u0437\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043c\u043e\u043d\u0438\u0442\u043e\u0440 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430.", L"Impossibile inizializzare il monitoraggio dei processi del browser."},
+        {L"Could not launch Vega in a process job.", L"Nie mo\u017cna uruchomi\u0107 Vega w grupie proces\u00f3w.", L"Vega konnte nicht in der Prozessgruppe gestartet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c Vega \u0432 \u0433\u0440\u0443\u043f\u043f\u0435 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0432.", L"Impossibile avviare Vega in un gruppo di processi."},
+        {L"Jade could not claim this page's navigation ticket.", L"Jade nie mog\u0142a odebra\u0107 biletu nawigacji tej strony.", L"Jade konnte das Navigationsticket dieser Seite nicht \u00fcbernehmen.", L"Jade \u043d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u044c \u043c\u0430\u0440\u043a\u0435\u0440 \u043f\u0435\u0440\u0435\u0445\u043e\u0434\u0430 \u0434\u043b\u044f \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b.", L"Jade non ha potuto acquisire il ticket di navigazione per questa pagina."},
+        {L"Vega exited or its embedded window closed.", L"Vega zako\u0144czy\u0142a dzia\u0142anie lub jej okno zosta\u0142o zamkni\u0119te.", L"Vega wurde beendet oder das eingebettete Fenster wurde geschlossen.", L"\u0420\u0430\u0431\u043e\u0442\u0430 Vega \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430 \u0438\u043b\u0438 \u0432\u0441\u0442\u0440\u043e\u0435\u043d\u043d\u043e\u0435 \u043e\u043a\u043d\u043e \u0437\u0430\u043a\u0440\u044b\u0442\u043e.", L"Vega \u00e8 stato chiuso oppure la sua finestra incorporata \u00e8 stata chiusa."},
+        {L"Could not embed a Vega window from this launch.", L"Nie mo\u017cna osadzi\u0107 okna uruchomionego procesu Vega.", L"Das gestartete Vega-Fenster konnte nicht eingebettet werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u0441\u0442\u0440\u043e\u0438\u0442\u044c \u043e\u043a\u043d\u043e \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u0430 Vega.", L"Impossibile incorporare la finestra di Vega appena avviata."},
+        {L"Vega is embedded. Its navigation pipe is unavailable.", L"Okno Vega jest osadzone. Kana\u0142 nawigacji jest niedost\u0119pny.", L"Vega ist eingebettet. Der Navigationskanal ist nicht verf\u00fcgbar.", L"\u041e\u043a\u043d\u043e Vega \u0432\u0441\u0442\u0440\u043e\u0435\u043d\u043e. \u041a\u0430\u043d\u0430\u043b \u043d\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u0438 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d.", L"Vega \u00e8 incorporato, ma il canale di navigazione non \u00e8 disponibile."},
+        {L"Opening Internet Explorer's error page...", L"Otwieranie strony b\u0142\u0119du programu Internet Explorer\u2026", L"Die Fehlerseite von Internet Explorer wird ge\u00f6ffnet\u2026", L"\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043e\u0448\u0438\u0431\u043a\u0438 Internet Explorer\u2026", L"Apertura della pagina di errore di Internet Explorer..."},
+        {L"Could not update the Cat whitelist.", L"Nie uda\u0142o si\u0119 zapisa\u0107 wyj\u0105tk\u00f3w Cat.", L"Die Cat-Ausnahmen konnten nicht gespeichert werden.", L"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0438\u0441\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f Cat.", L"Impossibile aggiornare le eccezioni di Cat."},
+        {L"Try this address in Internet Explorer? Internet Explorer will apply its own certificate and TLS checks.", L"Otworzy\u0107 ten adres w programie Internet Explorer? Program sprawdzi certyfikat i po\u0142\u0105czenie TLS.", L"Diese Adresse in Internet Explorer \u00f6ffnen? Internet Explorer pr\u00fcft das Zertifikat und die TLS-Verbindung.", L"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u044d\u0442\u043e\u0442 \u0430\u0434\u0440\u0435\u0441 \u0432 Internet Explorer? \u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442 \u0441\u0435\u0440\u0442\u0438\u0444\u0438\u043a\u0430\u0442 \u0438 \u0441\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 TLS.", L"Provare ad aprire questo indirizzo in Internet Explorer? Internet Explorer applicher\u00e0 i propri controlli sui certificati e su TLS."},
     };
     const Wide lang = UserUiCulture();
+    const bool italian = lang == L"it" || HasPrefix(lang, L"it-");
+    if (italian)
+    {
+        // These newer host messages have no entry in the older language tables.
+        if (source == L"Could not secure or lock the Jade profile.")
+            return L"Impossibile proteggere o bloccare il profilo di Jade.";
+        if (source == L"The active Jade browser could not accept this tab.")
+            return L"Il browser Jade in esecuzione non ha potuto aprire questa scheda.";
+        if (source == L"Could not create the temporary InPrivate profile. Jade did not open the page.")
+            return L"Impossibile creare il profilo InPrivate temporaneo. Jade non ha aperto la pagina.";
+        if (source == L"%ORIGIN% wants to access MIDI devices.")
+            return L"%ORIGIN% vuole accedere ai dispositivi MIDI.";
+    }
     for (const auto& text : messages)
         if (source == text.en)
             return HasPrefix(lang,L"pl") ? text.pl : HasPrefix(lang,L"de") ? text.de :
-                HasPrefix(lang,L"ru") ? text.ru : text.en;
+                HasPrefix(lang,L"ru") ? text.ru : italian ? text.it : text.en;
     return source;
 }
 
@@ -275,7 +336,9 @@ namespace
         if (!err && action == 552)
         {
             wchar_t path[MAX_PATH] = {};
-            if (!PickFile(dialog,false,L"Userscript (*.user.js)\0*.user.js\0",L"user.js",path)) return TRUE;
+            const wchar_t* filter = PRIMARYLANGID(OptionsLanguage()) == LANG_ITALIAN ?
+                L"Script utente (*.user.js)\0*.user.js\0" : L"Userscript (*.user.js)\0*.user.js\0";
+            if (!PickFile(dialog,false,filter,L"user.js",path)) return TRUE;
             Wide source;
             const Wide name = ReadText(path,source) ? ScriptName(source) : Wide();
             if (name.empty() || state->ids.size() >= 128) err = ERROR_INVALID_DATA;
@@ -402,6 +465,22 @@ namespace
         return true;
     }
 
+    bool SaveOptions(HWND dialog, DialogState& state)
+    {
+        Capture(dialog, state);
+        CRegKey key;
+        LONG err = key.Create(HKEY_CURRENT_USER, settings, NULL, 0, KEY_SET_VALUE);
+        for (int i = 0; i < 4 && !err; ++i) err = key.SetStringValue(lists[i], state.lines[i].c_str());
+        if (!err) err = key.SetStringValue(L"CatSettingsSaved", L"1");
+        if (!err) err = key.SetStringValue(L"CatEnabled", IsDlgButtonChecked(dialog,523) ? L"1" : L"0");
+        const LRESULT theme = SendDlgItemMessageW(dialog,524,CB_GETCURSEL,0,0);
+        if (!err) err = key.SetStringValue(L"Appearance", theme == 0 ? L"0" : theme == 1 ? L"1" : L"2");
+        if (!err) err = key.SetStringValue(L"AllowAV1",
+            SendDlgItemMessageW(dialog,525,CB_GETCURSEL,0,0) == 1 ? L"1" : L"0");
+        if (err) MessageBoxW(dialog, _com_error(HRESULT_FROM_WIN32(err)).ErrorMessage(), L"Jade", MB_ICONERROR);
+        return !err;
+    }
+
     INT_PTR CALLBACK OptionsProc(HWND dialog, UINT msg, WPARAM w, LPARAM l)
     {
         if (msg == WM_NCDESTROY) {
@@ -412,10 +491,8 @@ namespace
         auto state = reinterpret_cast<DialogState*>(GetWindowLongPtrW(dialog, DWLP_USER));
         if (msg == WM_INITDIALOG)
         {
-            state = reinterpret_cast<DialogState*>(l);
-            SetWindowLongPtrW(dialog, DWLP_USER, l);
-            HICON icon = LoadIconW(_AtlBaseModule.GetModuleInstance(), MAKEINTRESOURCEW(128));
-            SendMessageW(dialog, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
+            state = reinterpret_cast<DialogState*>(reinterpret_cast<const PROPSHEETPAGEW*>(l)->lParam);
+            SetWindowLongPtrW(dialog, DWLP_USER, reinterpret_cast<LONG_PTR>(state));
             for (int i = 0; i < 4; ++i) state->lines[i] = JadeSetting(lists[i], i ? L"" : defaults);
             if (JadeSetting(L"CatSettingsSaved",L"0") != L"1")
             {
@@ -438,9 +515,23 @@ namespace
             EnableWindow(GetDlgItem(dialog, 528), FALSE);
             return TRUE;
         }
+        if (msg == WM_NOTIFY && state && reinterpret_cast<NMHDR*>(l)->code == PSN_APPLY)
+        {
+            SetWindowLongPtrW(dialog, DWLP_MSGRESULT, SaveOptions(dialog, *state) ? PSNRET_NOERROR : PSNRET_INVALID);
+            return TRUE;
+        }
         if (msg != WM_COMMAND || !state) return FALSE;
         switch (LOWORD(w))
         {
+        case 522:
+            if (HIWORD(w) == EN_CHANGE) PropSheet_Changed(GetParent(dialog), dialog);
+            return TRUE;
+        case 523:
+            PropSheet_Changed(GetParent(dialog), dialog);
+            return TRUE;
+        case 524: case 525:
+            if (HIWORD(w) == CBN_SELCHANGE) PropSheet_Changed(GetParent(dialog), dialog);
+            return TRUE;
         case 521:
             if (HIWORD(w) == CBN_SELCHANGE)
             {
@@ -470,21 +561,7 @@ namespace
                 MessageBoxW(dialog,_com_error(HRESULT_FROM_WIN32(ERROR_INVALID_DATA)).ErrorMessage(),L"Jade",MB_ICONERROR);
             return TRUE;
         case 533:
-            {
-                const Wide report=L"Jade 1.0.0.1\r\nUI: "+UserUiCulture()+L"\r\nHost: "+ModuleDirectory()+
-                    L"\r\nLog: "+DiagnosticFile(L"Jade.log");
-                if (!OpenClipboard(dialog)) return TRUE;
-                HGLOBAL mem=GlobalAlloc(GMEM_MOVEABLE,(report.size()+1)*sizeof(wchar_t));
-                void* chars=mem ? GlobalLock(mem) : NULL;
-                if (chars)
-                {
-                    memcpy(chars,report.c_str(),(report.size()+1)*sizeof(wchar_t));
-                    GlobalUnlock(mem);
-                    if (EmptyClipboard() && SetClipboardData(CF_UNICODETEXT,mem)) mem=NULL;
-                }
-                if (mem) GlobalFree(mem);
-                CloseClipboard();
-            }
+            if (!JadeCopyReport(dialog)) MessageBeep(MB_ICONWARNING);
             return TRUE;
         case 534:
             {
@@ -514,32 +591,12 @@ namespace
                 }
             }
             return TRUE;
-        case IDOK:
-            {
-                Capture(dialog, *state);
-                CRegKey key;
-                LONG err = key.Create(HKEY_CURRENT_USER, settings, NULL, 0, KEY_SET_VALUE);
-                for (int i = 0; i < 4 && !err; ++i) err = key.SetStringValue(lists[i], state->lines[i].c_str());
-                if (!err) err = key.SetStringValue(L"CatSettingsSaved", L"1");
-                if (!err) err = key.SetStringValue(L"CatEnabled", IsDlgButtonChecked(dialog,523) ? L"1" : L"0");
-                const LRESULT theme = SendDlgItemMessageW(dialog,524,CB_GETCURSEL,0,0);
-                if (!err) err = key.SetStringValue(L"Appearance", theme == 0 ? L"0" : theme == 1 ? L"1" : L"2");
-                if (!err) err = key.SetStringValue(L"AllowAV1",
-                    SendDlgItemMessageW(dialog,525,CB_GETCURSEL,0,0) == 1 ? L"1" : L"0");
-                if (err)
-                {
-                    MessageBoxW(dialog, _com_error(HRESULT_FROM_WIN32(err)).ErrorMessage(), L"Jade", MB_ICONERROR);
-                    return TRUE;
-                }
-            }
-            // Fall through and close after writing the settings.
-        case IDCANCEL:
-            EndDialog(dialog, LOWORD(w));
-            return TRUE;
         }
         return FALSE;
     }
 }
+
+void UseJadeDialogFont(HWND dialog) { UseSystemDialogFont(dialog); }
 
 HRESULT ShowJadeOptions(HWND parent);
 
@@ -576,10 +633,44 @@ HRESULT ShowJadeOptions(HWND parent)
         DialogState state = {};
         state.language = OptionsLanguage();
         HMODULE module = _AtlBaseModule.GetModuleInstance();
-        HRSRC res = FindResourceExW(module, RT_DIALOG, MAKEINTRESOURCEW(520), state.language);
-        if (!res) return HRESULT_FROM_WIN32(GetLastError());
-        HGLOBAL tmpl = LoadResource(module, res);
-        if (!tmpl) return HRESULT_FROM_WIN32(GetLastError());
-        return DialogBoxIndirectParamW(module, static_cast<const DLGTEMPLATE*>(LockResource(tmpl)),
-            parent, OptionsProc, reinterpret_cast<LPARAM>(&state)) == -1 ? E_FAIL : S_OK;
+        struct Page { UINT dialog, title; DLGPROC proc; } const source[] = {
+            {520, 630, OptionsProc}, {560, 631, JadePrivacyPage},
+            {580, 633, JadeDiagnosticsPage}, {590, 634, JadePerformancePage}};
+        PROPSHEETPAGEW pages[_countof(source)] = {};
+        Wide titles[_countof(source)];
+        std::vector<DWORD> templates[_countof(source)]; // The common controls may edit a template.
+        INITCOMMONCONTROLSEX controls = {sizeof(controls), ICC_LISTVIEW_CLASSES};
+        InitCommonControlsEx(&controls);
+        // The Diagnostics page starts with an answer instead of blanks.
+        JadeAskEngines(1);
+        for (int i = 0; i < _countof(source); ++i)
+        {
+            HRSRC res = FindResourceExW(module, RT_DIALOG, MAKEINTRESOURCEW(source[i].dialog), state.language);
+            if (!res) res = FindResourceExW(module, RT_DIALOG, MAKEINTRESOURCEW(source[i].dialog), MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT));
+            HGLOBAL data = res ? LoadResource(module, res) : NULL;
+            const void* bytes = data ? LockResource(data) : NULL;
+            if (!bytes) return HRESULT_FROM_WIN32(GetLastError());
+            const DWORD size = SizeofResource(module, res);
+            templates[i].resize(size / sizeof(DWORD) + 1);
+            memcpy(&templates[i][0], bytes, size);
+            titles[i] = Label(state.language, source[i].title);
+            pages[i].dwSize = sizeof(pages[i]);
+            pages[i].dwFlags = PSP_DLGINDIRECT | PSP_USETITLE;
+            pages[i].hInstance = module;
+            pages[i].pResource = reinterpret_cast<const DLGTEMPLATE*>(&templates[i][0]);
+            pages[i].pszTitle = titles[i].c_str();
+            pages[i].pfnDlgProc = source[i].proc;
+            pages[i].lParam = reinterpret_cast<LPARAM>(&state);
+        }
+        const Wide caption = Label(state.language, 600);
+        PROPSHEETHEADERW sheet = {};
+        sheet.dwSize = PROPSHEETHEADERW_V1_SIZE;
+        sheet.dwFlags = PSH_PROPSHEETPAGE | PSH_USEHICON | PSH_NOCONTEXTHELP;
+        sheet.hwndParent = parent;
+        sheet.hInstance = module;
+        sheet.hIcon = LoadIconW(module, MAKEINTRESOURCEW(128));
+        sheet.pszCaption = caption.c_str();
+        sheet.nPages = _countof(pages);
+        sheet.ppsp = pages;
+        return PropertySheetW(&sheet) == -1 ? E_FAIL : S_OK;
 }

@@ -147,6 +147,10 @@ struct SearchProvider {
 const SearchProvider providers[] = {
 #include "providers.inc"
 };
+// Earlier definitions of the same scopes. See Registration.py.
+const SearchProvider retired[] = {
+#include "retired.inc"
+};
 
 bool ExactScope(HKEY scope, const SearchProvider& p) {
     const wchar_t* names[]={L"DisplayName",L"URL",L"FaviconURL",L"SuggestionsURL_JSON"};
@@ -166,6 +170,7 @@ bool ExactScope(HKEY scope, const SearchProvider& p) {
 
 ACTION(DetectProviders) {
     bool found[ARRAYSIZE(providers)]={},owned[ARRAYSIZE(providers)]={},stale[ARRAYSIZE(providers)]={};
+    bool replace[ARRAYSIZE(providers)]={};
     const HKEY roots[]={HKEY_CURRENT_USER,HKEY_LOCAL_MACHINE};
 #ifdef _WIN64
     const REGSAM views[]={KEY_WOW64_32KEY,KEY_WOW64_64KEY};
@@ -188,6 +193,8 @@ ACTION(DetectProviders) {
                 if (jade) owned[k]=true;
                 if (jade && !exact) stale[k]=true;
                 if (exact) found[k]=true;
+                for (const SearchProvider& old:retired)
+                    if (jade && !_wcsicmp(old.id,providers[k].id) && ExactScope(scope,old)) replace[k]=true;
             }
             RegCloseKey(scope);
         }
@@ -200,7 +207,9 @@ ACTION(DetectProviders) {
         if (MsiSetPropertyW(h,name,same?L"1":L"")) return failed;
         StringCchPrintfW(name,ARRAYSIZE(name),L"External%s",providers[k].code);
         if (MsiSetPropertyW(h,name,same && !owned[k]?L"1":L"")) return failed;
-        if (same) {
+        // Removing the earlier product removes its scope. Preselect the current
+        // definition so that an upgrade replaces it. The user can still clear it.
+        if (same || replace[k]) {
             StringCchPrintfW(name,ARRAYSIZE(name),L"Pick%s",providers[k].code);
             if (MsiSetPropertyW(h,name,L"1")) return failed;
         }

@@ -54,6 +54,8 @@
     <ClCompile Include="Module.cpp" />
     <ClCompile Include="History.cpp" />
     <ClCompile Include="JadeOptions.cpp" />
+    <ClCompile Include="SitePermissions.cpp" />
+    <ClCompile Include="Diagnostics.cpp" />
     <ClCompile Include="Bho.cpp" />
     <ClCompile Include="Control.cpp" />
     <ClCompile Include="MimeFilter.cpp" />

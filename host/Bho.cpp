@@ -3,12 +3,14 @@
 HANDLE CreateJadeEvent(const Wide&);
 Wide JadeUiText(const Wide& source);
 #include <shlwapi.h>
+#include <shobjidl.h>
 #include <mshtmcid.h>
 #include <algorithm>
 #include <commctrl.h>
 #include <memory>
 
 bool IsDocObjectBindActive();
+Wide StripFrameScheme(const Wide& url, Wide* popup = NULL);
 void CloseShellForSite(HWND site);
 bool IsAddressNotification(FrameControl* view, const Wide& url);
 int JadeHistoryDirection(FrameControl* view, const Wide& url, bool hyperlink, bool* inProgress);
@@ -423,6 +425,8 @@ namespace
     }
 
 }
+
+bool IsExternalHandOff(const Wide& url);
 
 WORD IeHostMajorVersion()
 {
@@ -993,6 +997,7 @@ void FrameBho::BeforeNavigate(DISPPARAMS& args)
         downloadBypass_.clear();
     if (IsPendingDownload(downloadBypass_, url) && !HasPostData(args.rgvarg[2]))
         return; // Let URLMON bind the attachment without resetting the active document.
+    if (IsExternalHandOff(url)) return; // Another program opens it. The page stays.
     if (IsAddressNotification(control_, url) && !HasPostData(args.rgvarg[2]))
     {
         Trace(L"BHO BeforeNavigate2 jade notification", 0, url);
@@ -1073,7 +1078,7 @@ void FrameBho::BeforeNavigate(DISPPARAMS& args)
         Trace(L"BHO BeforeNavigate2 hardcoded native Trident bypass for legacyupdate.net", 0, url);
         return;
     }
-    if (HasPrefix(url, L"modernie:") && IsFrameUrl(url.substr(9)))
+    if (HasPrefix(url, L"modernie:") && IsFrameUrl(StripFrameScheme(url)))
     {
         SetSiteNavigation(m_hWnd, true);
         Trace(L"BHO BeforeNavigate2 allowed modernie: DocObject bind", 0, url);
@@ -1416,6 +1421,75 @@ void FrameBho::QueueExternal(Action action, const Wide& url)
         external_.pop_back();
 }
 
+// The host of an empty MSHTML document. It lends the document the services of
+// IE's tab, so window.open() there is an ordinary pop-up of this tab. Only the
+// question whether the pop-up is wanted is answered here, because the user has
+// already allowed it in Jade's bar.
+class ATL_NO_VTABLE PopupOpener :
+    public CComObjectRootEx<CComSingleThreadModel>,
+    public IOleClientSite,
+    public IServiceProvider,
+    public INewWindowManager
+{
+public:
+    BEGIN_COM_MAP(PopupOpener)
+        COM_INTERFACE_ENTRY(IOleClientSite)
+        COM_INTERFACE_ENTRY(IServiceProvider)
+        COM_INTERFACE_ENTRY(INewWindowManager)
+    END_COM_MAP()
+
+    static HRESULT Open(IWebBrowser2* browser, const Wide& features, const Wide& url)
+    {
+        CComObject<PopupOpener>* created = NULL;
+        HRESULT hr = CComObject<PopupOpener>::CreateInstance(&created);
+        if (FAILED(hr)) return hr;
+        const CComPtr<IOleClientSite> site(created);
+        created->tab_ = CComQIPtr<IServiceProvider>(browser);
+        CComPtr<IHTMLDocument2> document;
+        hr = document.CoCreateInstance(CLSID_HTMLDocument, NULL, CLSCTX_INPROC_SERVER);
+        CComQIPtr<IOleObject> object(document);
+        CComQIPtr<IPersistStreamInit> persist(document);
+        if (SUCCEEDED(hr)) hr = object && persist ? object->SetClientSite(site) : E_NOINTERFACE;
+        if (FAILED(hr)) return hr;
+        hr = persist->InitNew();
+        CComPtr<IHTMLWindow2> window, opened;
+        if (SUCCEEDED(hr)) hr = document->get_parentWindow(&window);
+        if (SUCCEEDED(hr))
+            hr = window ? window->open(CComBSTR(url.c_str()), CComBSTR(L"_blank"),
+                CComBSTR(features.c_str()), VARIANT_FALSE, &opened) : E_NOINTERFACE;
+        opened.Release();
+        window.Release();
+        object->Close(OLECLOSE_NOSAVE);
+        object->SetClientSite(NULL);
+        // MSHTML reports success without a window when the pop-up is refused.
+        return SUCCEEDED(hr) && !created->asked_ ? E_FAIL : hr;
+    }
+
+    STDMETHOD(QueryService)(REFGUID service, REFIID iid, void** out)
+    {
+        if (!out) return E_POINTER;
+        *out = NULL;
+        if (service == SID_SNewWindowManager) return QueryInterface(iid, out);
+        return tab_ ? tab_->QueryService(service, iid, out) : E_NOINTERFACE;
+    }
+    STDMETHOD(EvaluateNewWindow)(LPCWSTR, LPCWSTR, LPCWSTR, LPCWSTR, BOOL, DWORD flags, DWORD)
+    {
+        Trace(L"Jade allowed the pop-up window", flags);
+        asked_ = true;
+        return S_OK;
+    }
+
+    STDMETHOD(SaveObject)() { return E_NOTIMPL; }
+    STDMETHOD(GetMoniker)(DWORD, DWORD, IMoniker** moniker) { if (moniker) *moniker = NULL; return E_NOTIMPL; }
+    STDMETHOD(GetContainer)(IOleContainer** container) { if (container) *container = NULL; return E_NOINTERFACE; }
+    STDMETHOD(ShowObject)() { return S_OK; }
+    STDMETHOD(OnShowWindow)(BOOL) { return S_OK; }
+    STDMETHOD(RequestNewObjectLayout)() { return E_NOTIMPL; }
+
+private:
+    CComPtr<IServiceProvider> tab_;
+    bool asked_ = false;
+};
 LRESULT FrameBho::DeliverExternal(UINT, WPARAM, LPARAM, BOOL&)
 {
     CComPtr<IObjectWithSite> keepAlive(this);
@@ -1488,6 +1562,18 @@ LRESULT FrameBho::DeliverExternal(UINT, WPARAM, LPARAM, BOOL&)
 #ifdef BUILD_LEGACY_IE6
     Navigate(browser, request.url, navOpenInNewWindow);
 #else
+    const size_t features = request.url.find(L'\n');
+    if (features != Wide::npos)
+    {
+        const Wide popup = request.url.substr(features + 1);
+        const HRESULT opened = PopupOpener::Open(browser, request.url.substr(0, features), popup);
+        Trace(L"BHO requested an IE pop-up window", opened, StripFrameScheme(popup));
+        // The page waits in Vega, so an ordinary window can show it as well.
+        if (FAILED(opened))
+            Trace(L"BHO requested an IE window for the pop-up",
+                Navigate(browser, popup, navOpenInNewWindow));
+        return 0;
+    }
     const HRESULT hr = Navigate(browser, request.url, navOpenInNewTab);
     Trace(L"BHO requested a native IE tab", hr, request.url);
     if (FAILED(hr)) Navigate(browser, request.url, navOpenInNewWindow);
@@ -1531,7 +1617,9 @@ void FrameBho::PublishStatus(const Wide& ticket, const Wide& text)
 
 void FrameBho::OpenPopup(const Wide& ticket, const Wide& url)
 {
-    if ((control_ || !ticket.empty()) && ticket == ticket_ && IsFrameUrl(url))
+    // A pop-up window has its features before the address, on their own line.
+    if ((control_ || !ticket.empty()) && ticket == ticket_ &&
+        IsFrameUrl(StripFrameScheme(url.substr(url.find(L'\n') + 1))))
         QueueExternal(Popup, url);
 }
 

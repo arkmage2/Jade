@@ -1,29 +1,27 @@
-﻿LANGUAGE 9, 1
-520 DIALOGEX 0, 0, 316, 296
-STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Jade Options"
+﻿#include <commctrl.h>
+LANGUAGE 9, 1
+520 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
 FONT 9, "MS Shell Dlg 2"
 BEGIN
-    COMBOBOX 521, 8,8,296,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    EDITTEXT 522,8,25,296,54,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
-    AUTOCHECKBOX "Enable Cat",523,8,85,136,13
-    LTEXT "",537,147,85,157,13
-    LTEXT "Preferred website theme",535,8,100,84,22
-    COMBOBOX 524,93,103,211,60,CBS_DROPDOWNLIST | WS_TABSTOP
-    LTEXT "Video codecs",-1,8,126,82,12
-    COMBOBOX 525,93,123,211,55,CBS_DROPDOWNLIST | WS_TABSTOP
-    GROUPBOX "Clear browsing data",536,8,146,296,70
-    AUTOCHECKBOX "Cookies and site storage",526,17,161,271,11
-    AUTOCHECKBOX "Temporary files and cache",527,17,177,271,11
-    PUSHBUTTON "Clear selected data",528,16,193,148,15
-    PUSHBUTTON "Manage userscripts…",530,8,248,112,16
-    PUSHBUTTON "Export…",531,124,248,87,16
-    PUSHBUTTON "Import…",532,215,248,89,16
-    PUSHBUTTON "Copy report",533,8,268,142,16
-    PUSHBUTTON "Open logs",534,154,268,150,16
-    PUSHBUTTON "Update lists now",529,8,226,98,15
-    DEFPUSHBUTTON "Save",IDOK,176,226,60,15
-    PUSHBUTTON "Cancel",IDCANCEL,242,226,62,15
+    COMBOBOX 521, 8,6,300,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,22,300,46,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Enable Cat",523,8,73,140,12
+    LTEXT "",537,150,74,158,12
+    LTEXT "Preferred website theme",535,8,88,84,20
+    COMBOBOX 524,93,88,215,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Video codecs",-1,8,111,84,12
+    COMBOBOX 525,93,108,215,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Clear browsing data",536,8,126,300,54
+    AUTOCHECKBOX "Cookies and site storage",526,17,137,282,11
+    AUTOCHECKBOX "Temporary files and cache",527,17,149,282,11
+    PUSHBUTTON "Clear selected data",528,16,162,148,14
+    PUSHBUTTON "Manage userscripts…",530,110,186,112,15
+    PUSHBUTTON "Export…",531,226,186,82,15
+    PUSHBUTTON "Import…",532,8,205,98,15
+    PUSHBUTTON "Copy report",533,110,205,112,15
+    PUSHBUTTON "Open logs",534,226,205,82,15
+    PUSHBUTTON "Update lists now",529,8,186,98,15
 END
 STRINGTABLE
 BEGIN
@@ -51,31 +49,28 @@ BEGIN
     618 "Cancel"
 END
 LANGUAGE 21, 1
-520 DIALOGEX 0, 0, 316, 296
-STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Opcje Jade"
+520 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
 FONT 9, "MS Shell Dlg 2"
 BEGIN
-    COMBOBOX 521, 8,8,296,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    EDITTEXT 522,8,25,296,54,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
-    AUTOCHECKBOX "Włącz Cat",523,8,85,136,13
-    LTEXT "",537,147,85,157,13
-    LTEXT "Preferowany motyw stron",535,8,100,84,22
-    COMBOBOX 524,93,103,211,60,CBS_DROPDOWNLIST | WS_TABSTOP
-    LTEXT "Kodeki wideo",-1,8,126,82,12
-    COMBOBOX 525,93,123,211,55,CBS_DROPDOWNLIST | WS_TABSTOP
-    GROUPBOX "Wyczyść dane przeglądania",536,8,146,296,70
-    AUTOCHECKBOX "Pliki cookie i dane witryn",526,17,161,271,11
-    AUTOCHECKBOX "Pliki tymczasowe i pamięć podręczna",527,17,177,271,11
-    PUSHBUTTON "Wyczyść wybrane dane",528,16,193,148,15
-    PUSHBUTTON "Skrypty użytkownika…",530,8,248,112,16
-    PUSHBUTTON "Eksportuj…",531,124,248,87,16
-    PUSHBUTTON "Importuj…",532,215,248,89,16
-    PUSHBUTTON "Kopiuj raport",533,8,268,142,16
-    PUSHBUTTON "Otwórz dzienniki",534,154,268,150,16
-    PUSHBUTTON "Aktualizuj listy",529,8,226,98,15
-    DEFPUSHBUTTON "Zapisz",IDOK,176,226,60,15
-    PUSHBUTTON "Anuluj",IDCANCEL,242,226,62,15
+    COMBOBOX 521, 8,6,300,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,22,300,46,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Włącz Cat",523,8,73,140,12
+    LTEXT "",537,150,74,158,12
+    LTEXT "Preferowany motyw stron",535,8,88,84,20
+    COMBOBOX 524,93,88,215,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Kodeki wideo",-1,8,111,84,12
+    COMBOBOX 525,93,108,215,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Wyczyść dane przeglądania",536,8,126,300,54
+    AUTOCHECKBOX "Pliki cookie i dane witryn",526,17,137,282,11
+    AUTOCHECKBOX "Pliki tymczasowe i pamięć podręczna",527,17,149,282,11
+    PUSHBUTTON "Wyczyść wybrane dane",528,16,162,148,14
+    PUSHBUTTON "Skrypty użytkownika…",530,110,186,112,15
+    PUSHBUTTON "Eksportuj…",531,226,186,82,15
+    PUSHBUTTON "Importuj…",532,8,205,98,15
+    PUSHBUTTON "Kopiuj raport",533,110,205,112,15
+    PUSHBUTTON "Otwórz dzienniki",534,226,205,82,15
+    PUSHBUTTON "Aktualizuj listy",529,8,186,98,15
 END
 STRINGTABLE
 BEGIN
@@ -103,31 +98,28 @@ BEGIN
     618 "Anuluj"
 END
 LANGUAGE 7, 1
-520 DIALOGEX 0, 0, 316, 296
-STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Jade-Optionen"
+520 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
 FONT 9, "MS Shell Dlg 2"
 BEGIN
-    COMBOBOX 521, 8,8,296,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    EDITTEXT 522,8,25,296,54,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
-    AUTOCHECKBOX "Cat aktivieren",523,8,85,136,13
-    LTEXT "",537,147,85,157,13
-    LTEXT "Bevorzugtes Website-Design",535,8,100,84,22
-    COMBOBOX 524,93,103,211,60,CBS_DROPDOWNLIST | WS_TABSTOP
-    LTEXT "Videocodecs",-1,8,126,82,12
-    COMBOBOX 525,93,123,211,55,CBS_DROPDOWNLIST | WS_TABSTOP
-    GROUPBOX "Browserdaten löschen",536,8,146,296,70
-    AUTOCHECKBOX "Cookies und Websitedaten",526,17,161,271,11
-    AUTOCHECKBOX "Temporäre Dateien und Cache",527,17,177,271,11
-    PUSHBUTTON "Ausgewählte Daten löschen",528,16,193,148,15
-    PUSHBUTTON "Benutzerskripte…",530,8,248,112,16
-    PUSHBUTTON "Exportieren…",531,124,248,87,16
-    PUSHBUTTON "Importieren…",532,215,248,89,16
-    PUSHBUTTON "Bericht kopieren",533,8,268,142,16
-    PUSHBUTTON "Protokolle öffnen",534,154,268,150,16
-    PUSHBUTTON "Listen aktualisieren",529,8,226,98,15
-    DEFPUSHBUTTON "Speichern",IDOK,176,226,60,15
-    PUSHBUTTON "Abbrechen",IDCANCEL,242,226,62,15
+    COMBOBOX 521, 8,6,300,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,22,300,46,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Cat aktivieren",523,8,73,140,12
+    LTEXT "",537,150,74,158,12
+    LTEXT "Bevorzugtes Website-Design",535,8,88,84,20
+    COMBOBOX 524,93,88,215,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Videocodecs",-1,8,111,84,12
+    COMBOBOX 525,93,108,215,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Browserdaten löschen",536,8,126,300,54
+    AUTOCHECKBOX "Cookies und Websitedaten",526,17,137,282,11
+    AUTOCHECKBOX "Temporäre Dateien und Cache",527,17,149,282,11
+    PUSHBUTTON "Ausgewählte Daten löschen",528,16,162,148,14
+    PUSHBUTTON "Benutzerskripte…",530,110,186,112,15
+    PUSHBUTTON "Exportieren…",531,226,186,82,15
+    PUSHBUTTON "Importieren…",532,8,205,98,15
+    PUSHBUTTON "Bericht kopieren",533,110,205,112,15
+    PUSHBUTTON "Protokolle öffnen",534,226,205,82,15
+    PUSHBUTTON "Listen aktualisieren",529,8,186,98,15
 END
 STRINGTABLE
 BEGIN
@@ -155,31 +147,28 @@ BEGIN
     618 "Abbrechen"
 END
 LANGUAGE 25, 1
-520 DIALOGEX 0, 0, 316, 296
-STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Настройки Jade"
+520 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
 FONT 9, "MS Shell Dlg 2"
 BEGIN
-    COMBOBOX 521, 8,8,296,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    EDITTEXT 522,8,25,296,54,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
-    AUTOCHECKBOX "Включить Cat",523,8,85,136,13
-    LTEXT "",537,147,85,157,13
-    LTEXT "Предпочитаемая тема сайтов",535,8,100,84,22
-    COMBOBOX 524,93,103,211,60,CBS_DROPDOWNLIST | WS_TABSTOP
-    LTEXT "Видеокодеки",-1,8,126,82,12
-    COMBOBOX 525,93,123,211,55,CBS_DROPDOWNLIST | WS_TABSTOP
-    GROUPBOX "Очистить данные браузера",536,8,146,296,70
-    AUTOCHECKBOX "Файлы cookie и данные сайтов",526,17,161,271,11
-    AUTOCHECKBOX "Временные файлы и кеш",527,17,177,271,11
-    PUSHBUTTON "Очистить выбранные данные",528,16,193,148,15
-    PUSHBUTTON "Пользовательские скрипты…",530,8,248,112,16
-    PUSHBUTTON "Экспорт…",531,124,248,87,16
-    PUSHBUTTON "Импорт…",532,215,248,89,16
-    PUSHBUTTON "Копировать отчёт",533,8,268,142,16
-    PUSHBUTTON "Журналы",534,154,268,150,16
-    PUSHBUTTON "Обновить списки",529,8,226,98,15
-    DEFPUSHBUTTON "Сохранить",IDOK,176,226,60,15
-    PUSHBUTTON "Отмена",IDCANCEL,242,226,62,15
+    COMBOBOX 521, 8,6,300,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,22,300,46,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Включить Cat",523,8,73,140,12
+    LTEXT "",537,150,74,158,12
+    LTEXT "Предпочитаемая тема сайтов",535,8,88,84,20
+    COMBOBOX 524,93,88,215,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Видеокодеки",-1,8,111,84,12
+    COMBOBOX 525,93,108,215,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Очистить данные браузера",536,8,126,300,54
+    AUTOCHECKBOX "Файлы cookie и данные сайтов",526,17,137,282,11
+    AUTOCHECKBOX "Временные файлы и кеш",527,17,149,282,11
+    PUSHBUTTON "Очистить выбранные данные",528,16,162,148,14
+    PUSHBUTTON "Пользовательские скрипты…",530,110,186,112,15
+    PUSHBUTTON "Экспорт…",531,226,186,82,15
+    PUSHBUTTON "Импорт…",532,8,205,98,15
+    PUSHBUTTON "Копировать отчёт",533,110,205,112,15
+    PUSHBUTTON "Журналы",534,226,205,82,15
+    PUSHBUTTON "Обновить списки",529,8,186,98,15
 END
 STRINGTABLE
 BEGIN
@@ -205,6 +194,56 @@ BEGIN
     622 "Список правил недоступен"
     617 "Сохранить"
     618 "Отмена"
+END
+
+LANGUAGE LANG_ITALIAN, SUBLANG_ITALIAN
+520 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    COMBOBOX 521, 8,6,300,75,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT 522,8,22,300,46,ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    AUTOCHECKBOX "Attiva Cat",523,8,73,140,12
+    LTEXT "",537,150,74,158,12
+    LTEXT "Tema dei siti web",535,8,88,84,20
+    COMBOBOX 524,93,88,215,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Codec video",-1,8,111,84,12
+    COMBOBOX 525,93,108,215,55,CBS_DROPDOWNLIST | WS_TABSTOP
+    GROUPBOX "Cancella dati di navigazione",536,8,126,300,54
+    AUTOCHECKBOX "Cookie e dati dei siti",526,17,137,282,11
+    AUTOCHECKBOX "File temporanei e cache",527,17,149,282,11
+    PUSHBUTTON "Cancella i dati selezionati",528,16,162,148,14
+    PUSHBUTTON "Gestisci script utente…",530,110,186,112,15
+    PUSHBUTTON "Esporta…",531,226,186,82,15
+    PUSHBUTTON "Importa…",532,8,205,98,15
+    PUSHBUTTON "Copia rapporto",533,110,205,112,15
+    PUSHBUTTON "Apri log",534,226,205,82,15
+    PUSHBUTTON "Aggiorna elenchi",529,8,186,98,15
+END
+STRINGTABLE
+BEGIN
+    600 "Opzioni di Jade"
+    601 "Modalità nativa di IE"
+    602 "Eccezioni di Cat per dominio"
+    603 "Eccezioni di Cat per pagina"
+    604 "Siti per dispositivi mobili"
+    605 "Attiva Cat"
+    606 "Tema dei siti web"
+    607 "Codec video"
+    608 "Chiaro"
+    609 "Scuro"
+    610 "Usa il contrasto elevato di Windows"
+    611 "Preferisci H.264 / VP9"
+    612 "Consenti AV1"
+    613 "Cancella dati di navigazione"
+    614 "Cookie e dati dei siti"
+    615 "File temporanei e cache"
+    616 "Cancella i dati selezionati"
+    620 "Impossibile richiedere l'aggiornamento degli elenchi."
+    621 "Regole del"
+    622 "Regole non disponibili"
+    617 "Salva"
+    618 "Annulla"
 END
 
 LANGUAGE 9,1
@@ -257,4 +296,605 @@ BEGIN
     PUSHBUTTON "Вкл. / выкл.",553,101,102,88,16
     PUSHBUTTON "Удалить",554,195,102,89,16
     DEFPUSHBUTTON "Закрыть",IDOK,195,124,89,16
+END
+
+LANGUAGE LANG_ITALIAN, SUBLANG_ITALIAN
+550 DIALOGEX 0,0,292,146
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Script utente"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LISTBOX 551,8,8,276,88,LBS_NOTIFY | WS_BORDER | WS_TABSTOP | WS_VSCROLL
+    PUSHBUTTON "Aggiungi…",552,8,102,88,16
+    PUSHBUTTON "Attiva / disattiva",553,101,102,88,16
+    PUSHBUTTON "Rimuovi",554,195,102,89,16
+    DEFPUSHBUTTON "Chiudi",IDOK,195,124,89,16
+END
+
+LANGUAGE 9,1
+560 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LTEXT "Sites that asked for a permission, and sites you added:",-1,8,7,300,10
+    LISTBOX 561,8,19,300,72,LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_BORDER | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Site address:",-1,8,99,66,10
+    EDITTEXT 562,76,97,112,13,ES_AUTOHSCROLL
+    PUSHBUTTON "Add",563,192,96,56,15
+    PUSHBUTTON "Remove",564,252,96,56,15
+    GROUPBOX "Permissions for the selected site",565,8,118,300,100
+    STATE3 "Microphone",571,17,131,138,12
+    STATE3 "Camera",572,161,131,138,12
+    STATE3 "Location",573,17,146,138,12
+    STATE3 "Notifications",574,161,146,138,12
+    STATE3 "Screen sharing",575,17,161,138,12
+    STATE3 "Pop-up windows",576,161,161,138,12
+    LTEXT "Checked: allow. Empty: block. Filled: ask each time. When sharing the screen, you always choose what to show.",566,17,180,282,32
+END
+STRINGTABLE
+BEGIN
+    630 "General"
+    631 "Privacy && Security"
+    632 "Enter the address of a site, such as example.com."
+END
+
+LANGUAGE 21,1
+560 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LTEXT "Witryny, które prosiły o uprawnienie lub zostały dodane:",-1,8,7,300,10
+    LISTBOX 561,8,19,300,72,LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_BORDER | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Adres witryny:",-1,8,99,66,10
+    EDITTEXT 562,76,97,112,13,ES_AUTOHSCROLL
+    PUSHBUTTON "Dodaj",563,192,96,56,15
+    PUSHBUTTON "Usuń",564,252,96,56,15
+    GROUPBOX "Uprawnienia zaznaczonej witryny",565,8,118,300,100
+    STATE3 "Mikrofon",571,17,131,138,12
+    STATE3 "Kamera",572,161,131,138,12
+    STATE3 "Lokalizacja",573,17,146,138,12
+    STATE3 "Powiadomienia",574,161,146,138,12
+    STATE3 "Udostępnianie ekranu",575,17,161,138,12
+    STATE3 "Wyskakujące okna",576,161,161,138,12
+    LTEXT "Zaznaczone: zezwalaj. Puste: blokuj. Wypełnione: pytaj za każdym razem. Przy udostępnianiu ekranu zawsze wybierasz, co pokazać.",566,17,180,282,32
+END
+STRINGTABLE
+BEGIN
+    630 "Ogólne"
+    631 "Prywatność i bezpieczeństwo"
+    632 "Wpisz adres witryny, na przykład example.com."
+END
+
+LANGUAGE 7,1
+560 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LTEXT "Websites, die eine Berechtigung angefordert haben oder hinzugefügt wurden:",-1,8,7,300,10
+    LISTBOX 561,8,19,300,72,LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_BORDER | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Website-Adresse:",-1,8,99,66,10
+    EDITTEXT 562,76,97,112,13,ES_AUTOHSCROLL
+    PUSHBUTTON "Hinzufügen",563,192,96,56,15
+    PUSHBUTTON "Entfernen",564,252,96,56,15
+    GROUPBOX "Berechtigungen der ausgewählten Website",565,8,118,300,100
+    STATE3 "Mikrofon",571,17,131,138,12
+    STATE3 "Kamera",572,161,131,138,12
+    STATE3 "Standort",573,17,146,138,12
+    STATE3 "Benachrichtigungen",574,161,146,138,12
+    STATE3 "Bildschirmfreigabe",575,17,161,138,12
+    STATE3 "Pop-up-Fenster",576,161,161,138,12
+    LTEXT "Häkchen: zulassen. Leer: blockieren. Gefüllt: jedes Mal fragen. Bei der Bildschirmfreigabe wählen Sie immer aus, was gezeigt wird.",566,17,180,282,32
+END
+STRINGTABLE
+BEGIN
+    630 "Allgemein"
+    631 "Datenschutz && Sicherheit"
+    632 "Geben Sie die Adresse einer Website ein, zum Beispiel example.com."
+END
+
+LANGUAGE 25,1
+560 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LTEXT "Сайты, запросившие разрешение или добавленные вами:",-1,8,7,300,10
+    LISTBOX 561,8,19,300,72,LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_BORDER | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Адрес сайта:",-1,8,99,66,10
+    EDITTEXT 562,76,97,112,13,ES_AUTOHSCROLL
+    PUSHBUTTON "Добавить",563,192,96,56,15
+    PUSHBUTTON "Удалить",564,252,96,56,15
+    GROUPBOX "Разрешения выбранного сайта",565,8,118,300,100
+    STATE3 "Микрофон",571,17,131,138,12
+    STATE3 "Камера",572,161,131,138,12
+    STATE3 "Местоположение",573,17,146,138,12
+    STATE3 "Уведомления",574,161,146,138,12
+    STATE3 "Показ экрана",575,17,161,138,12
+    STATE3 "Всплывающие окна",576,161,161,138,12
+    LTEXT "Галочка: разрешить. Пусто: блокировать. Закрашено: спрашивать каждый раз. При показе экрана вы всегда выбираете, что показать.",566,17,180,282,32
+END
+STRINGTABLE
+BEGIN
+    630 "Общие"
+    631 "Конфиденциальность и безопасность"
+    632 "Введите адрес сайта, например example.com."
+END
+
+LANGUAGE LANG_ITALIAN, SUBLANG_ITALIAN
+560 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LTEXT "Siti che hanno chiesto un'autorizzazione o aggiunti da te:",-1,8,7,300,10
+    LISTBOX 561,8,19,300,72,LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_BORDER | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Indirizzo del sito:",-1,8,99,66,10
+    EDITTEXT 562,76,97,112,13,ES_AUTOHSCROLL
+    PUSHBUTTON "Aggiungi",563,192,96,56,15
+    PUSHBUTTON "Rimuovi",564,252,96,56,15
+    GROUPBOX "Autorizzazioni del sito selezionato",565,8,118,300,100
+    STATE3 "Microfono",571,17,131,138,12
+    STATE3 "Fotocamera",572,161,131,138,12
+    STATE3 "Posizione",573,17,146,138,12
+    STATE3 "Notifiche",574,161,146,138,12
+    STATE3 "Condivisione schermo",575,17,161,138,12
+    STATE3 "Finestre popup",576,161,161,138,12
+    LTEXT "Spuntata: consenti. Vuota: blocca. Piena: chiedi ogni volta. Quando condividi lo schermo scegli sempre cosa mostrare.",566,17,180,282,32
+END
+STRINGTABLE
+BEGIN
+    630 "Generale"
+    631 "Privacy e sicurezza"
+    632 "Inserisci l'indirizzo di un sito, ad esempio example.com."
+END
+
+// Diagnostics and Performance. The code sets their texts from the tables below.
+LANGUAGE 9,1
+580 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    CONTROL "",581,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,8,7,300,180
+    PUSHBUTTON "",582,8,192,97,15
+    PUSHBUTTON "",583,109,192,98,15
+    PUSHBUTTON "",584,211,192,97,15
+    LTEXT "",585,8,212,300,10,SS_NOPREFIX | SS_ENDELLIPSIS
+END
+590 DIALOGEX 0, 0, 316, 226
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    CONTROL "",591,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_NOSORTHEADER | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,8,7,300,180
+    LTEXT "",592,8,195,60,10
+    COMBOBOX 593,70,192,120,70,CBS_DROPDOWNLIST | WS_TABSTOP
+    PUSHBUTTON "",594,211,192,97,15
+    LTEXT "",595,8,212,300,10,SS_NOPREFIX | SS_ENDELLIPSIS
+END
+
+LANGUAGE 9,1
+STRINGTABLE
+BEGIN
+    633 "Diagnostics"
+    634 "Performance"
+    640 "Acceleration"
+    641 "Graphics backend"
+    642 "Last graphics test"
+    643 "Graphics failures"
+    644 "Video formats"
+    645 "Audio formats"
+    646 "Last playback"
+    647 "Last permission reply"
+    648 "Widevine (DRM)"
+    649 "Profile folder"
+    650 "Profile lock"
+    651 "Last cookie save"
+    652 "InPrivate"
+    653 "Jade add-on (BHO)"
+    654 "Page shown by Jade"
+    655 "Connection to Vega"
+    656 "Proxy"
+    657 "Navigation"
+    658 "Last external link"
+    659 "Versions"
+    670 "%SITE% wants to open another program."
+    671 "This page wants to open another program."
+    672 "Link type: %1"
+    673 "Address: %1"
+    674 "Program: %1"
+    675 "Open it only if you trust this page. Open the program?"
+    676 "No program on this computer opens %1 links."
+    680 "Hardware"
+    681 "Software"
+    682 "Not known yet"
+    683 "Yes"
+    684 "No"
+    685 "None"
+    686 "not available: %1"
+    687 "Software, Safe Mode"
+    688 "known from an earlier test"
+    689 "tested at this start"
+    690 "the test was slow, the next start uses its result"
+    691 "left out after a failure: %1"
+    692 "started in %1 ms"
+    693 "off in Jade Options"
+    694 "held by this tab"
+    695 "shared with another tab"
+    696 "waiting"
+    697 "saved"
+    698 "Vega did not answer"
+    699 "Yes, temporary profile"
+    700 "Yes"
+    701 "No"
+    702 "Connected"
+    703 "Not connected"
+    704 "pages opened: %1"
+    705 "No Jade page is open here. Open Jade Options from a page that Jade shows."
+    706 "Copy safe report"
+    707 "Save safe logs"
+    708 "Test graphics again"
+    709 "Copied"
+    710 "Item"
+    711 "State"
+    712 "Runs when Vega starts next"
+    713 "Process"
+    714 "CPU"
+    715 "Memory"
+    716 "Private"
+    717 "Update:"
+    718 "Every second"
+    719 "Every 2 seconds"
+    720 "Every 5 seconds"
+    721 "Processes: %1, CPU %2, private memory %3"
+    722 "Tab: %1"
+    723 "Pop-up: %1"
+    724 "Frame in: %1"
+    725 "DevTools: %1"
+    726 "Shared: Vega"
+    727 "Shared: graphics (GPU)"
+    728 "Service: %1"
+    729 "Not assigned to a page"
+    730 "Paused"
+    731 "Refresh now"
+END
+
+LANGUAGE 21,1
+STRINGTABLE
+BEGIN
+    633 "Diagnostyka"
+    634 "Wydajność"
+    640 "Akceleracja"
+    641 "Moduł grafiki"
+    642 "Ostatni test grafiki"
+    643 "Awarie grafiki"
+    644 "Formaty wideo"
+    645 "Formaty dźwięku"
+    646 "Ostatnie odtwarzanie"
+    647 "Ostatnia zgoda"
+    648 "Widevine (DRM)"
+    649 "Folder profilu"
+    650 "Blokada profilu"
+    651 "Ostatni zapis cookie"
+    652 "InPrivate"
+    653 "Dodatek Jade (BHO)"
+    654 "Strona w Jade"
+    655 "Połączenie z Vega"
+    656 "Serwer proxy"
+    657 "Nawigacja"
+    658 "Ostatni link zewnętrzny"
+    659 "Wersje"
+    670 "%SITE% chce otworzyć inny program."
+    671 "Ta strona chce otworzyć inny program."
+    672 "Typ linku: %1"
+    673 "Adres: %1"
+    674 "Program: %1"
+    675 "Otwórz tylko, jeśli ufasz tej stronie. Otworzyć program?"
+    676 "Żaden program na tym komputerze nie otwiera linków %1."
+    680 "Sprzętowa"
+    681 "Programowa"
+    682 "Jeszcze nieznane"
+    683 "Tak"
+    684 "Nie"
+    685 "Brak"
+    686 "niedostępne: %1"
+    687 "Programowa, tryb awaryjny"
+    688 "z wcześniejszego testu"
+    689 "sprawdzona przy tym uruchomieniu"
+    690 "test trwał długo, wynik zadziała przy następnym uruchomieniu"
+    691 "pominięte po awarii: %1"
+    692 "uruchomienie %1 ms"
+    693 "wyłączone w Opcjach Jade"
+    694 "używa go ta karta"
+    695 "współdzielony z inną kartą"
+    696 "oczekiwanie"
+    697 "zapisano"
+    698 "Vega nie odpowiedziała"
+    699 "Tak, profil tymczasowy"
+    700 "Tak"
+    701 "Nie"
+    702 "Połączono"
+    703 "Brak połączenia"
+    704 "otwarte strony: %1"
+    705 "Nie ma tu otwartej strony Jade. Otwórz Opcje Jade na stronie wyświetlanej przez Jade."
+    706 "Kopiuj bezpieczny raport"
+    707 "Zapisz bezpieczne dzienniki"
+    708 "Sprawdź grafikę ponownie"
+    709 "Skopiowano"
+    710 "Element"
+    711 "Stan"
+    712 "Przy następnym uruchomieniu Vega"
+    713 "Proces"
+    714 "Procesor"
+    715 "Pamięć"
+    716 "Prywatna"
+    717 "Odświeżanie:"
+    718 "Co sekundę"
+    719 "Co 2 sekundy"
+    720 "Co 5 sekund"
+    721 "Procesy: %1, procesor %2, pamięć prywatna %3"
+    722 "Karta: %1"
+    723 "Wyskakujące okno: %1"
+    724 "Ramka na stronie: %1"
+    725 "DevTools: %1"
+    726 "Wspólny: Vega"
+    727 "Wspólny: grafika (GPU)"
+    728 "Usługa: %1"
+    729 "Nieprzypisany do strony"
+    730 "Wstrzymane"
+    731 "Odśwież teraz"
+END
+
+LANGUAGE 7,1
+STRINGTABLE
+BEGIN
+    633 "Diagnose"
+    634 "Leistung"
+    640 "Beschleunigung"
+    641 "Grafikmodul"
+    642 "Letzter Grafiktest"
+    643 "Grafikfehler"
+    644 "Videoformate"
+    645 "Audioformate"
+    646 "Letzte Wiedergabe"
+    647 "Letzte Berechtigung"
+    648 "Widevine (DRM)"
+    649 "Profilordner"
+    650 "Profilsperre"
+    651 "Letzte Cookie-Sicherung"
+    652 "InPrivate"
+    653 "Jade-Add-On (BHO)"
+    654 "Seite in Jade"
+    655 "Verbindung zu Vega"
+    656 "Proxy"
+    657 "Navigation"
+    658 "Letzter externer Link"
+    659 "Versionen"
+    670 "%SITE% möchte ein anderes Programm öffnen."
+    671 "Diese Seite möchte ein anderes Programm öffnen."
+    672 "Linktyp: %1"
+    673 "Adresse: %1"
+    674 "Programm: %1"
+    675 "Öffnen Sie es nur, wenn Sie dieser Seite vertrauen. Programm öffnen?"
+    676 "Kein Programm auf diesem Computer öffnet %1-Links."
+    680 "Hardware"
+    681 "Software"
+    682 "Noch nicht bekannt"
+    683 "Ja"
+    684 "Nein"
+    685 "Keine"
+    686 "nicht verfügbar: %1"
+    687 "Software, abgesicherter Modus"
+    688 "aus einem früheren Test"
+    689 "bei diesem Start getestet"
+    690 "Test zu langsam, das Ergebnis gilt ab dem nächsten Start"
+    691 "nach Fehler ausgelassen: %1"
+    692 "Start in %1 ms"
+    693 "in den Jade-Optionen aus"
+    694 "von diesem Tab gehalten"
+    695 "mit einem anderen Tab geteilt"
+    696 "wartet"
+    697 "gespeichert"
+    698 "Vega hat nicht geantwortet"
+    699 "Ja, temporäres Profil"
+    700 "Ja"
+    701 "Nein"
+    702 "Verbunden"
+    703 "Nicht verbunden"
+    704 "geöffnete Seiten: %1"
+    705 "Hier ist keine Jade-Seite geöffnet. Öffnen Sie die Jade-Optionen auf einer Seite, die Jade anzeigt."
+    706 "Sicheren Bericht kopieren"
+    707 "Sichere Protokolle speichern"
+    708 "Grafik neu testen"
+    709 "Kopiert"
+    710 "Element"
+    711 "Status"
+    712 "Beim nächsten Start von Vega"
+    713 "Prozess"
+    714 "CPU"
+    715 "Speicher"
+    716 "Privat"
+    717 "Aktualisieren:"
+    718 "Jede Sekunde"
+    719 "Alle 2 Sekunden"
+    720 "Alle 5 Sekunden"
+    721 "Prozesse: %1, CPU %2, privater Speicher %3"
+    722 "Tab: %1"
+    723 "Pop-up: %1"
+    724 "Frame in: %1"
+    725 "DevTools: %1"
+    726 "Gemeinsam: Vega"
+    727 "Gemeinsam: Grafik (GPU)"
+    728 "Dienst: %1"
+    729 "Keiner Seite zugeordnet"
+    730 "Angehalten"
+    731 "Jetzt aktualisieren"
+END
+
+LANGUAGE 25,1
+STRINGTABLE
+BEGIN
+    633 "Диагностика"
+    634 "Производительность"
+    640 "Ускорение"
+    641 "Графический модуль"
+    642 "Последний тест графики"
+    643 "Сбои графики"
+    644 "Форматы видео"
+    645 "Форматы звука"
+    646 "Воспроизведение"
+    647 "Ответ о доступе"
+    648 "Widevine (DRM)"
+    649 "Папка профиля"
+    650 "Блокировка профиля"
+    651 "Сохранение cookie"
+    652 "InPrivate"
+    653 "Надстройка Jade (BHO)"
+    654 "Страница в Jade"
+    655 "Связь с Vega"
+    656 "Прокси-сервер"
+    657 "Навигация"
+    658 "Внешняя ссылка"
+    659 "Версии"
+    670 "%SITE% хочет открыть другую программу."
+    671 "Эта страница хочет открыть другую программу."
+    672 "Тип ссылки: %1"
+    673 "Адрес: %1"
+    674 "Программа: %1"
+    675 "Открывайте, только если доверяете этой странице. Открыть программу?"
+    676 "На этом компьютере нет программы для ссылок %1."
+    680 "Аппаратное"
+    681 "Программное"
+    682 "Пока неизвестно"
+    683 "Да"
+    684 "Нет"
+    685 "Нет данных"
+    686 "недоступно: %1"
+    687 "Программное, безопасный режим"
+    688 "по прежнему тесту"
+    689 "проверено при этом запуске"
+    690 "тест шёл долго, результат будет учтён при следующем запуске"
+    691 "отключено после сбоя: %1"
+    692 "запуск за %1 мс"
+    693 "отключено в параметрах Jade"
+    694 "занята этой вкладкой"
+    695 "общая с другой вкладкой"
+    696 "ожидание"
+    697 "сохранено"
+    698 "Vega не ответила"
+    699 "Да, временный профиль"
+    700 "Да"
+    701 "Нет"
+    702 "Есть"
+    703 "Отсутствует"
+    704 "открыто страниц: %1"
+    705 "Страница Jade не открыта. Откройте параметры на странице, которую показывает Jade."
+    706 "Копировать отчёт"
+    707 "Сохранить журналы"
+    708 "Проверить графику"
+    709 "Скопировано"
+    710 "Параметр"
+    711 "Состояние"
+    712 "При следующем запуске Vega"
+    713 "Процесс"
+    714 "ЦП"
+    715 "Память"
+    716 "Частная"
+    717 "Обновлять:"
+    718 "Каждую секунду"
+    719 "Каждые 2 секунды"
+    720 "Каждые 5 секунд"
+    721 "Процессов: %1, ЦП %2, частная память %3"
+    722 "Вкладка: %1"
+    723 "Всплывающее окно: %1"
+    724 "Фрейм на странице: %1"
+    725 "DevTools: %1"
+    726 "Общий: Vega"
+    727 "Общий: графика (GPU)"
+    728 "Служба: %1"
+    729 "Не связан со страницей"
+    730 "Приостановлено"
+    731 "Обновить сейчас"
+END
+
+LANGUAGE LANG_ITALIAN, SUBLANG_ITALIAN
+STRINGTABLE
+BEGIN
+    633 "Diagnostica"
+    634 "Prestazioni"
+    640 "Accelerazione"
+    641 "Modulo grafico"
+    642 "Ultimo test grafico"
+    643 "Errori grafici"
+    644 "Formati video"
+    645 "Formati audio"
+    646 "Ultima riproduzione"
+    647 "Ultima autorizzazione"
+    648 "Widevine (DRM)"
+    649 "Cartella del profilo"
+    650 "Blocco del profilo"
+    651 "Ultimo salvataggio cookie"
+    652 "InPrivate"
+    653 "Componente Jade (BHO)"
+    654 "Pagina in Jade"
+    655 "Connessione a Vega"
+    656 "Proxy"
+    657 "Navigazione"
+    658 "Ultimo link esterno"
+    659 "Versioni"
+    670 "%SITE% vuole aprire un altro programma."
+    671 "Questa pagina vuole aprire un altro programma."
+    672 "Tipo di link: %1"
+    673 "Indirizzo: %1"
+    674 "Programma: %1"
+    675 "Apri solo se ti fidi di questa pagina. Aprire il programma?"
+    676 "Nessun programma su questo computer apre i link %1."
+    680 "Hardware"
+    681 "Software"
+    682 "Non ancora noto"
+    683 "Sì"
+    684 "No"
+    685 "Nessuno"
+    686 "non disponibile: %1"
+    687 "Software, modalità provvisoria"
+    688 "da un test precedente"
+    689 "verificato a questo avvio"
+    690 "test lento, il risultato vale dal prossimo avvio"
+    691 "esclusi dopo un errore: %1"
+    692 "avvio in %1 ms"
+    693 "disattivato nelle opzioni"
+    694 "usato da questa scheda"
+    695 "condiviso con un'altra scheda"
+    696 "in attesa"
+    697 "salvato"
+    698 "Vega non ha risposto"
+    699 "Sì, profilo temporaneo"
+    700 "Sì"
+    701 "No"
+    702 "Connesso"
+    703 "Non connesso"
+    704 "pagine aperte: %1"
+    705 "Qui non ci sono pagine di Jade. Apri le opzioni da una pagina mostrata da Jade."
+    706 "Copia rapporto sicuro"
+    707 "Salva log sicuri"
+    708 "Ripeti test grafico"
+    709 "Copiato"
+    710 "Voce"
+    711 "Stato"
+    712 "Al prossimo avvio di Vega"
+    713 "Processo"
+    714 "CPU"
+    715 "Memoria"
+    716 "Privata"
+    717 "Aggiorna:"
+    718 "Ogni secondo"
+    719 "Ogni 2 secondi"
+    720 "Ogni 5 secondi"
+    721 "Processi: %1, CPU %2, memoria privata %3"
+    722 "Scheda: %1"
+    723 "Popup: %1"
+    724 "Frame in: %1"
+    725 "DevTools: %1"
+    726 "Condiviso: Vega"
+    727 "Condiviso: grafica (GPU)"
+    728 "Servizio: %1"
+    729 "Non assegnato a una pagina"
+    730 "In pausa"
+    731 "Aggiorna ora"
 END

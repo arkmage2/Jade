@@ -1,5 +1,6 @@
 #include "Frame.h"
 #include "JadeRuntime.inl"
+#include "LogPrivacy.inl"
 #include <shlwapi.h>
 #include <shlobj.h>
 #include <aclapi.h>
@@ -67,7 +68,10 @@ DWORD OpenProfileHandle(const Wide& path, Handle& result, DWORD access, DWORD sh
     if (file == INVALID_HANDLE_VALUE)
     {
         const DWORD error = GetLastError();
-        if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+        // Another tab owning the lock file is the normal way to share a profile,
+        // and a waiting tab polls it.
+        const bool owned = error == ERROR_SHARING_VIOLATION && disposition == OPEN_ALWAYS;
+        if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND && !owned)
         {
             wchar_t args[160];
             swprintf_s(args, _countof(args),
@@ -364,14 +368,15 @@ HRESULT WriteHostHtml(IHTMLDocument2* document, const Wide& ticket, const Wide& 
         }
     }
     const Wide tag = UserUiCulture();
-    const wchar_t* const replacements[][5] = {
-        {L"%%JADE_LANG%%", L"en-US", L"pl", L"de", L"ru"},
-        {L"%%JADE_TITLE%%", L"Internet Explorer could not open Jade", L"Program Internet Explorer nie mo\u017ce otworzy\u0107 Jade", L"Internet Explorer kann Jade nicht \u00f6ffnen", L"Internet Explorer \u043d\u0435 \u043c\u043e\u0436\u0435\u0442 \u043e\u0442\u043a\u0440\u044b\u0442\u044c Jade"},
-        {L"%%JADE_CAUSES%%", L"Most likely causes", L"Najbardziej prawdopodobne przyczyny", L"Wahrscheinliche Ursachen", L"\u041d\u0430\u0438\u0431\u043e\u043b\u0435\u0435 \u0432\u0435\u0440\u043e\u044f\u0442\u043d\u044b\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u044b"},
-        {L"%%JADE_ADDON%%", L"The Jade add-on is disabled.", L"Dodatek Jade jest wy\u0142\u0105czony.", L"Das Add-On Jade ist deaktiviert.", L"\u041d\u0430\u0434\u0441\u0442\u0440\u043e\u0439\u043a\u0430 Jade \u043e\u0442\u043a\u043b\u044e\u0447\u0435\u043d\u0430."},
-        {L"%%JADE_ARCH%%", L"The Jade host for this version of Internet Explorer is not registered.", L"Nie zarejestrowano hosta Jade dla tej wersji programu Internet Explorer.", L"Der Jade-Host f\u00fcr diese Version von Internet Explorer ist nicht registriert.", L"\u041a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 Jade \u0434\u043b\u044f \u044d\u0442\u043e\u0439 \u0432\u0435\u0440\u0441\u0438\u0438 Internet Explorer \u043d\u0435 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d."},
+    const wchar_t* const replacements[][6] = {
+        {L"%%JADE_LANG%%", L"en-US", L"pl", L"de", L"ru", L"it-IT"},
+        {L"%%JADE_TITLE%%", L"Internet Explorer could not open Jade", L"Program Internet Explorer nie mo\u017ce otworzy\u0107 Jade", L"Internet Explorer kann Jade nicht \u00f6ffnen", L"Internet Explorer \u043d\u0435 \u043c\u043e\u0436\u0435\u0442 \u043e\u0442\u043a\u0440\u044b\u0442\u044c Jade", L"Internet Explorer non riesce ad aprire Jade"},
+        {L"%%JADE_CAUSES%%", L"Most likely causes", L"Najbardziej prawdopodobne przyczyny", L"Wahrscheinliche Ursachen", L"\u041d\u0430\u0438\u0431\u043e\u043b\u0435\u0435 \u0432\u0435\u0440\u043e\u044f\u0442\u043d\u044b\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u044b", L"Cause pi\u00f9 probabili"},
+        {L"%%JADE_ADDON%%", L"The Jade add-on is disabled.", L"Dodatek Jade jest wy\u0142\u0105czony.", L"Das Add-On Jade ist deaktiviert.", L"\u041d\u0430\u0434\u0441\u0442\u0440\u043e\u0439\u043a\u0430 Jade \u043e\u0442\u043a\u043b\u044e\u0447\u0435\u043d\u0430.", L"Il componente aggiuntivo Jade \u00e8 disattivato."},
+        {L"%%JADE_ARCH%%", L"The Jade host for this version of Internet Explorer is not registered.", L"Nie zarejestrowano hosta Jade dla tej wersji programu Internet Explorer.", L"Der Jade-Host f\u00fcr diese Version von Internet Explorer ist nicht registriert.", L"\u041a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 Jade \u0434\u043b\u044f \u044d\u0442\u043e\u0439 \u0432\u0435\u0440\u0441\u0438\u0438 Internet Explorer \u043d\u0435 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d.", L"Il componente host di Jade per questa versione di Internet Explorer non \u00e8 registrato."},
     };
-    const int column = HasPrefix(tag,L"pl") ? 2 : HasPrefix(tag,L"de") ? 3 : HasPrefix(tag,L"ru") ? 4 : 1;
+    const int column = HasPrefix(tag,L"pl") ? 2 : HasPrefix(tag,L"de") ? 3 : HasPrefix(tag,L"ru") ? 4 :
+        HasPrefix(tag,L"it") ? 5 : 1;
     for (const auto& entry : replacements)
     {
         const size_t pos = html.find(entry[0]);
@@ -450,6 +455,20 @@ bool IsFrameUrl(const Wide& url)
 }
 
 Wide JadeSetting(const wchar_t* name, const wchar_t* fallback);
+
+// The page address in a modernie: address. The window of an allowed pop-up has
+// the form modernie:popup:TOKEN:URL, where TOKEN names the page Vega holds.
+Wide StripFrameScheme(const Wide& url, Wide* popup)
+{
+    if (popup) popup->clear();
+    if (!HasPrefix(url, L"modernie:")) return url;
+    const Wide target = url.substr(9);
+    if (!HasPrefix(target, L"popup:") || target.size() < 43 || target[42] != L':') return target;
+    const Wide token = target.substr(6, 36);
+    if (!IsTicketId(token)) return target;
+    if (popup) *popup = token;
+    return target.substr(43);
+}
 
 bool IsLegacyUpdateUrl(const Wide& url)
 {
@@ -644,9 +663,45 @@ Wide DiagnosticFile(const wchar_t* name)
     return Wide(path, length) + name;
 }
 
-void Trace(const wchar_t* event, DWORD status, const Wide& details)
+// Whether this IE process browses InPrivate. The answer never changes during its
+// life. IE 8 and later export the function. If it should be missing there, the
+// tab counts as private, so that nothing it does is kept by mistake.
+bool JadeInPrivate()
+{
+    static LONG known = 0; // 1 is ordinary, 2 is InPrivate.
+    LONG state = InterlockedCompareExchange(&known, 0, 0);
+    if (!state)
+    {
+        const HMODULE frame = GetModuleHandleW(L"ieframe.dll");
+        if (!frame) return false; // Too early to ask.
+        const auto ask = reinterpret_cast<BOOL (WINAPI*)()>(GetProcAddress(frame, "IEIsInPrivateBrowsing"));
+        state = (ask ? ask() != FALSE : IeHostMajorVersion() >= 8) ? 2 : 1;
+        InterlockedExchange(&known, state);
+    }
+    return state == 2;
+}
+
+// The log keeps no sign-in data, search words or user names. See LogPrivacy.inl.
+Wide JadeCleanText(const Wide& text)
+{
+    if (text.empty()) return text;
+    const int size = static_cast<int>(text.size());
+    std::string bytes(WideCharToMultiByte(CP_UTF8, 0, text.data(), size, NULL, 0, NULL, NULL), '\0');
+    if (bytes.empty()) return Wide();
+    WideCharToMultiByte(CP_UTF8, 0, text.data(), size, &bytes[0], static_cast<int>(bytes.size()), NULL, NULL);
+    const std::string clean = jade_log::Clean(bytes);
+    Wide result(MultiByteToWideChar(CP_UTF8, 0, clean.data(), static_cast<int>(clean.size()), NULL, 0), L'\0');
+    if (!result.empty())
+        MultiByteToWideChar(CP_UTF8, 0, clean.data(), static_cast<int>(clean.size()), &result[0], static_cast<int>(result.size()));
+    return result;
+}
+
+void Trace(const wchar_t* event, DWORD status, const Wide& originalDetails)
 {
     const DWORD originalError = GetLastError();
+    // In InPrivate even the name of a site stays out of the log.
+    const Wide details = !JadeInPrivate() || HasPrefix(event, L"Jade GPU") ? originalDetails :
+        originalDetails.empty() ? Wide() : Wide(L"[InPrivate]");
     const Wide path = DiagnosticFile(L"Jade.log");
     if (!path.empty())
     {
@@ -683,7 +738,7 @@ void Trace(const wchar_t* event, DWORD status, const Wide& details)
                 if (record.size() >= kBridgeLimit - 32) record += L" [truncated]";
             }
             record += L"\r\n";
-            const std::string utf8 = EncodeUtf8(record);
+            const std::string utf8 = jade_log::Clean(EncodeUtf8(record));
             DWORD written = 0;
             WriteFile(file.get(), utf8.data(), static_cast<DWORD>(utf8.size()), &written, NULL);
         }

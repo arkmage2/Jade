@@ -102,6 +102,7 @@ namespace
             {L"hr", L"Blokiraj oglase na ovom web-mjestu (Cat)"},
             {L"sr-Latn", L"Blokiraj oglase na ovom sajtu (Cat)"},
             {L"sr-Cyrl", L"\u0411\u043b\u043e\u043a\u0438\u0440\u0430\u0458 \u043e\u0433\u043b\u0430\u0441\u0435 \u043d\u0430 \u043e\u0432\u043e\u043c \u0441\u0430\u0458\u0442\u0443 (Cat)"},
+            {L"it", L"Blocca gli annunci su questo sito (Cat)"},
             {L"de", L"Werbung auf dieser Website blockieren (Cat)"},
             {L"ru", L"\u0411\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0440\u0435\u043a\u043b\u0430\u043c\u0443 \u043d\u0430 \u0441\u0430\u0439\u0442\u0435 (Cat)"},
             {L"pl", L"Blokuj reklamy w tej witrynie (Cat)"},
@@ -530,7 +531,8 @@ void FrameControl::ShowBrowserMenu(const std::vector<std::string>& fields)
     {
         const Wide lang = UserUiCulture();
         const wchar_t* mobileLabel = HasPrefix(lang,L"pl") ? L"Wersja mobilna" : HasPrefix(lang,L"de") ?
-            L"Mobile Website" : HasPrefix(lang,L"ru") ? L"\u041c\u043e\u0431\u0438\u043b\u044c\u043d\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f" : L"Mobile site";
+            L"Mobile Website" : HasPrefix(lang,L"ru") ? L"\u041c\u043e\u0431\u0438\u043b\u044c\u043d\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f" :
+            HasPrefix(lang,L"it") ? L"Sito mobile" : L"Mobile site";
         ::AppendMenuW(menu, MF_STRING | (mobile.count(site) ? MF_CHECKED : 0), Mobile, mobileLabel);
     }
     Wide inspect;

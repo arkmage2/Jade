@@ -5,11 +5,12 @@ def compile_actions():
     for cpu in ['x86','x64']:
         d=WORK/cpu
         d.mkdir(exist_ok=True,parents=True)
-        from Registration import PROVIDERS, scope_id
+        from Registration import PROVIDERS, RETIRED_PROVIDERS, scope_id
         import json
-        (d/'providers.inc').write_text(''.join(
-            '{'+','.join('L'+json.dumps(v) for v in (code,scope_id(code),*fields))+'},\n'
-            for code,*fields in PROVIDERS),encoding='ascii')
+        for name,table in (('providers.inc',PROVIDERS),('retired.inc',RETIRED_PROVIDERS)):
+            (d/name).write_text(''.join(
+                '{'+','.join('L'+json.dumps(v) for v in (code,scope_id(code),*fields))+'},\n'
+                for code,*fields in table),encoding='ascii')
         values=''
         for arch,name in zip(ROOTS,('win32host','modern64','legacy64')):
             value=hashlib.sha1((WORK/'signed'/arch/BIN[0]).read_bytes()).digest()

@@ -108,7 +108,8 @@ namespace {
 const CLSID kDesktopBroker =
     {0x17f89288,0x2976,0x49f2,{0xad,0x27,0x03,0x66,0xe3,0xcd,0x35,0x73}};
 
-bool DesktopIdentity() {
+bool DesktopIdentity(DWORD& level) {
+    level = 0;
     if (!JadeOS().identityKnown || JadeOS().container) return false;
     if (JadeOS().major < 6) return true;
     HANDLE h = NULL;
@@ -119,7 +120,7 @@ bool DesktopIdentity() {
     if (!GetTokenInformation(h, static_cast<TOKEN_INFORMATION_CLASS>(25),
         &info, sizeof(info), &bytes) || !IsValidSid(info.label.Sid)) return false;
     const BYTE n = *GetSidSubAuthorityCount(info.label.Sid);
-    const DWORD level = n ? *GetSidSubAuthority(info.label.Sid,n-1) : 0;
+    level = n ? *GetSidSubAuthority(info.label.Sid,n-1) : 0;
     return level >= 0x2000 && level < 0x3000;
 }
 
@@ -1192,6 +1193,97 @@ HRESULT StoreDesktopFavicon(DISPPARAMS& args, VARIANT* reply) {
 }
 #endif
 
+// A balloon with a title and a text. The icon in the notification area
+// disappears together with this object.
+class TextBalloon {
+    static constexpr UINT kEvent = WM_APP + 1;
+    HWND window_ = NULL;
+    HICON icon_ = NULL;
+    Handle clicked_, ended_;
+
+    static BOOL Notify(DWORD action, NOTIFYICONDATAW& data) {
+        using Call = BOOL (WINAPI*)(DWORD, PNOTIFYICONDATAW);
+        const HMODULE shell = LoadLibraryW(L"shell32.dll");
+        const auto call = shell ? reinterpret_cast<Call>(GetProcAddress(shell, "Shell_NotifyIconW")) : NULL;
+        return call && call(action, &data);
+    }
+    static LRESULT CALLBACK Proc(HWND window, UINT message, WPARAM w, LPARAM l) {
+        auto* self = reinterpret_cast<TextBalloon*>(GetWindowLongPtrW(window, GWLP_USERDATA));
+        if (message != kEvent || !self) return DefWindowProcW(window, message, w, l);
+        const UINT kind = LOWORD(l);
+        if (kind == NIN_BALLOONUSERCLICK && self->clicked_.valid()) SetEvent(self->clicked_.get());
+        else if ((kind == NIN_BALLOONTIMEOUT || kind == NIN_BALLOONHIDE) && self->ended_.valid())
+            SetEvent(self->ended_.get());
+        else return 0;
+        self->Remove();
+        return 0;
+    }
+    NOTIFYICONDATAW Icon() const {
+        NOTIFYICONDATAW data = {};
+        data.cbSize = NOTIFYICONDATAW_V2_SIZE;
+        data.hWnd = window_;
+        data.uID = 1;
+        data.uCallbackMessage = kEvent;
+        data.hIcon = icon_ ? icon_ : LoadIconW(NULL, IDI_INFORMATION);
+        return data;
+    }
+public:
+    ~TextBalloon() { Remove(); }
+    void Remove() {
+        if (window_) {
+            NOTIFYICONDATAW data = Icon();
+            Notify(NIM_DELETE, data);
+            SetWindowLongPtrW(window_, GWLP_USERDATA, 0);
+            DestroyWindow(window_);
+            window_ = NULL;
+        }
+        if (icon_) DestroyIcon(icon_);
+        icon_ = NULL;
+        clicked_.reset();
+        ended_.reset();
+    }
+    HRESULT Show(BSTR title, BSTR text, BSTR site, BSTR ticket) {
+        if (!title || !text || !site || !ticket || !*title || !*text || !IsTicketId(ticket))
+            return E_INVALIDARG;
+        Remove();
+        const HINSTANCE module = GetModuleHandleW(NULL);
+        WNDCLASSW type = {};
+        type.lpfnWndProc = Proc;
+        type.hInstance = module;
+        type.lpszClassName = L"Jade.TextBalloon";
+        RegisterClassW(&type);
+        window_ = CreateWindowExW(0, type.lpszClassName, NULL, 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, module, NULL);
+        if (!window_) return HRESULT_FROM_WIN32(GetLastError());
+        SetWindowLongPtrW(window_, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
+        // The DLL beside this program holds the Jade icon.
+        const HMODULE jade = LoadLibraryExW((ExecutableDirectory(NULL) + L"\\ModernIEFrame.dll").c_str(),
+            NULL, LOAD_LIBRARY_AS_DATAFILE);
+        if (jade) {
+            icon_ = static_cast<HICON>(LoadImageW(jade, MAKEINTRESOURCEW(128), IMAGE_ICON,
+                GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0));
+            FreeLibrary(jade);
+        }
+        const std::wstring name = std::wstring(L"JadeNotify_") + ticket;
+        clicked_.reset(OpenEventW(EVENT_MODIFY_STATE, FALSE, (name + L"_click").c_str()));
+        ended_.reset(OpenEventW(EVENT_MODIFY_STATE, FALSE, (name + L"_end").c_str()));
+        NOTIFYICONDATAW data = Icon();
+        wcsncpy_s(data.szTip, site, _TRUNCATE);
+        data.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+        BOOL shown = Notify(NIM_ADD, data);
+        if (shown) {
+            data.uFlags = NIF_INFO;
+            data.dwInfoFlags = NIIF_NONE;
+            wcsncpy_s(data.szInfoTitle, title, _TRUNCATE);
+            wcsncpy_s(data.szInfo, text, _TRUNCATE);
+            shown = Notify(NIM_MODIFY, data);
+        }
+        const DWORD error = GetLastError();
+        if (shown) return S_OK;
+        Remove();
+        return error ? HRESULT_FROM_WIN32(error) : E_FAIL;
+    }
+};
+
 class DesktopJob final : public IDispatch {
 #if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
     FrameTabIcon frameIcon_;
@@ -1268,6 +1360,8 @@ class DesktopJob final : public IDispatch {
         return S_OK;
     }
 
+    TextBalloon balloon_;
+
     HRESULT Dispatch(DISPID id, DISPPARAMS& p, VARIANT* reply) {
         VARIANT* v = p.rgvarg;
         if (p.cNamedArgs || (p.cArgs && !v)) return E_INVALIDARG;
@@ -1282,6 +1376,9 @@ class DesktopJob final : public IDispatch {
         if (id == 9) return frameIcon_.Set(p, reply);
         if (id == kStoreFavicon) return StoreDesktopFavicon(p, reply);
 #endif
+        if (id == 11 && p.cArgs == 4 && v[0].vt == VT_BSTR && v[1].vt == VT_BSTR &&
+            v[2].vt == VT_BSTR && v[3].vt == VT_BSTR)
+            return balloon_.Show(v[3].bstrVal, v[2].bstrVal, v[1].bstrVal, v[0].bstrVal);
         if (id == 6)
             return p.cArgs == 1 && v ? ShowHistoryPane(v[0]) : E_INVALIDARG;
         if (id == 2 && p.cArgs == 1 && v[0].vt == VT_UI4)
@@ -1329,7 +1426,7 @@ public:
         busy_ = true;
         HRESULT hr = E_OUTOFMEMORY;
         try { hr = Dispatch(id,*p,reply); } catch (...) {}
-        if (FAILED(hr) && id != 1 && id != 6 && id != 7 && id != 8 && id != 9 && id != kStoreFavicon)
+        if (FAILED(hr) && id != 1 && id != 6 && id != 7 && id != 8 && id != 9 && id != 11 && id != kStoreFavicon)
             PrintTrace("printer operation failed",GetLastError());
         busy_ = false;
         return hr;
@@ -1358,13 +1455,27 @@ public:
 };
 
 int DesktopServer() {
-    if (!DesktopIdentity() || FAILED(CoInitializeEx(NULL,COINIT_APARTMENTTHREADED))) return 3;
+    // An early exit here reaches IE only as CO_E_SERVER_EXEC_FAILURE after
+    // COM's timeout. Record the integrity level and the failing step.
+    DWORD level = 0;
+    const bool accepted = DesktopIdentity(level);
+    PrintTrace(accepted ? "desktop server start, integrity" :
+        "desktop server identity rejected, integrity", level);
+    if (!accepted) return 3;
+    HRESULT hr = CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
+    if (FAILED(hr)) {
+        PrintTrace("desktop server CoInitializeEx", static_cast<DWORD>(hr));
+        return 3;
+    }
     DesktopFactory factory;
     DWORD cookie = 0;
-    HRESULT hr = CoInitializeSecurity(const_cast<CLSID*>(&kDesktopBroker),-1,NULL,NULL,
+    hr = CoInitializeSecurity(const_cast<CLSID*>(&kDesktopBroker),-1,NULL,NULL,
         RPC_C_AUTHN_LEVEL_DEFAULT,RPC_C_IMP_LEVEL_IDENTIFY,NULL,EOAC_APPID,NULL);
-    if (SUCCEEDED(hr))
+    if (FAILED(hr)) PrintTrace("desktop server CoInitializeSecurity", static_cast<DWORD>(hr));
+    else {
         hr = CoRegisterClassObject(kDesktopBroker,&factory,CLSCTX_LOCAL_SERVER,REGCLS_MULTIPLEUSE,&cookie);
+        PrintTrace("desktop server CoRegisterClassObject", static_cast<DWORD>(hr));
+    }
     if (SUCCEEDED(hr)) {
         MSG m;
         while (GetMessageW(&m,NULL,0,0)>0) { TranslateMessage(&m); DispatchMessageW(&m); }

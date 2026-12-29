@@ -1,1804 +1,3198 @@
 en-US	Allow	Allow
+en-US	AllowAlways	Allow on every visit
+en-US	AllowOnce	Allow this time
 en-US	Appearance	Appearance
 en-US	Block	Block
 en-US	Both	%ORIGIN% wants to use your camera and microphone
 en-US	Camera	%ORIGIN% wants to use your camera
+en-US	Cancel	Cancel
 en-US	Clipboard	%ORIGIN% wants to see text and images copied to the clipboard
+en-US	Continue	Continue
 en-US	Dark	Dark
 en-US	DeleteData	Delete browsing data
 en-US	EntireScreen	Entire screen
 en-US	Find	&Find...
 en-US	IdleDetection	%ORIGIN% wants to know when you're actively using this device
 en-US	Inspect	I&nspect
+en-US	Leave	Leave
+en-US	LeaveText	Changes you made may not be saved.
+en-US	LeaveTitle	Leave site?
 en-US	Light	Light
+en-US	LoadConnect	Connecting...
+en-US	LoadPage	Loading...
 en-US	Location	%ORIGIN% wants to use your device's location
 en-US	Mic	%ORIGIN% wants to use your microphone
 en-US	MidiSysEx	%ORIGIN% wants to control and reprogram your MIDI devices
+en-US	Never	Never
+en-US	NoDialogs	Prevent this page from creating additional dialogs
+en-US	NoThanks	No thanks
 en-US	Notifications	%ORIGIN% wants to send you notifications
+en-US	PopupBlocked	Pop-ups were blocked on this page.
 en-US	Print	&Print...
+en-US	Repost	The page that you're looking for used information that you entered. Returning to that page might cause any action you took to be repeated. Do you want to continue?
 en-US	Reset	Reset to default
+en-US	Save	Save
+en-US	SavePassword	Save password for %ORIGIN%?
+en-US	Says	%ORIGIN% says
 en-US	Screen	%ORIGIN% wants to share the contents of your screen.
 en-US	SiteSettings	Site settings
 en-US	Stop	Stop sharing
 en-US	WindowManagement	%ORIGIN% wants to manage windows on all your displays
 af	Allow	Laat toe
+af	AllowAlways	Laat met elke besoek toe
+af	AllowOnce	Laat dié keer toe
 af	Appearance	Voorkoms
 af	Block	Blokkeer
 af	Both	%ORIGIN% wil jou kamera en mikrofoon gebruik
 af	Camera	%ORIGIN% wil jou kamera gebruik
+af	Cancel	Kanselleer
 af	Clipboard	%ORIGIN% wil teks en prente wat na die knipbord gekopieer is, sien
+af	Continue	Gaan voort
 af	Dark	Donker
 af	DeleteData	Vee blaaierdata uit
 af	EntireScreen	Hele skerm
 af	Find	Vind …
 af	IdleDetection	%ORIGIN% wil weet wanneer jy hierdie toestel aktief gebruik
 af	Inspect	Ondersoek
+af	Leave	Gaan uit
+af	LeaveText	Veranderinge wat jy aangebring het, sal dalk nie gestoor word nie.
+af	LeaveTitle	Verlaat werf?
 af	Light	Lig
+af	LoadConnect	Koppel tans …
+af	LoadPage	Laai tans …
 af	Location	%ORIGIN% wil jou rekenaar se ligging gebruik
 af	Mic	%ORIGIN% wil jou mikrofoon gebruik
 af	MidiSysEx	%ORIGIN% wil jou MIDI-toestelle beheer en herprogrammeer
+af	Never	Nooit
+af	NoDialogs	Verhoed hierdie bladsy om bykomende dialoë te skep
+af	NoThanks	Nee, dankie
+af	PopupBlocked	Opspringers is op hierdie bladsy geblokkeer.
 af	Print	Druk uit …
+af	Repost	Die bladsy wat jy soek, het inligting gebruik wat jy ingevoer het. As jy na daardie bladsy terugkeer, kan van die handelinge wat jy uitgevoer het, herhaal word. Wil jy voortgaan?
 af	Reset	Stel terug na verstek
+af	Save	Berg
+af	SavePassword	Stoor wagwoord vir %ORIGIN%?
+af	Says	%ORIGIN% sê
 af	Screen	%ORIGIN% wil jou skerm se inhoud deel.
 af	SiteSettings	Werfinstellings
 af	Stop	Hou op deel
 af	WindowManagement	%ORIGIN% wil die vensters op jou al jou skerms bestuur
 am	Allow	ፍቀድ
+am	AllowAlways	በእያንዳንዱ ጉብኝት ላይ ፍቀድ
+am	AllowOnce	በዚህ ጊዜ ፍቀድ
 am	Appearance	ገጽታ
 am	Block	አግድ
 am	Both	%ORIGIN% ካሜራዎን እና ማይክሮፎንዎን መጠቀም ይፈልጋል
 am	Camera	%ORIGIN% ካሜራዎን መጠቀም ይፈልጋል
+am	Cancel	ይቅር
 am	Clipboard	%ORIGIN% ወደ ቅንጥብ ሰሌዳው የተቀዱ ጽሑፍን እና ምስሎችን መመልከት ይፈልጋል
+am	Continue	ቀጥል
 am	Dark	ጨለማ
 am	DeleteData	የአሰሳ ውሂብን ይሰርዙ
 am	EntireScreen	መላው ማያ ገፅ
 am	Find	&አግኝ…
 am	IdleDetection	እርስዎ ይህን መሣሪያ መቼ በንቃት እየተጠቀሙ እንደሆነ %ORIGIN% ማወቅ ይፈልጋል
 am	Inspect	&መርምር
+am	Leave	ለቅቀህ ውጣ
+am	LeaveText	ያደረጓቸው ለውጦች ላይቀመጡ ይችላሉ።
+am	LeaveTitle	ከጣቢያ ይወጡ?
 am	Light	ብርሃን
+am	LoadConnect	በመገናኘት ላይ...
+am	LoadPage	በመጫን ላይ…
 am	Location	%ORIGIN% የኮምፒውተርዎን አካባቢ መጠቀም ይፈልጋል
 am	Mic	%ORIGIN% ማይክሮፎንዎን መጠቀም ይፈልጋል
 am	MidiSysEx	%ORIGIN% የእርስዎን MIDI መሣሪያዎች መቆጣጠር እና ዳግም ፕሮግራም ማድረግ ይፈልጋል
+am	Never	በፍጹም
+am	NoDialogs	ይህ ገፅ ተጨማሪ መገናኛዎችን እንዳይፈጥር አግድ
+am	NoThanks	አይ፣ አመሰግናለሁ
+am	PopupBlocked	በዚህ ገፅ ብቅ-ባዮች ታግደዋል።
 am	Print	&አትም…
+am	Repost	እየፈለጉት ያሉት ገፅ ያስገቡትን መረጃ ተጥቅሟል። ወደዛ ገፅ መመለስ ወስደውት የነበረውን ርምጃ እንዲደገም ሊያደርግ ይችላል። ለመቀጠል ይፈልጋሉ?
 am	Reset	ወደ ነባሪ ዳግም አስጀምር
+am	Save	አስቀምጥ
+am	SavePassword	ለ%ORIGIN% የይለፍ ቃል ይቀመጥ?
+am	Says	%ORIGIN% እንዲህ ይላል፦
 am	Screen	%ORIGIN% የማያ ገጽዎን ይዘቶች ማጋራት ይፈልጋል።
 am	SiteSettings	የጣቢያ ቅንብሮች
 am	Stop	ማጋራት አቁም
 am	WindowManagement	%ORIGIN% በሁሉም የእርስዎ ማሳያዎች ላይ መስኮቶችን ማስተዳደር ይፈልጋል
 ar	Allow	سماح
+ar	AllowAlways	السماح بالاستخدام في كل زيارة
+ar	AllowOnce	السماح هذه المرة
 ar	Appearance	المظهر
 ar	Block	حظر
 ar	Both	يريد %ORIGIN% استخدام الكاميرا والميكروفون.
 ar	Camera	يريد %ORIGIN% استخدام الكاميرا.
+ar	Cancel	إلغاء
 ar	Clipboard	يريد %ORIGIN% الاطلاع على النصوص والصور التي تم نسخها إلى الحافظة.
+ar	Continue	متابعة
 ar	Dark	داكن
 ar	DeleteData	حذف بيانات التصفّح
 ar	EntireScreen	الشاشة بكاملها
 ar	Find	&بحث...
 ar	IdleDetection	يريد الموقع الإلكتروني %ORIGIN% رصد استخدامك النشط لهذا الجهاز.
 ar	Inspect	ف&حص
+ar	Leave	الخروج
+ar	LeaveText	قد لا يتم حفظ التغييرات التي أجريتها.
+ar	LeaveTitle	هل تريد مغادرة الموقع؟
 ar	Light	فاتح
+ar	LoadConnect	جارٍ الاتصال...
+ar	LoadPage	جارٍ التحميل...
 ar	Location	يريد %ORIGIN% استخدام الموقع الجغرافي لجهاز الكمبيوتر.
 ar	Mic	يريد %ORIGIN% استخدام الميكروفون.
 ar	MidiSysEx	‏يريد الموقع الإلكتروني %ORIGIN% التحكُّم في أجهزة MIDI وإعادة برمجتها.
+ar	Never	مطلقًا
+ar	NoDialogs	منع هذه الصفحة من إنشاء مربعات حوار إضافية.
+ar	NoThanks	لا، شكرًا
+ar	PopupBlocked	تم منع عرض النوافذ المنبثقة في هذه الصفحة.
 ar	Print	ط&باعة...
+ar	Repost	استخدمت الصفحة التي تبحث عنها المعلومات التي أدخلتها وقد يؤدّي الرجوع إليها  إلى تكرار  جميع الإجراءات السابقة. هل تريد المتابعة؟
 ar	Reset	إعادة الضبط على الإعداد التلقائي
+ar	Save	حفظ
+ar	SavePassword	هل تريد حفظ كلمة المرور لـ %ORIGIN%؟
+ar	Says	يعرض موقع %ORIGIN%
 ar	Screen	يريد %ORIGIN% مشاركة محتوى شاشتك.
 ar	SiteSettings	إعدادات الموقع الإلكتروني
 ar	Stop	إيقاف المشاركة
 ar	WindowManagement	يريد %ORIGIN% إدارة النوافذ على جميع شاشات أجهزتك
 as	Allow	অনুমতি দিয়ক
+as	AllowAlways	প্ৰতিবাৰ যাওঁতে অনুমতি দিয়ক
+as	AllowOnce	এইবাৰ অনুমতি দিয়ক
 as	Appearance	ৰূপ
 as	Block	অৱৰোধ কৰক
 as	Both	%ORIGIN%এ আপোনাৰ কেমেৰা আৰু মাইক্ৰ’ফ’ন ব্যৱহাৰ কৰিব বিচাৰে
 as	Camera	%ORIGIN%এ আপোনাৰ কেমেৰা ব্যৱহাৰ কৰিব বিচাৰিছে
+as	Cancel	বাতিল কৰক
 as	Clipboard	%ORIGIN%এ ক্লিপব'ৰ্ডলৈ কপি কৰা পাঠ আৰু প্ৰতিচ্ছবি চাব বিচাৰে
+as	Continue	অব্যাহত ৰাখক
 as	Dark	গাঢ়
 as	DeleteData	ব্ৰাউজিঙৰ ডেটা মচক
 as	EntireScreen	সম্পূৰ্ণ স্ক্ৰীন
 as	Find	&বিচাৰক…
 as	IdleDetection	আপুনি এই ডিভাইচটো সক্ৰিয়ভাৱে ব্যৱহাৰ কৰি থকাৰ বিষয়ে %ORIGIN%এ জানিব বিচাৰে
 as	Inspect	প&ৰীক্ষা কৰক
+as	Leave	ত্যাগ কৰক
+as	LeaveText	আপুনি কৰা সালসলনিখিনি ছেভ কৰা নহ’ব পাৰে।
+as	LeaveTitle	ছাইটোৰ পৰা বাহিৰ হ’বনে?
 as	Light	পাতল
+as	LoadConnect	সংযোগ হৈছে...
+as	LoadPage	ল'ড হৈ আছে...
 as	Location	%ORIGIN%এ আপোনাৰ কম্পিউটাৰৰ অৱস্থান জানিব খোজে
 as	Mic	%ORIGIN%এ আপোনাৰ মাইক্ৰ'ফ'ন ব্যৱহাৰ কৰিব খোজে
 as	MidiSysEx	%ORIGIN%এ আপোনাৰ MIDI ডিভাইচ নিয়ন্ত্ৰণ আৰু ৰিপ্ৰ’গ্ৰাম কৰিব বিচাৰে
+as	Never	কেতিয়াও নহয়
+as	NoDialogs	এই পৃষ্ঠাটোক অতিৰিক্ত ডায়ল’গ সৃষ্টি কৰিব নিদিব
+as	NoThanks	নালাগে, ধন্যবাদ
+as	PopupBlocked	এই পৃষ্ঠাটোট পপ্-আপ অৱৰোধ কৰা হৈছে।
 as	Print	&প্ৰিণ্ট কৰক...
+as	Repost	আপুনি বিচাৰি থকা পৃষ্ঠাটোৱে আপুনি দিয়া তথ্য ব্যৱহাৰ কৰিছে। সেই পৃষ্ঠাটোলৈ উভতি গ’লে আপুনি লোৱা কোনো কাৰ্যকলাপৰ পুনৰাবৃত্তি হ’ব পাৰে। আপুনি অব্যাহত ৰাখিবলৈ বিচাৰেনে?
 as	Reset	ডিফ’ল্টলৈ ৰিছেট কৰক
+as	Save	ছেভ কৰক
+as	SavePassword	%ORIGIN%ৰ বাবে পাছৱর্ড ছেভ কৰিবনে?
+as	Says	%ORIGIN%এ কয় যে
 as	Screen	%ORIGIN%এ আপোনাৰ স্ক্ৰীনত থকা সমল শ্বেয়াৰ কৰিবলৈ বিচাৰিছে।
 as	SiteSettings	ছাইটৰ ছেটিংসমূহ
 as	Stop	শ্বেয়াৰ কৰা কার্য বন্ধ কৰক
 as	WindowManagement	%ORIGIN%এ আপোনাৰ আটাইবোৰ ডিছপ্লে’ত থকা ৱিণ্ড’সমূহ পৰিচালনা কৰিব বিচাৰে
 az	Allow	İcazə verin
+az	AllowAlways	Hər girişdə icazə verin
+az	AllowOnce	Bu dəfə icazə verin
 az	Appearance	Görünüş
 az	Block	Bloklayın
 az	Both	%ORIGIN% kameranızı və mikrofonunuzu istifadə etmək istəyir
 az	Camera	%ORIGIN% kameranızı istifadə etmək istəyir
+az	Cancel	Ləğv edin
 az	Clipboard	%ORIGIN% buferə kopylanan mətn və şəkillərə baxmaq istəyir
+az	Continue	Davam edin
 az	Dark	Tünd
 az	DeleteData	Baxış datasını silin
 az	EntireScreen	Bütün ekran
 az	Find	Tapın...
 az	IdleDetection	%ORIGIN% bu cihazdan nə zaman aktiv şəkildə istifadə etdiyinizi bilmək istədyir
 az	Inspect	Yoxlayın
+az	Leave	Tərk edin
+az	LeaveText	Etdiyiniz dəyişikliklər yadda saxlanıla bilməz.
+az	LeaveTitle	Saytdan çıxılsın?
 az	Light	İşıqlı
+az	LoadConnect	Qoşulur...
+az	LoadPage	Yüklənir...
 az	Location	%ORIGIN% kompüterinizin məkanından istifadə etmək istəyir
 az	Mic	%ORIGIN% mikrofonunuzu istifadə etmək istəyir
 az	MidiSysEx	%ORIGIN% MIDI cihazlarını idarə etmək və təkrar proqramlaşdırmaq istəyir
+az	Never	Heç vaxt
+az	NoDialogs	Bu səhifədə əlavə dialoqlar yaranmasın
+az	NoThanks	Yox, çox sağ olun
+az	PopupBlocked	Bu səhifədə popaplar bloklanıb.
 az	Print	&Çap edin...
+az	Repost	Baxdığınız səhifə daxil etdiyiniz məlumatı işlədir. Həmin səhifəyə qayıtmaq, etdiyiniz istənilən əməlin təkrarlanmasına səbəb ola bilər. Davam edirsiniz?
 az	Reset	Defolta sıfırlayın
+az	Save	Yadda saxlayın
+az	SavePassword	%ORIGIN% üçün parol yadda saxlanılsın?
+az	Says	%ORIGIN% deyir:
 az	Screen	%ORIGIN% ekranınızın məzmununu paylaşmaq istəyir.
 az	SiteSettings	Sayt ayarları
 az	Stop	Paylaşımı dayandırın
 az	WindowManagement	%ORIGIN% bütün displeylərinizdə pəncərələri idarə etmək istəyir
 be	Allow	Дазволіць
+be	AllowAlways	Дазваляць пры кожным наведванні
+be	AllowOnce	Дазволіць толькі ў гэты раз
 be	Appearance	Выгляд
 be	Block	Заблакіраваць
 be	Both	%ORIGIN% запытвае доступ да камеры і мікрафона
 be	Camera	%ORIGIN% запытвае доступ да камеры
+be	Cancel	Скасаваць
 be	Clipboard	Сайт %ORIGIN% запытвае доступ на прагляд тэкстаў і відарысаў, скапіраваных у буфер абмену
+be	Continue	Працягнуць
 be	Dark	Цёмная
 be	DeleteData	Выдаліць даныя пра работу ў браўзеры
 be	EntireScreen	Увесь экран
 be	Find	&Пошук...
 be	IdleDetection	Сайт %ORIGIN% запытвае дазвол на атрыманне інфармацыі пра тое, калі вы карыстаецеся гэтай прыладай
 be	Inspect	Пра&верыць
+be	Leave	Выйсці
+be	LeaveText	Магчыма, унесеныя змены не будуць захаваны.
+be	LeaveTitle	Закрыць сайт?
 be	Light	Светлая
+be	LoadConnect	Падключэнне...
+be	LoadPage	Загрузка…
 be	Location	%ORIGIN% запытвае доступ да вашага месцазнаходжання
 be	Mic	%ORIGIN% запытвае дазвол на выкарыстанне мікрафона
 be	MidiSysEx	Сайт %ORIGIN% запытвае дазвол на кіраванне вашымі прыладамі MIDI і іх перапраграміраванне
+be	Never	Ніколі
+be	NoDialogs	Не дазваляць гэтай старонцы ствараць дадатковыя дыялогавыя вокны
+be	NoThanks	Не, дзякуй
+be	PopupBlocked	Усплывальныя вокны на гэтай старонцы заблакіраваны.
 be	Print	&Друк...
+be	Repost	Старонка, на якую вы спрабуеце перайсці, выкарыстоўвала ўведзеныя вамі звесткі. Калі вярнуцца на яе, у выніку можа быць паўторна зробленае вамі дзеянне. Працягнуць?
 be	Reset	Скінуць налады да стандартных значэнняў
+be	Save	Захаваць
+be	SavePassword	Захаваць пароль для %ORIGIN%?
+be	Says	Паведамленне на старонцы %ORIGIN%
 be	Screen	Праграма "%ORIGIN%" запытвае дазвол на абагульванне змесціва экрана.
 be	SiteSettings	Налады сайтаў
 be	Stop	Спыніць абагульванне
 be	WindowManagement	Сайт %ORIGIN% запытвае дазвол кіраваць вокнамі на ўсіх дысплэях
 bg	Allow	Разрешаване
+bg	AllowAlways	Разрешаване при всяко посещение
+bg	AllowOnce	Разрешаване този път
 bg	Appearance	Облик
 bg	Block	Блокиране
 bg	Both	%ORIGIN% иска да използва камерата и микрофона ви
 bg	Camera	%ORIGIN% иска да използва камерата ви
+bg	Cancel	Отказ
 bg	Clipboard	%ORIGIN% иска да преглежда текста и изображенията, копирани в буферната памет
+bg	Continue	Напред
 bg	Dark	Тъмна
 bg	DeleteData	Данни за сърфир.: Изтриване
 bg	EntireScreen	Цял екран
 bg	Find	&Търсене...
 bg	IdleDetection	%ORIGIN% иска да знае кога това устройство се използва активно
 bg	Inspect	И&нспектиране
+bg	Leave	Излизане
+bg	LeaveText	Направените от вас промени може да не се запазят.
+bg	LeaveTitle	Искате ли да напуснете сайта?
 bg	Light	Светла
+bg	LoadConnect	Свързване...
+bg	LoadPage	Зарежда се...
 bg	Location	%ORIGIN% иска да използва местоположението на компютъра ви
 bg	Mic	%ORIGIN% иска да използва микрофона ви
 bg	MidiSysEx	%ORIGIN% иска да контролира и препрограмира MIDI устройствата ви
+bg	Never	Никога
+bg	NoDialogs	Да не се създават допълнителни диалогови прозорци от тази страница
+bg	NoThanks	Не, благодаря
+bg	PopupBlocked	Изскачащите прозорци са блокирани на тази страница.
 bg	Print	&Печат...
+bg	Repost	Страницата, която търсите, използва въведената от вас информация. Ако се върнете на тази страница, действията, които вече сте изпълнили, може да бъдат повторени. Искате ли да продължите?
 bg	Reset	Възстановяване на настройката по подразбиране
+bg	Save	Запазване
+bg	SavePassword	Да се запази ли паролата за %ORIGIN%?
+bg	Says	%ORIGIN% изпраща съобщение
 bg	Screen	%ORIGIN% иска да сподели съдържанието на екрана ви.
 bg	SiteSettings	Настройки за сайта
 bg	Stop	Спиране на споделянето
 bg	WindowManagement	%ORIGIN% иска разрешение за управление на прозорците на всичките ви екрани
 bn	Allow	অনুমতি দিন
+bn	AllowAlways	প্রতিটি ভিজিটের সময় অনুমতি দিন
+bn	AllowOnce	একবারের জন্য অনুমতি দিন
 bn	Appearance	উপস্থিতি
 bn	Block	ব্লক করুন
 bn	Both	%ORIGIN% আপনার ক্যামেরা ও মাইক্রোফোন ব্যবহার করতে চায়
 bn	Camera	%ORIGIN% আপনার ক্যামেরা ব্যবহার করতে চায়
+bn	Cancel	বাতিল
 bn	Clipboard	%ORIGIN% আপনার ক্লিপবোর্ডে কপি করা টেক্সট এবং ছবি দেখতে চায়
+bn	Continue	চালিয়ে যান
 bn	Dark	ডার্ক
 bn	DeleteData	ব্রাউজ করা ডেটা মুছে দিন
 bn	EntireScreen	সম্পূর্ণ স্ক্রিন
 bn	Find	&সন্ধান করুন...
 bn	IdleDetection	%ORIGIN% জানতে চায় আপনি সক্রিয়ভাবে কখন এই ডিভাইস ব্যবহার করেন
 bn	Inspect	স&তর্কভাবে পরীক্ষা করুন
+bn	Leave	ছেড়ে চলে যান
+bn	LeaveText	আপনার করা পরিবর্তনগুলি সংরক্ষণ নাও করা হতে পারে।
+bn	LeaveTitle	সাইট ছেড়ে যাবেন?
 bn	Light	লাইট
+bn	LoadConnect	সংযুক্ত হচ্ছে...
+bn	LoadPage	লোড হচ্ছে...
 bn	Location	%ORIGIN% আপনার কম্পিউটারের লোকেশন ব্যবহার করতে চায়
 bn	Mic	%ORIGIN% আপনার মাইক্রোফোন ব্যবহার করতে চায়
 bn	MidiSysEx	%ORIGIN% আপনার MIDI ডিভাইস কন্ট্রোল ও এটি রিপ্রোগ্রাম করতে চায়
+bn	Never	কখনই নয়
+bn	NoDialogs	এই পৃষ্ঠাটিকে অতিরিক্ত কথোপকথন তৈরি করা থেকে বাধা দিন
+bn	NoThanks	না থাক
+bn	PopupBlocked	এই পৃষ্ঠাতে পপ-আপগুলি ব্লক করা হয়েছে৷
 bn	Print	&প্রিন্ট...
+bn	Repost	আপনি যে পৃষ্ঠাটি খুঁজছেন সেটি আপনার দেওয়া তথ্য ব্যবহার করছে৷ এই পৃষ্ঠাতে ফিরে এলে কোনো অ্যাকশন আবার করতে হতে পারে৷ আপনি কি চালিয়ে যেতে চান?
 bn	Reset	ডিফল্টে রিসেট করুন
+bn	Save	সেভ করুন
+bn	SavePassword	%ORIGIN%-এর জন্য পাসওয়ার্ড সেভ করবেন?
+bn	Says	%ORIGIN% এ এটি দেখানো হচ্ছে
 bn	Screen	%ORIGIN% আপনার স্ক্রিনের কন্টেন্ট শেয়ার করতে চাইছে।
 bn	SiteSettings	সাইটের সেটিংস
 bn	Stop	শেয়ার করা বন্ধ করুন
 bn	WindowManagement	%ORIGIN% আপনার সব ডিসপ্লেতে উইন্ডো ম্যানেজ করার অনুমতি চায়
 bs	Allow	Dozvoli
+bs	AllowAlways	Dozvoli prilikom svake posjete
+bs	AllowOnce	Dozvoli ovaj put
 bs	Appearance	Izgled
 bs	Block	Blokiraj
 bs	Both	%ORIGIN% želi koristiti vašu kameru i mikrofon
 bs	Camera	%ORIGIN% želi koristiti vašu kameru
+bs	Cancel	Otkaži
 bs	Clipboard	%ORIGIN% želi vidjeti tekst i slike kopirane u međumemoriju
+bs	Continue	Nastavi
 bs	Dark	Tamno
 bs	DeleteData	Izbriši podatke pregledanja
 bs	EntireScreen	Cijeli ekran
 bs	Find	&Traži...
 bs	IdleDetection	%ORIGIN% želi pristupiti informacijama o vašem aktivnom korištenju ovog uređaja
 bs	Inspect	P&rovjeri
+bs	Leave	Napusti
+bs	LeaveText	Postoji mogućnost da se unesene promjene neće sačuvati.
+bs	LeaveTitle	Napustiti web lokaciju?
 bs	Light	Svijetlo
+bs	LoadConnect	Povezivanje…
+bs	LoadPage	Učitavanje...
 bs	Location	%ORIGIN% želi koristiti lokaciju vašeg računara
 bs	Mic	%ORIGIN% želi koristiti vaš mikrofon
 bs	MidiSysEx	%ORIGIN% želi kontrolirati i reprogramirati vaše MIDI uređaje
+bs	Never	Nikada
+bs	NoDialogs	Spriječi da ova stranica kreira dodatne dijaloške okvire
+bs	NoThanks	Ne, hvala
+bs	PopupBlocked	Skočni prozori su blokirani na ovoj stranici.
 bs	Print	Štam&panje...
+bs	Repost	Stranica koju tražite koristi informacije koje ste unijeli. Povratak na tu stranicu može uzrokovati ponavljanje bilo koje radnje koju ste poduzeli. Želite li nastaviti?
 bs	Reset	Vrati na zadano
+bs	Save	Sačuvaj
+bs	SavePassword	Sačuvati lozinku za %ORIGIN%?
+bs	Says	%ORIGIN% kaže
 bs	Screen	%ORIGIN% želi dijeliti sadržaj vašeg ekrana.
 bs	SiteSettings	Postavke web lokacije
 bs	Stop	Zaustavi dijeljenje
 bs	WindowManagement	%ORIGIN% želi upravljati prozorima na svim vašim ekranima
 ca	Allow	Permet
+ca	AllowAlways	Permet en cada visita
+ca	AllowOnce	Permet aquesta vegada
 ca	Appearance	Aparença
 ca	Block	Bloqueja
 ca	Both	%ORIGIN% vol utilitzar la càmera i el micròfon
 ca	Camera	%ORIGIN% vol utilitzar la càmera
+ca	Cancel	Cancel·la
 ca	Clipboard	%ORIGIN% vol veure el text i les imatges copiats al porta-retalls
+ca	Continue	Continua
 ca	Dark	Fosc
 ca	DeleteData	Suprimeix dades de navegació
 ca	EntireScreen	Tota la pantalla
 ca	Find	&Cerca...
 ca	IdleDetection	%ORIGIN% vol saber quan estàs utilitzant aquest dispositiu de manera activa
 ca	Inspect	I&nspecciona
+ca	Leave	Surt
+ca	LeaveText	És possible que els canvis que heu fet no es desin.
+ca	LeaveTitle	Vols sortir del lloc web?
 ca	Light	Clar
+ca	LoadConnect	Connectant...
+ca	LoadPage	S'està carregant...
 ca	Location	%ORIGIN% vol utilitzar la ubicació de l'ordinador
 ca	Mic	%ORIGIN% vol utilitzar el micròfon
 ca	MidiSysEx	%ORIGIN% vol controlar i reprogramar els teus dispositius MIDI
+ca	Never	Mai
+ca	NoDialogs	Impedeix que aquesta pàgina creï quadres de diàleg addicionals
+ca	NoThanks	No, gràcies
+ca	PopupBlocked	S'han bloquejat finestres emergents en aquesta pàgina.
 ca	Print	&Imprimeix...
+ca	Repost	La pàgina que busques utilitzava informació que vas introduir. Tornar a aquesta pàgina podria provocar una repetició de qualsevol acció realitzada. Vols continuar?
 ca	Reset	Restableix els valors predeterminats
+ca	Save	Desa
+ca	SavePassword	Vols desar la contrasenya per a %ORIGIN%?
+ca	Says	%ORIGIN% diu
 ca	Screen	%ORIGIN% vol compartir el contingut de la teva pantalla.
 ca	SiteSettings	Configuració del lloc web
 ca	Stop	Deixa de compartir
 ca	WindowManagement	%ORIGIN% vol gestionar finestres en totes les pantalles
 cs	Allow	Povolit
+cs	AllowAlways	Povolit při každé návštěvě
+cs	AllowOnce	Tentokrát povolit
 cs	Appearance	Vzhled
 cs	Block	Blokovat
 cs	Both	Web %ORIGIN% chce použít váš mikrofon a kameru
 cs	Camera	Webová stránka %ORIGIN% chce použít vaši kameru
+cs	Cancel	Zrušit
 cs	Clipboard	%ORIGIN% chce získat přístup k textu a obrázkům zkopírovaným do schránky
+cs	Continue	Pokračovat
 cs	Dark	Tmavý
 cs	DeleteData	Vymazat údaje o prohlížení
 cs	EntireScreen	Celá obrazovka
 cs	Find	&Najít...
 cs	IdleDetection	Web %ORIGIN% chce zjišťovat, kdy aktivně používáte toto zařízení
 cs	Inspect	&Prozkoumat
+cs	Leave	Odejít
+cs	LeaveText	Je možné, že provedené změny nebudou uloženy.
+cs	LeaveTitle	Opustit web?
 cs	Light	Světlý
+cs	LoadConnect	Připojování...
+cs	LoadPage	Načítání...
 cs	Location	Web %ORIGIN% chce použít polohu vašeho počítače
 cs	Mic	Stránka %ORIGIN% chce použít váš mikrofon
 cs	MidiSysEx	%ORIGIN% chce ovládat a přeprogramovat vaše zařízení MIDI
+cs	Never	Nikdy
+cs	NoDialogs	Bránit této stránce ve vytváření dalších dialogových oken
+cs	NoThanks	Ne, děkuji
+cs	PopupBlocked	Na této stránce byla zablokována vyskakovací okna.
 cs	Print	Tisk...
+cs	Repost	Stránka, kterou hledáte, používala vámi zadané informace. Návrat na tuto stránku by mohl způsobit, že akce, kterou jste provedli, bude opakována. Přejete si pokračovat?
 cs	Reset	Výchozí nastavení
+cs	Save	Uložit
+cs	SavePassword	Uložit heslo pro %ORIGIN%?
+cs	Says	Web %ORIGIN% říká
 cs	Screen	Aplikace %ORIGIN% chce sdílet obsah vaší obrazovky.
 cs	SiteSettings	Nastavení webu
 cs	Stop	Ukončit sdílení
 cs	WindowManagement	Web %ORIGIN% chce spravovat okna na všech obrazovkách
 cy	Allow	Caniatáu
+cy	AllowAlways	Caniatáu ar bob ymweliad
+cy	AllowOnce	Caniatáu y tro hwn
 cy	Appearance	Gwedd
 cy	Block	Rhwystro
 cy	Both	Mae %ORIGIN% eisiau defnyddio'ch camera a'ch meicroffon
 cy	Camera	Mae %ORIGIN% eisiau defnyddio'ch camera
+cy	Cancel	Canslo
 cy	Clipboard	Mae %ORIGIN% eisiau gweld testun a lluniau sydd wedi'u copïo i'r clipfwrdd
+cy	Continue	Parhau
 cy	Dark	Tywyll
 cy	DeleteData	Dileu data pori
 cy	EntireScreen	Sgrîn gyfan
 cy	Find	&Chwilio...
 cy	IdleDetection	Mae %ORIGIN% eisiau gwybod pan fyddwch wrthi'n defnyddio'r ddyfais hon
 cy	Inspect	A&rchwilio
+cy	Leave	Gadael
+cy	LeaveText	Mae'n bosib na fydd newidiadau a wnaethoch yn cael eu cadw.
+cy	LeaveTitle	Gadael y wefan?
 cy	Light	Golau
+cy	LoadConnect	Yn cysylltu...
+cy	LoadPage	Wrthi'n llwytho...
 cy	Location	Mae %ORIGIN% eisiau defnyddio lleoliad eich cyfrifiadur
 cy	Mic	Mae %ORIGIN% eisiau defnyddio'ch meicroffon
 cy	MidiSysEx	Mae %ORIGIN% eisiau rheoli ac ailraglennu eich dyfeisiau MIDI
+cy	Never	Byth
+cy	NoDialogs	Atal y dudalen hon rhag creu dialogau ychwanegol
+cy	NoThanks	Dim diolch
+cy	PopupBlocked	Cafodd ffenestri naid eu rhwystro ar y dudalen hon.
 cy	Print	&Argraffu...
+cy	Repost	Gwnaeth y dudalen rydych yn chwilio amdani ddefnyddio gwybodaeth y gwnaethoch ei rhoi. Mae'n bosib y bydd dychwelyd i'r dudalen honno achosi i unrhyw gamau a gymerwyd gennych gael eu hailadrodd. Ydych chi am barhau?
 cy	Reset	Ailosod i'r thema ddiofyn
+cy	Save	Cadw
+cy	SavePassword	Cadw'r cyfrinair ar gyfer %ORIGIN%?
+cy	Says	Mae %ORIGIN% yn dweud
 cy	Screen	Mae %ORIGIN% eisiau rhannu cynnwys eich sgrîn.
 cy	SiteSettings	Gosodiadau gwefan
 cy	Stop	Stopio rhannu
 cy	WindowManagement	Mae %ORIGIN% eisiau rheoli ffenestri ar eich holl sgriniau
 da	Allow	Tillad
+da	AllowAlways	Tillad ved hvert besøg
+da	AllowOnce	Tillad denne gang
 da	Appearance	Udseende
 da	Block	Bloker
 da	Both	%ORIGIN% anmoder om at bruge dit kamera og din mikrofon
 da	Camera	%ORIGIN% anmoder om at bruge dit kamera
+da	Cancel	Annuller
 da	Clipboard	%ORIGIN% vil gerne se tekst og billeder, der er kopieret til udklipsholderen
+da	Continue	Fortsæt
 da	Dark	Mørk
 da	DeleteData	Slet browserdata
 da	EntireScreen	Hele skærmen
 da	Find	&Find...
 da	IdleDetection	%ORIGIN% vil gerne vide, hvornår du aktivt bruger denne enhed
 da	Inspect	U&ndersøg
+da	Leave	Forlad
+da	LeaveText	Ændringer, du har foretaget, gemmes muligvis ikke.
+da	LeaveTitle	Vil du forlade websitet?
 da	Light	Lys
+da	LoadConnect	Tilslutter...
+da	LoadPage	Indlæser...
 da	Location	%ORIGIN% anmoder om at anvende computerens placering
 da	Mic	%ORIGIN% anmoder om at bruge din mikrofon
 da	MidiSysEx	%ORIGIN% anmoder om at styre og omprogrammere dine MIDI-enheder
+da	Never	Aldrig
+da	NoDialogs	Undgå, at denne side opretter yderligere dialogbokse
+da	NoThanks	Nej tak
+da	PopupBlocked	Pop op-vinduer blev blokeret på denne side.
 da	Print	&Udskriv...
+da	Repost	Siden, du søger, benyttede oplysninger, du har indtastet. Vender du tilbage til denne side kan det betyde, at enhver handling, du har foretaget, skal gentages. Vil du fortsætte?
 da	Reset	Nulstil til standard
+da	Save	Gem
+da	SavePassword	Vil du gemme adgangskoden til %ORIGIN%?
+da	Says	%ORIGIN% siger
 da	Screen	%ORIGIN% vil gerne dele indholdet på din skærm.
 da	SiteSettings	Websiteindstillinger
 da	Stop	Stop deling
 da	WindowManagement	%ORIGIN% vil administrere vinduer på alle dine skærme
 de	Allow	Zulassen
+de	AllowAlways	Bei jedem Besuch zulassen
+de	AllowOnce	Dieses Mal erlauben
 de	Appearance	Darstellung
 de	Block	Blockieren
 de	Both	%ORIGIN% möchte deine Kamera und dein Mikrofon verwenden
 de	Camera	%ORIGIN% möchte deine Kamera verwenden
+de	Cancel	Abbrechen
 de	Clipboard	%ORIGIN% möchte Texte und Bilder aus der Zwischenablage abrufen
+de	Continue	Weiter
 de	Dark	Dunkel
 de	DeleteData	Browserdaten löschen
 de	EntireScreen	Gesamter Bildschirm
 de	Find	&Suchen...
 de	IdleDetection	%ORIGIN% möchte Informationen zu deiner aktiven Nutzung dieses Geräts abrufen
 de	Inspect	Untersuchen
+de	Leave	Verlassen
+de	LeaveText	Deine Änderungen werden eventuell nicht gespeichert.
+de	LeaveTitle	Website verlassen?
 de	Light	Hell
+de	LoadConnect	Verbinden...
+de	LoadPage	Wird geladen...
 de	Location	%ORIGIN% möchte den Standort deines Computers nutzen
 de	Mic	%ORIGIN% möchte dein Mikrofon verwenden
 de	MidiSysEx	%ORIGIN% möchte deine MIDI-Geräte steuern und neu programmieren
+de	Never	Nie
+de	NoDialogs	Keine weiteren Dialogfelder auf dieser Seite zulassen
+de	NoThanks	Nein, danke
+de	PopupBlocked	Pop-ups wurden auf dieser Seite blockiert.
 de	Print	&Drucken...
+de	Repost	Die gesuchte Seite hat die von dir eingegebenen Informationen verwendet bzw. verarbeitet. Wenn du zu dieser Seite zurückgehst, wird eventuell eine schon ausgeführte Aktion wiederholt. Möchtest du fortfahren?
 de	Reset	Auf Standardeinstellungen zurücksetzen
+de	Save	Speichern
+de	SavePassword	Passwort für %ORIGIN% speichern?
+de	Says	Auf %ORIGIN% wird Folgendes angezeigt:
 de	Screen	%ORIGIN% möchte den Inhalt deines Bildschirms teilen.
 de	SiteSettings	Website-Einstellungen
 de	Stop	Freigabe beenden
 de	WindowManagement	%ORIGIN% möchte Fenster auf allen deinen Bildschirmen verwalten
 el	Allow	Επιτρέπεται
+el	AllowAlways	Να επιτρέπεται σε κάθε επίσκεψη
+el	AllowOnce	Να επιτραπεί αυτήν τη φορά
 el	Appearance	Εμφάνιση
 el	Block	Αποκλεισμός
 el	Both	Ο ιστότοπος %ORIGIN% επιθυμεί να χρησιμοποιήσει την κάμερα και το μικρόφωνο σας
 el	Camera	Ο ιστότοπος %ORIGIN% επιθυμεί να χρησιμοποιήσει την κάμερα σας
+el	Cancel	Ακύρωση
 el	Clipboard	Το %ORIGIN% θέλει να δει κείμενο και εικόνες που αντιγράφηκαν στο πρόχειρο
+el	Continue	Συνέχεια
 el	Dark	Σκούρο
 el	DeleteData	Διαγραφή δεδομένων περιήγησης
 el	EntireScreen	Πλήρης οθόνη
 el	Find	&Εύρεση...
 el	IdleDetection	Ο ιστότοπος %ORIGIN% θέλει να γνωρίζει πότε χρησιμοποιείτε ενεργά αυτήν τη συσκευή
 el	Inspect	Έ&λεγχος
+el	Leave	Αποχώρηση
+el	LeaveText	Οι αλλαγές που κάνατε ενδέχεται να μην έχουν αποθηκευτεί.
+el	LeaveTitle	Θέλετε να αποχωρήσετε από τον ιστότοπο;
 el	Light	Φωτεινό
+el	LoadConnect	Σύνδεση…
+el	LoadPage	Φόρτωση...
 el	Location	Ο ιστότοπος %ORIGIN% επιθυμεί να χρησιμοποιήσει την τοποθεσία του υπολογιστή σας
 el	Mic	Ο ιστότοπος %ORIGIN% επιθυμεί να χρησιμοποιήσει το μικρόφωνο σας
 el	MidiSysEx	Το %ORIGIN% θέλει να ελέγχει και να επαναπρογραμματίζει τις συσκευές MIDI
+el	Never	Ποτέ
+el	NoDialogs	Αποτροπή δημιουργίας πρόσθετων παραθύρων διαλόγου από αυτήν τη σελίδα
+el	NoThanks	Όχι, ευχαριστώ
+el	PopupBlocked	Έγινε αποκλεισμός των αναδυόμενων παραθύρων σε αυτήν τη σελίδα.
 el	Print	&Εκτύπωση...
+el	Repost	Στη σελίδα που αναζητάτε χρησιμοποποιήθηκαν πληροφορίες που καταχωρίσατε. Αν επιστρέψετε σε αυτή τη σελίδα ίσως επαναληφθούν ενέργειες που εκτελέσατε. Θέλετε να συνεχίσετε;
 el	Reset	Επαναφορά προεπιλογής
+el	Save	Αποθήκευση
+el	SavePassword	Αποθήκευση κωδικού πρόσβασης για %ORIGIN%;
+el	Says	Ο ιστότοπος %ORIGIN% λέει
 el	Screen	Η εφαρμογή %ORIGIN% θέλει να κάνει κοινή χρήση του περιεχομένου της οθόνης σας.
 el	SiteSettings	Ρυθμίσεις ιστότοπου
 el	Stop	Διακοπή κοινής χρήσης
 el	WindowManagement	Ο ιστότοπος %ORIGIN% θέλει να διαχειρίζεται τα παράθυρα σε όλες τις οθόνες σας
 en-GB	Allow	Allow
+en-GB	AllowAlways	Allow on every visit
+en-GB	AllowOnce	Allow this time
 en-GB	Appearance	Appearance
 en-GB	Block	Block
 en-GB	Both	%ORIGIN% wants to use your camera and microphone
 en-GB	Camera	%ORIGIN% wants to use your camera
+en-GB	Cancel	Cancel
 en-GB	Clipboard	%ORIGIN% wants to see text and images copied to the clipboard
+en-GB	Continue	Continue
 en-GB	Dark	Dark
 en-GB	DeleteData	Delete browsing data
 en-GB	EntireScreen	Entire screen
 en-GB	Find	&Find...
 en-GB	IdleDetection	%ORIGIN% wants to know when you're actively using this device
 en-GB	Inspect	I&nspect
+en-GB	Leave	Leave
+en-GB	LeaveText	Changes that you made may not be saved.
+en-GB	LeaveTitle	Leave site?
 en-GB	Light	Light
+en-GB	LoadConnect	Connecting...
+en-GB	LoadPage	Loading...
 en-GB	Location	%ORIGIN% wants to use your computer's location
 en-GB	Mic	%ORIGIN% wants to use your microphone
 en-GB	MidiSysEx	%ORIGIN% wants to control and reprogramme your MIDI devices
+en-GB	Never	Never
+en-GB	NoDialogs	Prevent this page from creating additional dialogues
+en-GB	NoThanks	No, thanks
+en-GB	PopupBlocked	Pop-ups were blocked on this page.
 en-GB	Print	&Print...
+en-GB	Repost	The page that you're looking for used information that you entered. Returning to that page might cause any action that you took to be repeated. Do you want to continue?
 en-GB	Reset	Reset to default
+en-GB	Save	Save
+en-GB	SavePassword	Save password for %ORIGIN%?
+en-GB	Says	%ORIGIN% says
 en-GB	Screen	%ORIGIN% wants to share the contents of your screen.
 en-GB	SiteSettings	Site settings
 en-GB	Stop	Stop sharing
 en-GB	WindowManagement	%ORIGIN% wants to manage windows on all your displays
 es	Allow	Permitir
+es	AllowAlways	Permitir en todas las visitas
+es	AllowOnce	Permitir esta vez
 es	Appearance	Aspecto
 es	Block	Bloquear
 es	Both	%ORIGIN% quiere usar la cámara y el micrófono
 es	Camera	%ORIGIN% quiere usar la cámara
+es	Cancel	Cancelar
 es	Clipboard	%ORIGIN% quiere ver el texto y las imágenes que se hayan copiado en el portapapeles
+es	Continue	Continuar
 es	Dark	Oscuro
 es	DeleteData	Borrar datos de navegación
 es	EntireScreen	Toda la pantalla
 es	Find	&Buscar...
 es	IdleDetection	%ORIGIN% quiere detectar cuándo usas activamente este dispositivo
 es	Inspect	I&nspeccionar
+es	Leave	Salir
+es	LeaveText	Es posible que los cambios no se guarden.
+es	LeaveTitle	¿Quieres salir del sitio web?
 es	Light	Claro
+es	LoadConnect	Conectando...
+es	LoadPage	Cargando...
 es	Location	%ORIGIN% quiere usar la ubicación de tu ordenador
 es	Mic	%ORIGIN% quiere usar el micrófono
 es	MidiSysEx	%ORIGIN% quiere controlar y reprogramar tus dispositivos MIDI
+es	Never	Nunca
+es	NoDialogs	Evitar que esta página cree cuadros de diálogo adicionales
+es	NoThanks	No, gracias
+es	PopupBlocked	Se han bloqueado los pop-ups en esta página.
 es	Print	Im&primir...
+es	Repost	La página que buscas ha utilizado la información que has especificado. Volver a la página podría provocar la repetición de alguna acción. ¿Quieres continuar?
 es	Reset	Restablecer predeterminado
+es	Save	Guardar
+es	SavePassword	¿Quieres guardar la contraseña de %ORIGIN%?
+es	Says	%ORIGIN% dice
 es	Screen	%ORIGIN% quiere compartir el contenido de tu pantalla.
 es	SiteSettings	Ajustes de los sitios web
 es	Stop	Dejar de compartir
 es	WindowManagement	%ORIGIN% quiere gestionar las ventanas en todas tus pantallas
 es-419	Allow	Permitir
+es-419	AllowAlways	Permitir en cada visita
+es-419	AllowOnce	Permitir esta vez
 es-419	Appearance	Diseño
 es-419	Block	Bloquear
 es-419	Both	%ORIGIN% desea usar tu cámara y micrófono
 es-419	Camera	%ORIGIN% desea usar tu cámara
+es-419	Cancel	Cancelar
 es-419	Clipboard	%ORIGIN% desea ver el texto y las imágenes copiados en el portapapeles
+es-419	Continue	Continuar
 es-419	Dark	Oscuro
 es-419	DeleteData	Borrar datos de navegación
 es-419	EntireScreen	Pantalla completa
 es-419	Find	&Buscar
 es-419	IdleDetection	%ORIGIN% quiere saber en qué momento estás usando activamente este dispositivo
 es-419	Inspect	Inspeccionar
+es-419	Leave	Abandonar
+es-419	LeaveText	Es posible que los cambios que implementaste no se puedan guardar.
+es-419	LeaveTitle	¿Deseas abandonar el sitio?
 es-419	Light	Claro
+es-419	LoadConnect	Conectando…
+es-419	LoadPage	Cargando...
 es-419	Location	%ORIGIN% desea usar la ubicación de tu computadora
 es-419	Mic	%ORIGIN% desea usar tu micrófono
 es-419	MidiSysEx	%ORIGIN% quiere controlar y reprogramar tus dispositivos MIDI
+es-419	Never	Nunca
+es-419	NoDialogs	Evitar que esta página cree cuadros de diálogo adicionales
+es-419	NoThanks	No, gracias
+es-419	PopupBlocked	Se bloquearon las ventanas emergentes en esta página.
 es-419	Print	Im&primir...
+es-419	Repost	La página que buscas ha utilizado la información que has especificado. Volver a la página podría provocar la repetición de alguna acción. ¿Deseas continuar?
 es-419	Reset	Restablecer configuración de zoom predeterminada
+es-419	Save	Guardar
+es-419	SavePassword	¿Quieres guardar la contraseña para %ORIGIN%?
+es-419	Says	%ORIGIN% dice
 es-419	Screen	%ORIGIN% desea compartir el contenido de tu pantalla.
 es-419	SiteSettings	Configuración de sitios
 es-419	Stop	Dejar de compartir
 es-419	WindowManagement	%ORIGIN% quiere administrar las ventanas de todas tus pantallas
 et	Allow	Luba
+et	AllowAlways	Luba igal külastusel
+et	AllowOnce	Luba sel korral
 et	Appearance	Välimus
 et	Block	Blokeeri
 et	Both	%ORIGIN% soovib kasutada teie kaamerat ja mikrofoni
 et	Camera	%ORIGIN% soovib kasutada teie kaamerat
+et	Cancel	Tühista
 et	Clipboard	%ORIGIN% soovib näha lõikelauale kopeeritud teksti ja kujutisi
+et	Continue	Jätka
 et	Dark	Tume
 et	DeleteData	Sirvimisandmete kustutamine
 et	EntireScreen	Kogu ekraan
 et	Find	&Otsi...
 et	IdleDetection	%ORIGIN% soovib teada, millal kasutate aktiivselt seda seadet
 et	Inspect	I&nspekteeri
+et	Leave	Lahku
+et	LeaveText	Tehtud muudatusi ei pruugita salvestada.
+et	LeaveTitle	Kas lahkuda saidilt?
 et	Light	Hele
+et	LoadConnect	Ühendamine ...
+et	LoadPage	Laadimine...
 et	Location	%ORIGIN% soovib kasutada teie arvuti asukohta
 et	Mic	%ORIGIN% soovib kasutada teie mikrofoni
 et	MidiSysEx	%ORIGIN% soovib juhtida ja ümber programmeerida teie MIDI-seadmeid
+et	Never	Mitte kunagi
+et	NoDialogs	Keela sellel lehel lisadialoogide loomine
+et	NoThanks	Tänan, ei
+et	PopupBlocked	Hüpikaknad blokeeriti sellel lehel.
 et	Print	&Prindi...
+et	Repost	Teie poolt otsitav lehekülg kasutas teie sisestatud andmeid. Sellele leheküljele naasmine võib kaasa tuua kõikide sooritatud tegevuste kordamise. Soovite jätkata?
 et	Reset	Lähtesta vaikeseadetele
+et	Save	Salvesta
+et	SavePassword	Kas salvestada saidi %ORIGIN% parool?
+et	Says	%ORIGIN% ütleb
 et	Screen	%ORIGIN% soovib teie ekraanikuval olevat sisu jagada.
 et	SiteSettings	Saidi seaded
 et	Stop	Lõpeta jagamine
 et	WindowManagement	%ORIGIN% soovib kõikidel teie ekraanidel aknaid hallata.
 eu	Allow	Baimendu
+eu	AllowAlways	Eman baimena bisita guztietan
+eu	AllowOnce	Eman baimena bisita honetan
 eu	Appearance	Itxura
 eu	Block	Blokeatu
 eu	Both	%ORIGIN% ostalariak zure kamera eta mikrofonoa erabili nahi ditu
 eu	Camera	%ORIGIN% webguneak kamera erabili nahi du
+eu	Cancel	Utzi
 eu	Clipboard	%ORIGIN% webguneak arbelean kopiatzen dituzun testuak eta irudiak ikusi nahi ditu
+eu	Continue	Egin aurrera
 eu	Dark	Iluna
 eu	DeleteData	Ezabatu arakatze-datuak
 eu	EntireScreen	Pantaila osoa
 eu	Find	&Bilatu…
 eu	IdleDetection	Gailua noiz erabiltzen ari zaren jakin nahi du %ORIGIN% webguneak
 eu	Inspect	I&kuskatu
+eu	Leave	Irten
+eu	LeaveText	Baliteke egindako aldaketak ez gordetzea.
+eu	LeaveTitle	Webgunetik irten nahi duzu?
 eu	Light	Argia
+eu	LoadConnect	Konektatzen…
+eu	LoadPage	Kargatzen…
 eu	Location	%ORIGIN% webguneak ordenagailuaren kokapena erabili nahi du
 eu	Mic	%ORIGIN% webguneak mikrofonoa erabili nahi du
 eu	MidiSysEx	%ORIGIN% webguneak zure MIDI gailuak kontrolatu eta berriro programatu behar ditu
+eu	Never	Inoiz ez
+eu	NoDialogs	Ez utzi orri honi elkarrizketa-koadroa gehigarriak sortzea
+eu	NoThanks	Ez, eskerrik asko
+eu	PopupBlocked	Orri honetako popup-mezuak blokeatu dira.
 eu	Print	In&primatu…
+eu	Repost	Bilatzen ari zaren orriak idatzi duzun informazioa erabili du. Orrira itzultzen bazara, baliteke egin dituzun ekintzak errepikatzea. Jarraitu nahi duzu?
 eu	Reset	Berrezarri balio lehenetsiak
+eu	Save	Gorde
+eu	SavePassword	%ORIGIN% webguneko pasahitza gorde nahi duzu?
+eu	Says	%ORIGIN% webguneak hau dio:
 eu	Screen	%ORIGIN% aplikazioak pantailan duzun edukia partekatu nahi du.
 eu	SiteSettings	Webgunearen ezarpenak
 eu	Stop	Utzi partekatzeari
 eu	WindowManagement	%ORIGIN% webguneak leihoak pantaila guztietan kudeatu behar ditu
 fa	Allow	اجازه دادن
+fa	AllowAlways	اجازه دادن در هر بازدید
+fa	AllowOnce	این دفعه اجازه دادن
 fa	Appearance	ظاهر
 fa	Block	مسدود کردن
 fa	Both	%ORIGIN% می‌خواهد از دوربین و میکروفن شما استفاده کند
 fa	Camera	%ORIGIN% می‌خواهد از دوربین شما استفاده کند
+fa	Cancel	لغو
 fa	Clipboard	%ORIGIN% می‌خواهد به نوشتار و تصاویر کپی‌شده در بریده‌دان دسترسی پیدا کند
+fa	Continue	ادامه
 fa	Dark	تاریک
 fa	DeleteData	حذف کردن داده‌های مرور
 fa	EntireScreen	کل صفحه‌نمایش
 fa	Find	&یافتن...
 fa	IdleDetection	%ORIGIN% می‌خواهد بداند چه زمانی به‌صورت فعال از این دستگاه استفاده می‌کنید
 fa	Inspect	بازرسی
+fa	Leave	ترک کردن
+fa	LeaveText	تغییراتی که انجام داده‌اید ممکن است ذخیره نشده باشند.
+fa	LeaveTitle	سایت را ترک می‌کنید؟
 fa	Light	روشن
+fa	LoadConnect	در حال اتصال..
+fa	LoadPage	در حال بارکردن…
 fa	Location	%ORIGIN% می‌خواهد از موقعیت مکانی رایانه شما استفاده کند
 fa	Mic	%ORIGIN% می‌خواهد از میکروفن شما استفاده کند
 fa	MidiSysEx	‏%ORIGIN% می‌خواهد دستگاه‌های MIDI شما را کنترل و مجدداً برنامه‌ریزی کند
+fa	Never	هرگز
+fa	NoDialogs	جلوگیری از ایجاد پنجره‌های اضافی توسط این صفحه
+fa	NoThanks	نه متشکرم
+fa	PopupBlocked	پنجره‌های بازشو در این صفحه مسدود شده‌اند.
 fa	Print	&چاپ...
+fa	Repost	صفحه‌ای که جستجو می‌کنید از اطلاعاتی استفاده می‌کند که شما وارد کرده‌اید. بازگشت به آن صفحه ممکن است باعث شود اقدامی را که قبلاً انجام دادید دوباره تکرار کنید. آیا می‌خواهید ادامه دهید؟
 fa	Reset	بازنشانی روی موارد پیش‌فرض
+fa	Save	ذخیره
+fa	SavePassword	گذرواژه %ORIGIN% ذخیره شود؟
+fa	Says	%ORIGIN% می‌گوید
 fa	Screen	%ORIGIN% می‌خواهد محتوای صفحه‌نمایشتان را هم‌رسانی کند
 fa	SiteSettings	تنظیمات سایت
 fa	Stop	توقف هم‌رسانی
 fa	WindowManagement	‫%ORIGIN% می‌خواهد پنجره‌های همه نمایشگرهایتان را مدیریت کند
 fi	Allow	Salli
+fi	AllowAlways	Salli jokaisella käynnillä
+fi	AllowOnce	Salli tällä kertaa
 fi	Appearance	Ulkoasu
 fi	Block	Estä
 fi	Both	%ORIGIN% haluaa käyttää kameraasi ja mikrofoniasi.
 fi	Camera	%ORIGIN% haluaa käyttää kameraasi.
+fi	Cancel	Peru
 fi	Clipboard	%ORIGIN% haluaa nähdä leikepöydälle kopioidun tekstin ja kuvat.
+fi	Continue	Jatka
 fi	Dark	Tumma
 fi	DeleteData	Poista selausdata
 fi	EntireScreen	Koko näyttö
 fi	Find	&Haku...
 fi	IdleDetection	%ORIGIN% haluaa tietää, kun käytät tätä laitetta aktiivisesti
 fi	Inspect	&Tarkista
+fi	Leave	Poistu
+fi	LeaveText	Tekemiäsi muutoksia ei välttämättä tallenneta.
+fi	LeaveTitle	Poistutaanko sivustolta?
 fi	Light	Vaalea
+fi	LoadConnect	Yhdistetään…
+fi	LoadPage	Ladataan...
 fi	Location	%ORIGIN% haluaa käyttää tietokoneesi sijaintia.
 fi	Mic	%ORIGIN% haluaa käyttää mikrofoniasi.
 fi	MidiSysEx	%ORIGIN% haluaa ohjata ja uudelleenohjelmoida MIDI-laitteitasi
+fi	Never	Ei koskaan
+fi	NoDialogs	Estä tätä sivua luomasta muita viestejä
+fi	NoThanks	Ei kiitos
+fi	PopupBlocked	Ponnahdusikkunat estettiin tällä sivulla.
 fi	Print	Tulo&sta...
+fi	Repost	Etsimäsi sivu käytti antamiasi tietoja. Sivulle palaaminen voi johtaa jokaisen tekemäsi toiminnon toistamiseen. Haluatko jatkaa?
 fi	Reset	Palauta oletusarvo
+fi	Save	Tallenna
+fi	SavePassword	Tallennetaanko salasanat: %ORIGIN%?
+fi	Says	Viesti osoitteesta %ORIGIN%
 fi	Screen	%ORIGIN% haluaa jakaa näyttösi sisällön.
 fi	SiteSettings	Sivustoasetukset
 fi	Stop	Lopeta jakaminen
 fi	WindowManagement	%ORIGIN% haluaa hallinnoida ikkunoita kaikilla näytöillä
 fil	Allow	Payagan
+fil	AllowAlways	Payagan sa bawat pagbisita
+fil	AllowOnce	Payagan sa ngayon
 fil	Appearance	Hitsura
 fil	Block	I-block
 fil	Both	Gustong gamitin ng %ORIGIN% ang iyong camera at mikropono
 fil	Camera	Gustong gamitin ng %ORIGIN% ang iyong camera
+fil	Cancel	Kanselahin
 fil	Clipboard	Gustong makita ng %ORIGIN% ang text at mga larawang kinopya sa clipboard
+fil	Continue	Magpatuloy
 fil	Dark	Madilim
 fil	DeleteData	I-delete ang browsing data
 fil	EntireScreen	Buong screen
 fil	Find	&Hanapin...
 fil	IdleDetection	Gustong malaman ng %ORIGIN% kung kailan mo aktibong ginagamit ang device na ito
 fil	Inspect	Surii&n
+fil	Leave	Umalis
+fil	LeaveText	Maaaring hindi ma-save ang mga pagbabagong ginawa mo.
+fil	LeaveTitle	Umalis sa site?
 fil	Light	Maliwanag
+fil	LoadConnect	Kumokonekta...
+fil	LoadPage	Naglo-load...
 fil	Location	Gustong gamitin ng %ORIGIN% ang lokasyon ng iyong computer
 fil	Mic	Gustong gamitin ng %ORIGIN% ang iyong mikropono
 fil	MidiSysEx	Gustong kontrolin at i-reprogram ng %ORIGIN% ang iyong mga MIDI device
+fil	Never	Hindi Kailanman
+fil	NoDialogs	Pigilan ang pahinang ito sa paggawa ng mga karagdagang dialog
+fil	NoThanks	Hindi salamat
+fil	PopupBlocked	Hinarangan ang mga pop-up sa pahinang ito.
 fil	Print	&I-print...
+fil	Repost	Ang pahina na hinahanap mo para sa paggamit ng impormasyon na ipinasok mo. Ang pagbalik sa pahinang iyon maaaring magsanhi ng anumang aksyon na akalo mo ay naulit. Nais mo bang ipagpatuloy?
 fil	Reset	I-reset sa default
+fil	Save	I-save
+fil	SavePassword	I-save ang password para sa %ORIGIN%?
+fil	Says	Isinasaad ng %ORIGIN% na
 fil	Screen	Gustong ibahagi ng %ORIGIN% ang mga content ng iyong screen.
 fil	SiteSettings	Mga setting ng site
 fil	Stop	Ihinto ang pagbabahagi
 fil	WindowManagement	Gustong pamahalaan ng %ORIGIN% ang mga window sa lahat ng iyong screen
 fr	Allow	Autoriser
+fr	AllowAlways	Autoriser à chaque visite
+fr	AllowOnce	Autoriser cette fois-ci
 fr	Appearance	Apparence
 fr	Block	Bloquer
 fr	Both	%ORIGIN% souhaite utiliser votre appareil photo et votre micro
 fr	Camera	%ORIGIN% souhaite utiliser votre caméra
+fr	Cancel	Annuler
 fr	Clipboard	%ORIGIN% souhaite voir le texte et les images copiés dans le presse-papiers
+fr	Continue	Continuer
 fr	Dark	Sombre
 fr	DeleteData	Supprimer les données de navigation
 fr	EntireScreen	Tout l'écran
 fr	Find	&Rechercher...
 fr	IdleDetection	%ORIGIN% souhaite savoir quand vous utilisez activement cet appareil
 fr	Inspect	I&nspecter
+fr	Leave	Quitter
+fr	LeaveText	Les modifications que vous avez apportées ne seront peut-être pas enregistrées.
+fr	LeaveTitle	Quitter le site Web ?
 fr	Light	Clair
+fr	LoadConnect	Connexion
+fr	LoadPage	Chargement en cours...
 fr	Location	%ORIGIN% souhaite utiliser la position de votre ordinateur
 fr	Mic	%ORIGIN% souhaite utiliser votre micro
 fr	MidiSysEx	%ORIGIN% souhaite contrôler et reprogrammer vos appareils MIDI
+fr	Never	Jamais
+fr	NoDialogs	Empêcher cette page de générer des boîtes de dialogue supplémentaires
+fr	NoThanks	Non, merci
+fr	PopupBlocked	Des fenêtres pop-up ont été bloquées sur cette page.
 fr	Print	Im&primer...
+fr	Repost	La page que vous recherchez a utilisé des informations que vous avez envoyées. Si vous revenez sur cette page, chaque action précédemment effectuée sera répétée. Souhaitez-vous continuer ?
 fr	Reset	Rétablir le thème par défaut
+fr	Save	Enregistrer
+fr	SavePassword	Enregistrer le mot de passe pour %ORIGIN% ?
+fr	Says	%ORIGIN% indique
 fr	Screen	%ORIGIN% souhaite partager le contenu de votre écran.
 fr	SiteSettings	Paramètres des sites
 fr	Stop	Arrêter le partage
 fr	WindowManagement	%ORIGIN% souhaite gérer les fenêtres sur tous vos écrans
 fr-CA	Allow	Autoriser
+fr-CA	AllowAlways	Autoriser à chaque visite
+fr-CA	AllowOnce	Autoriser cette fois
 fr-CA	Appearance	Apparence
 fr-CA	Block	Bloquer
 fr-CA	Both	L'hôte %ORIGIN% veut utiliser votre appareil photo et votre microphone
 fr-CA	Camera	%ORIGIN% veut utiliser votre caméra
+fr-CA	Cancel	Annuler
 fr-CA	Clipboard	%ORIGIN% veut voir le texte et les images copiés dans le presse-papiers
+fr-CA	Continue	Continuer
 fr-CA	Dark	Sombre
 fr-CA	DeleteData	Supp. données de navigation
 fr-CA	EntireScreen	Plein écran
 fr-CA	Find	Rec&hercher...
 fr-CA	IdleDetection	%ORIGIN% veut savoir si vous êtes en train d'utiliser cet appareil
 fr-CA	Inspect	I&nspecter
+fr-CA	Leave	Quitter
+fr-CA	LeaveText	Il est possible que les modifications que vous avez effectuées ne soient pas enregistrées.
+fr-CA	LeaveTitle	Quitter le site?
 fr-CA	Light	Clair
+fr-CA	LoadConnect	Connexion...
+fr-CA	LoadPage	Chargement en cours...
 fr-CA	Location	L'URL %ORIGIN% veut utiliser la position de votre ordinateur
 fr-CA	Mic	L'hôte %ORIGIN% veut utiliser votre microphone
 fr-CA	MidiSysEx	%ORIGIN% souhaite contrôler et reprogrammer vos appareils MIDI
+fr-CA	Never	Jamais
+fr-CA	NoDialogs	Empêcher cette page de générer des boîtes de dialogue supplémentaires
+fr-CA	NoThanks	Non merci
+fr-CA	PopupBlocked	Des fenêtres contextuelles ont été bloquées sur cette page.
 fr-CA	Print	Im&primer...
+fr-CA	Repost	La page que vous recherchez a utilisé de l'information que vous avez envoyée. Si vous revenez sur cette page, chaque action précédemment effectuée sera peut-être répétée. Souhaitez-vous continuer?
 fr-CA	Reset	Rétablir la valeur par défaut
+fr-CA	Save	Enregistrer
+fr-CA	SavePassword	Enregistrer le mot de passe pour %ORIGIN%?
+fr-CA	Says	%ORIGIN% indique
 fr-CA	Screen	%ORIGIN% veut partager le contenu de votre écran.
 fr-CA	SiteSettings	Paramètres des sites
 fr-CA	Stop	Arrêter le partage
 fr-CA	WindowManagement	%ORIGIN% veut gérer les fenêtres sur tous vos écrans
 gl	Allow	Permitir
+gl	AllowAlways	Permitir en todas as visitas
+gl	AllowOnce	Permitir esta vez
 gl	Appearance	Aparencia
 gl	Block	Bloquear
 gl	Both	O host %ORIGIN% quere utilizar a túa cámara e o micrófono
 gl	Camera	O host %ORIGIN% quere utilizar a túa cámara
+gl	Cancel	Cancelar
 gl	Clipboard	O URL %ORIGIN% quere ver o texto e as imaxes que se copian no portapapeis
+gl	Continue	Continuar
 gl	Dark	Escuro
 gl	DeleteData	Eliminar datos navegación
 gl	EntireScreen	Pantalla completa
 gl	Find	&Buscar...
 gl	IdleDetection	%ORIGIN% quere saber se estás utilizando este dispositivo de maneira activa
 gl	Inspect	I&nspeccionar
+gl	Leave	Saír
+gl	LeaveText	É posible que non se gardasen os cambios que fixeches.
+gl	LeaveTitle	Queres saír do sitio?
 gl	Light	Claro
+gl	LoadConnect	Conectando...
+gl	LoadPage	Cargando...
 gl	Location	O URL %ORIGIN% quere utilizar a localización do teu ordenador
 gl	Mic	O host %ORIGIN% quere usar o teu micrófono
 gl	MidiSysEx	%ORIGIN% quere controlar e volver programar os teus dispositivos MIDI
+gl	Never	Nunca
+gl	NoDialogs	Evitar que esta páxina cree caixas de diálogo adicionais
+gl	NoThanks	Non, grazas
+gl	PopupBlocked	Bloqueáronse as ventás emerxentes nesta páxina.
 gl	Print	&Imprimir...
+gl	Repost	A páxina que estás buscando utilizou información que inseriches ti. Se volves a esa páxina é posible que se repita algunha das accións que levaches a cabo. Queres continuar?
 gl	Reset	Restablecer valores predeterminados
+gl	Save	Gardar
+gl	SavePassword	Queres gardar o contrasinal de %ORIGIN%?
+gl	Says	%ORIGIN% di
 gl	Screen	%ORIGIN% solicita que compartas o contido da túa pantalla.
 gl	SiteSettings	Configuración do sitio
 gl	Stop	Deixar de compartir
 gl	WindowManagement	%ORIGIN% quere xestionar as ventás en todas as pantallas
 gu	Allow	મંજૂરી આપો
+gu	AllowAlways	દરેક મુલાકાત માટે મંજૂરી આપો
+gu	AllowOnce	આ વખત માટે મંજૂરી આપો
 gu	Appearance	દેખાવ
 gu	Block	અવરોધિત કરો
 gu	Both	%ORIGIN% તમારા કૅમેરા અને માઇક્રોફોનનો ઉપયોગ કરવા માગે છે
 gu	Camera	%ORIGIN% તમારા કૅમેરાનો ઉપયોગ કરવા માગે છે
+gu	Cancel	રદ કરો
 gu	Clipboard	%ORIGIN% ક્લિપબોર્ડ પર કૉપિ કરેલી ટેક્સ્ટ અને છબીઓને જોવા માંગે છે
+gu	Continue	આગળ વધો
 gu	Dark	ડાર્ક
 gu	DeleteData	બ્રાઉઝિંગ ડેટા ડિલીટ કરો
 gu	EntireScreen	સમગ્ર સ્ક્રીન
 gu	Find	&શોધો...
 gu	IdleDetection	%ORIGIN% જાણવા માગે છે કે તમે સક્રિય રૂપે આ ડિવાઇસનો ઉપયોગ ક્યારે કરો છો
 gu	Inspect	ત&પાસ કરો
+gu	Leave	છોડો
+gu	LeaveText	તમે કરેલા ફેરફારો સાચવવામાં આવ્યાં ન હોઇ શકે.
+gu	LeaveTitle	સાઇટ છોડવી છે?
 gu	Light	લાઇટ
+gu	LoadConnect	કનેક્ટિંગ...
+gu	LoadPage	લોડ કરી રહ્યું છે...
 gu	Location	%ORIGIN% તમારા કમ્પ્યુટરનાં સ્થાનનો ઉપયોગ કરવા માગે છે
 gu	Mic	%ORIGIN% તમારા માઇક્રોફોનનો ઉપયોગ કરવા માગે છે
 gu	MidiSysEx	%ORIGIN% તમારા MIDI ડિવાઇસ નિયંત્રિત કરવા અને ફરીથી પ્રોગ્રામ કરવા માગે છે
+gu	Never	ક્યારેય નહીં
+gu	NoDialogs	આ પેજને વધારાના સંવાદો બનાવતા અટકાવો
+gu	NoThanks	ના, આભાર
+gu	PopupBlocked	આ પેજ પરનાં પૉપ-અપ બ્લૉક હતા.
 gu	Print	&છાપો...
+gu	Repost	તમારા દ્વારા દાખલ કરાયેલી વપરાયેલી માહિતી માટે આ પેજ તમે જોઈ રહ્યા છો. તે પેજ પર પાછા જવાથી એવી કોઈપણ ક્રિયા ફરીથી થઈ શકે છે જે તમે પહેલા કરી હતી. શું તમે ચાલુ રાખવા માંગો છો?
 gu	Reset	ડિફૉલ્ટ પર રીસેટ કરો
+gu	Save	સાચવો
+gu	SavePassword	%ORIGIN% માટેનો પાસવર્ડ સાચવીએ?
+gu	Says	%ORIGIN% કહે છે કે
 gu	Screen	%ORIGIN% તમારી સ્ક્રીન પરનું કન્ટેન્ટ શેર કરવા માગે છે.
 gu	SiteSettings	સાઇટ સેટિંગ
 gu	Stop	શેર કરવાનું રોકો
 gu	WindowManagement	%ORIGIN% તમારા બધા ડિસ્પ્લે પર વિન્ડો મેનેજ કરવા માગે છે
 hi	Allow	अनुमति दें
+hi	AllowAlways	हमेशा के लिए अनुमति दें
+hi	AllowOnce	अभी के लिए अनुमति दें
 hi	Appearance	दिखने का तरीका
 hi	Block	ब्लॉक करें
 hi	Both	%ORIGIN% आपके कैमरा और माइक्रोफ़ोन का उपयोग करना चाहता है
 hi	Camera	%ORIGIN% को आपके कैमरे का इस्तेमाल करना है
+hi	Cancel	अभी नहीं
 hi	Clipboard	%ORIGIN% वे लेख और इमेज देखना चाहता है जिन्हें क्लिपबोर्ड पर कॉपी किया गया है
+hi	Continue	जारी रखें
 hi	Dark	गहरे रंग वाला मोड
 hi	DeleteData	ब्राउज़िंग डेटा मिटाएं
 hi	EntireScreen	पूरी स्क्रीन
 hi	Find	&ढूंढें...
 hi	IdleDetection	%ORIGIN% को यह जानना है कि आप इस डिवाइस का इस्तेमाल कब करते हैं
 hi	Inspect	नि&रीक्षण करें
+hi	Leave	छोड़ें
+hi	LeaveText	हो सकता है कि किए गए बदलाव सेव ना हों.
+hi	LeaveTitle	साइट छोड़ें?
 hi	Light	हल्के रंग वाला मोड
+hi	LoadConnect	कनेक्टिंग...
+hi	LoadPage	लोड हो रही हैं...
 hi	Location	%ORIGIN% आपके कंप्यूटर के स्थान का उपयोग करना चाहता है
 hi	Mic	%ORIGIN% वेबसाइट आपके माइक्रोफ़ोन का इस्तेमाल करना चाहती है
 hi	MidiSysEx	%ORIGIN%, आपके एमआईडीआई डिवाइसों को कंट्रोल और फिर से प्रोग्राम करना चाहता है
+hi	Never	कभी नहीं
+hi	NoDialogs	इस पेज को अतिरिक्त डॉयलॉग बनाने से रोकें
+hi	NoThanks	नहीं, रहने दें
+hi	PopupBlocked	इस पेज पर पॉप-अप अवरोधित किए गए थे.
 hi	Print	&प्रिंट करें...
+hi	Repost	आप जिस पेज को ढूंढ रहे हैं उसने आपकी डाली गई जानकारी का इस्तेमाल किया है. उस पेज पर वापस लौटने से आपकी कोई कार्रवाई दोहराई जा सकती है. क्या आप जारी रखना चाहते हैं?
 hi	Reset	डिफ़ॉल्ट पर रीसेट करें
+hi	Save	सेव करें
+hi	SavePassword	%ORIGIN% के लिए पासवर्ड सेव करें?
+hi	Says	%ORIGIN% का कहना है कि
 hi	Screen	%ORIGIN% आपकी स्क्रीन पर मौजूद कॉन्टेंट शेयर करना चाहता है.
 hi	SiteSettings	साइट सेटिंग
 hi	Stop	शेयर करना बंद करें
 hi	WindowManagement	%ORIGIN% को आपके सभी डिसप्ले पर विंडो मैनेज करने की अनुमति चाहिए
 hr	Allow	Dopusti
+hr	AllowAlways	Dopusti pri svakom posjetu
+hr	AllowOnce	Dopusti ovaj put
 hr	Appearance	Prikaz
 hr	Block	Blokiraj
 hr	Both	%ORIGIN% želi upotrijebiti vašu kameru i mikrofon
 hr	Camera	%ORIGIN% želi upotrijebiti vašu kameru
+hr	Cancel	Odustani
 hr	Clipboard	%ORIGIN% želi vidjeti tekst i slike kopirane u međuspremnik
+hr	Continue	Nastavi
 hr	Dark	Tamno
 hr	DeleteData	Izbriši podatke o pregledavanju
 hr	EntireScreen	Cijeli zaslon
 hr	Find	&Traži...
 hr	IdleDetection	%ORIGIN% želi znati kad aktivno upotrebljavate ovaj uređaj
 hr	Inspect	P&rovjeri
+hr	Leave	Napusti
+hr	LeaveText	Unesene promjene ne mogu se spremiti.
+hr	LeaveTitle	Želite li napustiti web-lokaciju?
 hr	Light	Svijetlo
+hr	LoadConnect	Povezivanje...
+hr	LoadPage	Učitavanje...
 hr	Location	%ORIGIN% želi upotrijebiti lokaciju vašeg računala
 hr	Mic	%ORIGIN% želi upotrijebiti vaš mikrofon
 hr	MidiSysEx	Web-lokacija %ORIGIN% želi upravljati vašim MIIDI uređajima i reprogramirati ih
+hr	Never	Nikad
+hr	NoDialogs	Spriječi da ova stranica stvori dodatne dijaloške okvire
+hr	NoThanks	Ne, hvala
+hr	PopupBlocked	Na ovoj su stranici blokirani skočni prozori.
 hr	Print	&Ispis...
+hr	Repost	Stranica koju ste tražili koristila je podatke koje ste unijeli. Vraćanje na tu stranicu može dovesti do ponavljanja poduzete radnje. Želite li nastaviti?
 hr	Reset	Vrati na zadano
+hr	Save	Spremi
+hr	SavePassword	Želite li spremiti zaporku za %ORIGIN%?
+hr	Says	Na web-lokaciji %ORIGIN% navodi se sljedeće
 hr	Screen	%ORIGIN% želi dijeliti sadržaj vašeg zaslona.
 hr	SiteSettings	Postavke web-lokacije
 hr	Stop	Zaustavi dijeljenje
 hr	WindowManagement	%ORIGIN% želi upravljati prozorima na svim zaslonima
 hu	Allow	Engedélyezés
+hu	AllowAlways	Engedélyezés minden látogatáskor
+hu	AllowOnce	Egyszeri engedélyezés
 hu	Appearance	Megjelenés
 hu	Block	Letiltás
 hu	Both	A(z) %ORIGIN% webhely használni szeretné a kamerát és a mikrofont
 hu	Camera	A(z) %ORIGIN% webhely használni szeretné a kamerát
+hu	Cancel	Mégse
 hu	Clipboard	A(z) %ORIGIN% webhely szeretné megtekinteni a vágólapra másolt szövegeket és képeket
+hu	Continue	Tovább
 hu	Dark	Sötét
 hu	DeleteData	Böngészési adatok törlése
 hu	EntireScreen	Teljes képernyő
 hu	Find	&Keresés...
 hu	IdleDetection	A(z) %ORIGIN% tudni szeretné, hogy Ön mikor használja aktívan ezt az eszközt
 hu	Inspect	&Vizsgálat
+hu	Leave	Lap elhagyása
+hu	LeaveText	Előfordulhat, hogy módosításait nem menti a rendszer.
+hu	LeaveTitle	Elhagyja a webhelyet?
 hu	Light	Világos
+hu	LoadConnect	Kapcsolódás…
+hu	LoadPage	Betöltés...
 hu	Location	A(z) %ORIGIN% webhely a számítógép helyadatait szeretné használni
 hu	Mic	A(z) %ORIGIN% használni szeretné a mikrofont
 hu	MidiSysEx	A(z) %ORIGIN% vezérelni és újraprogramozni szeretné az Ön MIDI-eszközeit
+hu	Never	Soha
+hu	NoDialogs	Akadályozza meg, hogy ez az oldal további párbeszédablakokat hozzon létre.
+hu	NoThanks	Köszönöm, nem
+hu	PopupBlocked	Az előugró ablakok le vannak tiltva ezen az oldalon.
 hu	Print	&Nyomtatás...
+hu	Repost	A keresett oldal a megadott információt használta. Ha visszatér arra az oldalra, akkor lehet, hogy az egyszer már megtett mozdulatok ismétlésre kerülnek. Mégis továbblép?
 hu	Reset	Visszaállítás az alapértékre
+hu	Save	Mentés
+hu	SavePassword	Szeretné elmenteni a(z) %ORIGIN% jelszavát?
+hu	Says	A(z) %ORIGIN% közlendője
 hu	Screen	A(z) %ORIGIN% szeretné megosztani a képernyő tartalmát.
 hu	SiteSettings	Webhelybeállítások
 hu	Stop	Megosztás leállítása
 hu	WindowManagement	A(z) %ORIGIN% kezelni akarja az ablakokat az összes képernyőn
 hy	Allow	Թույլ տալ
+hy	AllowAlways	Թույլատրել ամեն այցի ժամանակ
+hy	AllowOnce	Թույլատրել այս անգամ
 hy	Appearance	Արտաքին տեսք
 hy	Block	Արգելափակել
 hy	Both	%ORIGIN% կայքն ուզում է օգտագործել տեսախցիկն ու խոսափողը
 hy	Camera	%ORIGIN% կայքն ուզում է օգտագործել ձեր տեսախցիկը
+hy	Cancel	Չեղարկել
 hy	Clipboard	%ORIGIN% կայքն ուզում է տեսնել սեղմատախտակին պատճենված տեքստն ու պատկերները
+hy	Continue	Շարունակել
 hy	Dark	Մուգ
 hy	DeleteData	Ջնջել այցելությունները
 hy	EntireScreen	Ամբողջ էկրանը
 hy	Find	&Գտնել…
 hy	IdleDetection	%ORIGIN% կայքն ուզում է տեղեկանալ, երբ դուք ակտիվորեն օգտագործում եք այս սարքը
 hy	Inspect	Ստուգել
+hy	Leave	Դուրս գալ էջից
+hy	LeaveText	Ձեր կատարած փոփոխությունները հնարավոր է չպահպանվեն։
+hy	LeaveTitle	Փակե՞լ կայքը
 hy	Light	Բաց
+hy	LoadConnect	Միացում…
+hy	LoadPage	Բեռնում…
 hy	Location	%ORIGIN% կայքն ուզում է օգտագործել ձեր համակարգչի տեղադրությունը
 hy	Mic	%ORIGIN% կայքն ուզում է օգտագործել ձեր խոսափողը
 hy	MidiSysEx	%ORIGIN% կայքն ուզում է կառավարել և վերածրագրավորել ձեր MIDI սարքերը
+hy	Never	Երբեք
+hy	NoDialogs	Թույլ չտալ այս էջին ստեղծել լրացուցիչ երկխոսություններ
+hy	NoThanks	Ոչ
+hy	PopupBlocked	Ելնող պատուհաններն արգելափակված են այս էջում:
 hy	Print	&Տպել…
+hy	Repost	Ձեր փնտրած էջում օգտագործվեցին ձեր մուտքագրած տեղեկությունները: Եթե վերադառնաք այդ էջ, կարող է պահանջվել, որ կրկնեք ձեր կատարած բոլոր գործողությունները: Ուզո՞ւմ եք շարունակել:
 hy	Reset	Վերադարձ կանխադրվածին
+hy	Save	Պահել
+hy	SavePassword	Պահե՞լ %ORIGIN% կայքի գաղտնաբառը
+hy	Says	Հաղորդագրություն %ORIGIN% կայքից
 hy	Screen	%ORIGIN% հավելվածն ուզում է կիսվել ձեր էկրանի բովանդակությամբ։
 hy	SiteSettings	Կայքի կարգավորումներ
 hy	Stop	Դադարեցնել համօգտագործումը
 hy	WindowManagement	%ORIGIN% կայքը խնդրում է ձեր բոլոր էկրանների պատուհանները կառավարելու թույլտվություն
 id	Allow	Izinkan
+id	AllowAlways	Izinkan pada setiap kunjungan
+id	AllowOnce	Izinkan kali ini
 id	Appearance	Tampilan
 id	Block	Blokir
 id	Both	%ORIGIN% ingin menggunakan kamera dan mikrofon Anda
 id	Camera	%ORIGIN% ingin menggunakan kamera Anda
+id	Cancel	Batal
 id	Clipboard	%ORIGIN% ingin melihat teks dan gambar yang disalin ke papan klip
+id	Continue	Lanjutkan
 id	Dark	Gelap
 id	DeleteData	Hapus data penjelajahan
 id	EntireScreen	Seluruh layar
 id	Find	&Temukan...
 id	IdleDetection	%ORIGIN% ingin mengetahui saat Anda aktif menggunakan perangkat ini
 id	Inspect	I&nspeksi
+id	Leave	Keluar
+id	LeaveText	Perubahan yang Anda lakukan mungkin tidak disimpan.
+id	LeaveTitle	Keluar dari situs?
 id	Light	Terang
+id	LoadConnect	Menghubungkan...
+id	LoadPage	Memuat...
 id	Location	%ORIGIN% ingin menggunakan lokasi komputer Anda
 id	Mic	%ORIGIN% ingin menggunakan mikrofon Anda
 id	MidiSysEx	%ORIGIN% ingin mengontrol dan memprogram ulang perangkat MIDI Anda
+id	Never	Jangan pernah
+id	NoDialogs	Cegah dialog lain dari halaman ini.
+id	NoThanks	Lain kali
+id	PopupBlocked	Pop-up diblokir di halaman ini.
 id	Print	&Cetak...
+id	Repost	Halaman yang dicari menggunakan informasi yang Anda masukkan. Kembali ke halaman tersebut dapat menyebabkan pengulangan tindakan apa pun yang Anda lakukan. Apakah Anda ingin melanjutkan?
 id	Reset	Reset ke default
+id	Save	Simpan
+id	SavePassword	Simpan sandi untuk %ORIGIN%?
+id	Says	%ORIGIN% menyatakan
 id	Screen	%ORIGIN% ingin membagikan konten layar Anda.
 id	SiteSettings	Setelan situs
 id	Stop	Hentikan berbagi
 id	WindowManagement	%ORIGIN% ingin mengelola jendela di semua layar
 is	Allow	Leyfa
+is	AllowAlways	Leyfa við hverja heimsókn
+is	AllowOnce	Leyfa í þetta skipti
 is	Appearance	Útlit
 is	Block	Setja á bannlista
 is	Both	%ORIGIN% vill fá að nota myndavélina og hljóðnemann
 is	Camera	%ORIGIN% vill fá að nota myndavélina
+is	Cancel	Hætta við
 is	Clipboard	%ORIGIN% vill sjá texta og myndir sem þú afritar á klippiborðið.
+is	Continue	Halda áfram
 is	Dark	Dökkt
 is	DeleteData	Eyða vefskoðunargögnum
 is	EntireScreen	Allur skjárinn
 is	Find	&Finna...
 is	IdleDetection	%ORIGIN% vill vita hvenær þú notar þetta tæki
 is	Inspect	S&koða
+is	Leave	Yfirgefa
+is	LeaveText	Hugsanlegt er að breytingarnar þínar séu ekki vistaðar.
+is	LeaveTitle	Viltu fara af vefsvæðinu?
 is	Light	Ljóst
+is	LoadConnect	Tengist...
+is	LoadPage	Hleður...
 is	Location	%ORIGIN% vill fá að nota staðsetningu tölvunnar
 is	Mic	%ORIGIN% vill fá að nota hljóðnemann
 is	MidiSysEx	%ORIGIN% vill stjórna og endurforrita MIDI-tækin þín
+is	Never	Aldrei
+is	NoDialogs	Koma í veg fyrir að þessi síða búi til fleiri glugga.
+is	NoThanks	Nei, takk
+is	PopupBlocked	Sprettigluggar voru útilokaðir á þessari síðu.
 is	Print	&Prenta...
+is	Repost	Síðan sem þú ert að leita að notaðist við upplýsingar sem þú færðir inn. Ef þú ferð aftur á þá síðu er hugsanlegt að aðgerðir þínar verði endurteknar. Viltu halda áfram?
 is	Reset	Endurstilla á sjálfgefið
+is	Save	Vista
+is	SavePassword	Vista aðgangsorð fyrir %ORIGIN%?
+is	Says	%ORIGIN% segir
 is	Screen	%ORIGIN% vill deila því sem er á skjánum hjá þér.
 is	SiteSettings	Vefsvæðastillingar
 is	Stop	Hætta að deila
 is	WindowManagement	%ORIGIN% vill stjórna gluggum á öllum skjám
 it	Allow	Consenti
+it	AllowAlways	Consenti a ogni visita
+it	AllowOnce	Consenti questa volta
 it	Appearance	Aspetto
 it	Block	Blocca
 it	Both	%ORIGIN% vuole usare la fotocamera e il microfono
 it	Camera	%ORIGIN% vuole usare la fotocamera
+it	Cancel	Annulla
 it	Clipboard	%ORIGIN% vuole leggere il testo e le immagini copiati negli appunti
+it	Continue	Continua
 it	Dark	Scuro
 it	DeleteData	Elimina dati navigazione
 it	EntireScreen	Intero schermo
 it	Find	&Trova...
 it	IdleDetection	%ORIGIN% vuole sapere quando usi attivamente questo dispositivo
 it	Inspect	I&speziona
+it	Leave	Esci
+it	LeaveText	Le modifiche apportate potrebbero non essere salvate.
+it	LeaveTitle	Vuoi uscire dal sito?
 it	Light	Chiaro
+it	LoadConnect	Connessione...
+it	LoadPage	Caricamento in corso...
 it	Location	%ORIGIN% vuole usare la posizione del computer
 it	Mic	%ORIGIN% vuole usare il microfono
 it	MidiSysEx	%ORIGIN% vuole controllare e riprogrammare i tuoi dispositivi MIDI
+it	Never	Mai
+it	NoDialogs	Impedisci la creazione di altre finestre di dialogo in questa pagina
+it	NoThanks	No, grazie
+it	PopupBlocked	I popup sono stati bloccati in questa pagina.
 it	Print	&Stampa...
+it	Repost	La pagina a cui stai tentando di accedere utilizzava informazioni inserite da te. Tornando a quella pagina, è possibile che eventuali azioni che hai eseguito vengano ripetute. Continuare?
 it	Reset	Ripristina impostazioni predefinite
+it	Save	Salva
+it	SavePassword	Salvare la password per %ORIGIN%?
+it	Says	%ORIGIN% dice
 it	Screen	%ORIGIN% vuole condividere i contenuti del tuo schermo.
 it	SiteSettings	Impostazioni sito
 it	Stop	Interrompi condivisione
 it	WindowManagement	Il sito %ORIGIN% vuole gestire le finestre su tutti i tuoi display
 iw	Allow	זה בסדר
+iw	AllowAlways	לאפשר בכל ביקור
+iw	AllowOnce	לאפשר הפעם
 iw	Appearance	מראה
 iw	Block	חסימה
 iw	Both	%ORIGIN% רוצה להשתמש במצלמה ובמיקרופון שלך
 iw	Camera	%ORIGIN% רוצה להשתמש במצלמה שלך
+iw	Cancel	ביטול
 iw	Clipboard	%ORIGIN% רוצה גישה אל טקסט ותמונות שהועתקו אל לוח העריכה.
+iw	Continue	המשך
 iw	Dark	כהה
 iw	DeleteData	מחיקת נתוני הגלישה
 iw	EntireScreen	כל המסך
 iw	Find	&חיפוש...
 iw	IdleDetection	האתר %ORIGIN% מבקש לדעת מתי המכשיר הזה משמש אותך באופן פעיל
 iw	Inspect	&בדיקה
+iw	Leave	יציאה
+iw	LeaveText	ייתכן שהשינויים שביצעת לא יישמרו.
+iw	LeaveTitle	לצאת מהאתר?
 iw	Light	בהיר
+iw	LoadConnect	התחברות...
+iw	LoadPage	בטעינה...
 iw	Location	%ORIGIN% רוצה להשתמש במיקום המחשב שלך
 iw	Mic	%ORIGIN% רוצה להשתמש במיקרופון שלך
 iw	MidiSysEx	‏נשלחה מהכתובת %ORIGIN% בקשה לשלוט במכשירי ה-MIDI ולתכנת אותם מחדש.
+iw	Never	אף פעם
+iw	NoDialogs	אני רוצה למנוע מהדף זה ליצור תיבות דו-שיח נוספות
+iw	NoThanks	לא תודה
+iw	PopupBlocked	חלונות קופצים נחסמו בדף זה.
 iw	Print	הדפסה…
+iw	Repost	הדף שחיפשת השתמש במידע שהזנת. החזרה לדף זה עלולה לגרום לכפילות בפעולות שביצעת. האם ברצונך להמשיך?
 iw	Reset	איפוס לברירת המחדל
+iw	Save	שמירה
+iw	SavePassword	האם לשמור את הסיסמה של %ORIGIN%?
+iw	Says	האתר %ORIGIN% אומר
 iw	Screen	האפליקציה %ORIGIN% מבקשת הרשאה לשתף את המסך שלך.
 iw	SiteSettings	הגדרות לאתרים
 iw	Stop	הפסקת שיתוף
 iw	WindowManagement	האתר %ORIGIN% מבקש הרשאה לנהל את החלונות בכל המסכים
 ja	Allow	許可する
+ja	AllowAlways	サイトアクセス時は常に許可
+ja	AllowOnce	今回のみ許可
 ja	Appearance	デザイン
 ja	Block	ブロック
 ja	Both	%ORIGIN% から、カメラとマイクの使用許可を求められています
 ja	Camera	%ORIGIN% がカメラの使用許可を求めています
+ja	Cancel	キャンセル
 ja	Clipboard	%ORIGIN% が、クリップボードにコピーされているテキストや画像にアクセスする許可を求めています
+ja	Continue	続行
 ja	Dark	ダーク
 ja	DeleteData	閲覧履歴データを削除
 ja	EntireScreen	画面全体
 ja	Find	検索(&F)...
 ja	IdleDetection	%ORIGIN% がこのデバイスのアクティブ状態の検出を求めています
 ja	Inspect	検証(&I)
+ja	Leave	このページを離れる
+ja	LeaveText	行った変更が保存されない可能性があります。
+ja	LeaveTitle	このサイトを離れますか？
 ja	Light	ライト
+ja	LoadConnect	接続中...
+ja	LoadPage	読み込んでいます...
 ja	Location	%ORIGIN% から、パソコンの現在地情報の使用許可を求められています
 ja	Mic	%ORIGIN% がマイクの使用許可を求めています
 ja	MidiSysEx	%ORIGIN% が MIDI デバイスの操作と再プログラムをリクエストしています
+ja	Never	使用しない
+ja	NoDialogs	このページで追加のダイアログが作成されないようにする
+ja	NoThanks	利用しない
+ja	PopupBlocked	このページのポップアップはブロックされました。
 ja	Print	印刷(&P)...
+ja	Repost	検索しているページは、入力した情報を使用しています。このページに戻った場合、操作のやり直しが発生する可能性があります。続行しますか？
 ja	Reset	デフォルトに戻す
+ja	Save	保存
+ja	SavePassword	%ORIGIN% のパスワードを保存しますか？
+ja	Says	%ORIGIN% の内容
 ja	Screen	%ORIGIN% が画面コンテンツの共有をリクエストしています。
 ja	SiteSettings	サイトの設定
 ja	Stop	共有を停止
 ja	WindowManagement	%ORIGIN% が全ディスプレイのウィンドウ管理をリクエストしています
 ka	Allow	დაშვება
+ka	AllowAlways	ყველა ვიზიტზე დაშვება
+ka	AllowOnce	ამჯერად დაშვება
 ka	Appearance	გაფორმება
 ka	Block	დაბლოკვა
 ka	Both	%ORIGIN% ითხოვს თქვენი კამერისა და მიკროფონის გამოყენების ნებართვას
 ka	Camera	%ORIGIN% ითხოვს თქვენი კამერის გამოყენების ნებართვას
+ka	Cancel	გაუქმება
 ka	Clipboard	%ORIGIN% ითხოვს გაცვლის ბუფერში კოპირებული ტექსტისა და სურათების ნახვას
+ka	Continue	გაგრძელება
 ka	Dark	მუქი
 ka	DeleteData	დათვალ. მონაცემების წაშლა
 ka	EntireScreen	მთელი ეკრანი
 ka	Find	ძ&ებნა…
 ka	IdleDetection	%ORIGIN% ითხოვს ნებართვას, რომ იცოდეს, როდის იყენებთ აქტიურად ამ მოწყობილობას
 ka	Inspect	შ&ემოწმება
+ka	Leave	დატოვება
+ka	LeaveText	თქვენ მიერ განხორციელებული ცვლილებები შეიძლება არ შეინახოს.
+ka	LeaveTitle	გსურთ საიტიდან გასვლა?
 ka	Light	ღია
+ka	LoadConnect	დაკავშირება…
+ka	LoadPage	იტვირთება…
 ka	Location	%ORIGIN% ითხოვს თქვენი კომპიუტერის მდებარეობის გამოყენების ნებართვას
 ka	Mic	%ORIGIN% ითხოვს თქვენი მიკროფონის გამოყენების ნებართვას
 ka	MidiSysEx	%ORIGIN%-ს სურს, მართოს და გადააპროგრამოს თქვენი MIDI-მოწყობილობები
+ka	Never	არასოდეს
+ka	NoDialogs	ამ გვერდისთვის დამატებითი დიალოგების შექმნის აკრძალვა
+ka	NoThanks	არა, გმადლობთ
+ka	PopupBlocked	კონტექსტური ფანჯრები დაბლოკილია ამ გვერდზე.
 ka	Print	&ბეჭდვა…
+ka	Repost	გვერდი, რომელსაც ეძებთ, იყენებს თქვენ მიერ შეყვანილ ინფორმაციას. ამ გვერდზე დაბრუნების შემთხვევაში, ნებისმიერი ადრე განხორციელებული მოქმედება შეიძლება გამეორდეს. გსურთ გააგრძელოთ?
 ka	Reset	დააბრუნეთ ნაგულისხმევზე
+ka	Save	შენახვა
+ka	SavePassword	გსურთ, %ORIGIN%-ის პაროლის შენახვა?
+ka	Says	%ORIGIN% იუწყება:
 ka	Screen	%ORIGIN%-ს სურს თქვენს ეკრანზე არსებული კონტენტის გაზიარება.
 ka	SiteSettings	საიტის პარამეტრები
 ka	Stop	შეწყვიტეთ გაზიარება
 ka	WindowManagement	%ORIGIN%-ს სურს თქვენს ყველა ეკრანზე ფანჯრების მართვა
 kk	Allow	Рұқсат беру
+kk	AllowAlways	Кірген сайын рұқсат ету
+kk	AllowOnce	Осы уақытқа рұқсат ету
 kk	Appearance	Көрініс
 kk	Block	Блоктау
 kk	Both	%ORIGIN% хосты камераңыз бен микрофоныңызды пайдаланғысы келеді
 kk	Camera	%ORIGIN% хосты камераңызды пайдаланғысы келеді
+kk	Cancel	Бас тарту
 kk	Clipboard	%ORIGIN% беті буферге көшірілген мәтін мен кескіндерді көргісі келеді
+kk	Continue	Жалғастыру
 kk	Dark	Қараңғы
 kk	DeleteData	Браузер деректерін жою
 kk	EntireScreen	Бүкіл экран
 kk	Find	&Табу…
 kk	IdleDetection	%ORIGIN% сіз құрылғыны қашан белсенді пайдаланатыныңыз туралы білгісі келеді.
 kk	Inspect	Т&ексеру
+kk	Leave	Шығу
+kk	LeaveText	Енгізілген өзгертулер сақталмауы мүмкін.
+kk	LeaveTitle	Сайттан шыққыңыз келе ме?
 kk	Light	Жарық
+kk	LoadConnect	Қосылып жатыр…
+kk	LoadPage	Жүктеліп жатыр…
 kk	Location	%ORIGIN% компьютеріңіздің орналасқан жер деректерін пайдаланғысы келеді
 kk	Mic	%ORIGIN% хосты микрофоныңызды пайдаланғысы келеді
 kk	MidiSysEx	%ORIGIN% MIDI құрылғыларын басқаруды және қайта бағдарламалауды қалайды
+kk	Never	Ешқашан
+kk	NoDialogs	Бұл беттің қосымша диалогтік терезелерді жасауына жол бермеу
+kk	NoThanks	Жоқ, рақмет
+kk	PopupBlocked	Қалқымалы терезелерге бұл бетте тыйым салынған.
 kk	Print	&Басып шығару…
+kk	Repost	Ізделіп жатқан бет сіз енгізген ақпаратты пайдаланды. Аталмыш бетке қайту сіз орындаған әрекетті қайталауға себеп болуы мүмкін. Жалғастыру керек пе?
 kk	Reset	Әдепкі параметрлерге қайта орнату
+kk	Save	Сақтау
+kk	SavePassword	%ORIGIN% құпия сөзі сақталсын ба?
+kk	Says	%ORIGIN% сайтындағы сұрау
 kk	Screen	%ORIGIN% қолданбасы экраныңыздағы контентті бөліскісі келеді.
 kk	SiteSettings	Сайт параметрлері
 kk	Stop	Бөлісуді тоқтату
 kk	WindowManagement	%ORIGIN% барлық дисплейде терезелерді басқарғысы келеді
 km	Allow	អនុញ្ញាត
+km	AllowAlways	អនុញ្ញាត​រាល់ពេល​ចូលមើល
+km	AllowOnce	អនុញ្ញាត​លើកនេះ
 km	Appearance	ការបង្ហាញខ្លួន
 km	Block	ទប់ស្កាត់
 km	Both	%ORIGIN% ចង់ប្រើកាមេរ៉ា និងមីក្រូហ្វូនរបស់អ្នក
 km	Camera	%ORIGIN% ចង់ប្រើ​កាមេរ៉ា​របស់អ្នក
+km	Cancel	បដិសេធ
 km	Clipboard	%ORIGIN% ចង់​មើល​អត្ថបទ និង​រូបភាព​ដែល​បាន​ចម្លង​ទៅអង្គចងចាំ
+km	Continue	បន្ត
 km	Dark	ងងឹត
 km	DeleteData	លុប​ទិន្នន័យរុករក
 km	EntireScreen	អេក្រង់ទាំងមូល
 km	Find	ស្វែងរក...
 km	IdleDetection	%ORIGIN% ចង់ដឹងអំពីពេលវេលាដែល​អ្នកកំពុងប្រើ​ឧបករណ៍នេះយ៉ាងសកម្ម
 km	Inspect	ធ្វើការត្រួតពិនិត្យ
+km	Leave	ចាកចេញ
+km	LeaveText	ការផ្លាស់ប្តូរដែលអ្នកបានធ្វើប្រហែលជាមិនបានរក្សាទុកទេ
+km	LeaveTitle	ចាកចេញពី​ទំព័រ?
 km	Light	ភ្លឺ
+km	LoadConnect	កំពុងភ្ជាប់...
+km	LoadPage	កំពុងដំណើរការ...
 km	Location	%ORIGIN% ចង់ប្រើ​ទីតាំង​កុំព្យូទ័រ​របស់អ្នក
 km	Mic	%ORIGIN% ចង់​ប្រើ​មីក្រូហ្វូន​របស់អ្នក
 km	MidiSysEx	%ORIGIN% ចង់គ្រប់គ្រង និង​សរសេរកម្មវិធី​ឧបករណ៍ MIDI របស់អ្នក​ឡើងវិញ
+km	Never	មិនដែល
+km	NoDialogs	បង្ការទំព័រនេះពីការបង្កើតប្រអប់បន្ថែម។
+km	NoThanks	ទេ អរគុណ
+km	PopupBlocked	ការលេចឡើងត្រូវបានរារាំងនៅលើទំព័រនេះ។
 km	Print	បោះពុម្ព...
+km	Repost	ទំព័រដែលអ្នកកំពុងស្វែងរកបានប្រើព័ត៌មានដែលអ្នកបានបញ្ចូល។ ការត្រលប់ទៅទំព័រនោះអាចបណ្តាលឲ្យសកម្មភាពដែលអ្នកធ្វើកើតឡើងសារជាថ្មី។ តើអ្នកចង់បន្តទេ?
 km	Reset	កំណត់ទៅលំនាំដើមឡើងវិញ
+km	Save	រក្សាទុក
+km	SavePassword	រក្សាទុក​ពាក្យសម្ងាត់​សម្រាប់ %ORIGIN%?
+km	Says	%ORIGIN% និយាយ​ថា
 km	Screen	%ORIGIN% ចង់ចែករំលែក​ខ្លឹមសារ​នៅលើ​អេក្រង់របស់អ្នក។
 km	SiteSettings	ការកំណត់គេហទំព័រ
 km	Stop	ឈប់ចែករំលែក
 km	WindowManagement	%ORIGIN% ចង់​គ្រប់គ្រង​វិនដូ​នៅលើ​ផ្ទាំងអេក្រង់​ទាំងអស់​របស់អ្នក
 kn	Allow	ಅನುಮತಿಸಿ
+kn	AllowAlways	ಭೇಟಿ ನೀಡಿದ ಪ್ರತಿ ಬಾರಿಯೂ ಅನುಮತಿಸಿ
+kn	AllowOnce	ಈ ಬಾರಿ ಅನುಮತಿಸಿ
 kn	Appearance	ಗೋಚರತೆ
 kn	Block	ನಿರ್ಬಂಧಿಸು
 kn	Both	%ORIGIN% ನಿಮ್ಮ ಕ್ಯಾಮರಾ ಮತ್ತು ಮೈಕ್ರೊಫೋನ್ ಬಳಸಲು ಬಯಸುತ್ತದೆ
 kn	Camera	%ORIGIN% ನಿಮ್ಮ ಕ್ಯಾಮರಾವನ್ನು ಬಳಸಲು ಬಯಸುತ್ತದೆ
+kn	Cancel	ರದ್ದುಮಾಡಿ
 kn	Clipboard	ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿರುವ ಪಠ್ಯ ಮತ್ತು ಚಿತ್ರಗಳನ್ನು %ORIGIN% ನೋಡಬಯಸುತ್ತದೆ
+kn	Continue	ಮುಂದುವರೆಸಿ
 kn	Dark	ಡಾರ್ಕ್
 kn	DeleteData	ಬ್ರೌಸಿಂಗ್ ಡೇಟಾವನ್ನು ಅಳಿಸಿ
 kn	EntireScreen	ಸಂಪೂರ್ಣ ಸ್ಕ್ರೀನ್
 kn	Find	&ಹುಡುಕು...
 kn	IdleDetection	ನೀವು ಈ ಸಾಧನವನ್ನು ಸಕ್ರಿಯವಾಗಿ ಬಳಸುತ್ತಿರುವಾಗ %ORIGIN% ನಿಮ್ಮ ಉಪಸ್ಥಿತಿಯ ಕುರಿತು ತಿಳಿದುಕೊಳ್ಳಲು ಬಯಸುತ್ತದೆ
 kn	Inspect	ಪ&ರಿಶೀಲಿಸಿ
+kn	Leave	ತೊರೆಯಿರಿ
+kn	LeaveText	ನೀವು ಮಾಡಿದ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗದೇ ಇರಬಹುದು.
+kn	LeaveTitle	ಸೈಟ್‌ ಅನ್ನು ತೊರೆಯುವುದೇ?
 kn	Light	ಲೈಟ್
+kn	LoadConnect	ಕನೆಕ್ಟ್...
+kn	LoadPage	ಲೋಡ್ ಆಗುತ್ತಿದೆ...
 kn	Location	%ORIGIN% ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನ ಸ್ಥಳವನ್ನು ಬಳಸಲು ಬಯಸುತ್ತದೆ
 kn	Mic	%ORIGIN% ನಿಮ್ಮ ಮೈಕ್ರೊಫೋನ್ ಅನ್ನು ಬಳಸಲು ಬಯಸುತ್ತದೆ
 kn	MidiSysEx	%ORIGIN% ನಿಮ್ಮ MIDI ಸಾಧನಗಳನ್ನು ನಿಯಂತ್ರಿಸಲು ಮತ್ತು ಮರು ಪ್ರೋಗ್ರಾಂ ಮಾಡಲು ಬಯಸುತ್ತಿದೆ
+kn	Never	ಎಂದಿಗೂ ಇಲ್ಲ
+kn	NoDialogs	ಹೆಚ್ಚುವರಿ ಸಂವಾದಗಳನ್ನು ರಚಿಸದಂತೆ ಈ ಪುಟವನ್ನು ತಡೆಯಿರಿ
+kn	NoThanks	ಬೇಡ
+kn	PopupBlocked	ಈ ಪುಟದಲ್ಲಿ ಪಾಪ್-ಅಪ್‌ಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.
 kn	Print	&ಮುದ್ರಿಸಿ...
+kn	Repost	ನೀವು ಎದುರು ನೋಡುತ್ತಿರುವ ಪುಟ ನೀವು ನಮೂದಿಸಿದ ಮಾಹಿತಿಯನ್ನು ಬಳಸಿದೆ. ಆ ಪುಟಕ್ಕೆ ಹಿಂದಿರುಗುವುದರಿಂದ ನೀವು ಮಾಡಿದ ಯಾವುದೇ ಕ್ರಿಯೆ ಪುನರಾವರ್ತಿಸುವಂತೆ ಮಾಡುತ್ತದೆ. ನೀವು ಮುಂದುವರಿಸಲು ಬಯಸುತ್ತೀರಾ?
 kn	Reset	ಡೀಫಾಲ್ಟ್‌ಗೆ ಮರುಹೊಂದಿಸಿ
+kn	Save	ಸೇವ್ ಮಾಡಿ
+kn	SavePassword	%ORIGIN% ಗಾಗಿ ಪಾಸ್‌ವರ್ಡ್‌ ಉಳಿಸುವುದೇ?
+kn	Says	%ORIGIN% ಹೀಗೆ ಹೇಳುತ್ತದೆ
 kn	Screen	ನಿಮ್ಮ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿರುವ ವಿಷಯಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲು %ORIGIN% ಬಯಸುತ್ತದೆ.
 kn	SiteSettings	ಸೈಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು
 kn	Stop	ಹಂಚಿಕೆಯನ್ನು ನಿಲ್ಲಿಸಿ
 kn	WindowManagement	ನಿಮ್ಮ ಎಲ್ಲಾ ಡಿಸ್ಪ್ಲೇಗಳಲ್ಲಿ ವಿಂಡೋಗಳನ್ನು ನಿರ್ವಹಿಸಲು %ORIGIN% ನಿಮಗೆ ಅನುಮತಿಸಲಾಗಿದೆ
 ko	Allow	허용
+ko	AllowAlways	방문할 때마다 허용
+ko	AllowOnce	이번에만 허용
 ko	Appearance	디자인
 ko	Block	차단
 ko	Both	%ORIGIN%에서 카메라와 마이크를 사용하려고 합니다.
 ko	Camera	%ORIGIN%에서 카메라에 액세스하려고 합니다
+ko	Cancel	취소
 ko	Clipboard	%ORIGIN%에서 클립보드에 복사된 텍스트 및 이미지를 확인하려고 합니다.
+ko	Continue	계속
 ko	Dark	어둡게
 ko	DeleteData	인터넷 사용 기록 삭제
 ko	EntireScreen	전체 화면
 ko	Find	찾기(&F)...
 ko	IdleDetection	사용자가 현재 기기를 사용 중인지 %ORIGIN%에서 알고자 합니다.
 ko	Inspect	검사(&N)
+ko	Leave	나가기
+ko	LeaveText	변경사항이 저장되지 않을 수 있습니다.
+ko	LeaveTitle	사이트에서 나가시겠습니까?
 ko	Light	밝게
+ko	LoadConnect	연결 중...
+ko	LoadPage	로드 중...
 ko	Location	%ORIGIN%에서 내 컴퓨터의 위치에 액세스하려고 합니다
 ko	Mic	%ORIGIN%에서 마이크를 사용하려고 합니다
 ko	MidiSysEx	%ORIGIN%에서 MIDI 기기를 제어하고 다시 프로그래밍하려고 합니다
+ko	Never	사용하지 않음
+ko	NoDialogs	이 페이지가 추가적인 대화를 생성하지 않도록 차단
+ko	NoThanks	나중에
+ko	PopupBlocked	이 페이지에서 팝업이 차단되었습니다.
 ko	Print	인쇄(&P)
+ko	Repost	찾고 있는 페이지에서 사용자가 입력한 정보를 사용했습니다. 해당 페이지로 돌아가면 기존 작업을 반복할 수 있습니다. 계속하시겠습니까?
 ko	Reset	기본 설정으로 돌아가기
+ko	Save	저장
+ko	SavePassword	%ORIGIN%의 비밀번호를 저장하시겠습니까?
+ko	Says	%ORIGIN% 내용:
 ko	Screen	%ORIGIN% 앱이 내 화면의 콘텐츠를 공유하려고 합니다.
 ko	SiteSettings	사이트 설정
 ko	Stop	공유 중지
 ko	WindowManagement	%ORIGIN%에서 모든 디스플레이의 창을 관리하려고 합니다.
 ky	Allow	Ооба
+ky	AllowAlways	Кирген сайын уруксат берүү
+ky	AllowOnce	Бул жолу уруксат берүү
 ky	Appearance	Көрүнүш
 ky	Block	Бөгөттөө
 ky	Both	%ORIGIN% камера менен микрофонуңузду колдонгону жатат
 ky	Camera	%ORIGIN% камераңызды колдонгону жатат
+ky	Cancel	Жокко чыгаруу
 ky	Clipboard	%ORIGIN% алмашуу буферине көчүрүлгөн текстти жана сүрөттөрдү көргөнү жатат
+ky	Continue	Улантуу
 ky	Dark	Караңгы
 ky	DeleteData	Серептөө дайындарын өчүрүү
 ky	EntireScreen	Бүтүндөй экран
 ky	Find	&Табуу…
 ky	IdleDetection	%ORIGIN% түзмөктү активдүү колдонуп жаткан учур тууралуу билгиси келип жатат
 ky	Inspect	И&зилдөө
+ky	Leave	Чыгуу
+ky	LeaveText	Киргизген өзгөртүүлөрүңүз сакталбай калышы мүмкүн.
+ky	LeaveTitle	Сайттан чыгасызбы?
 ky	Light	Жарык
+ky	LoadConnect	Туташууда…
+ky	LoadPage	Жүктөлүүдө…
 ky	Location	%ORIGIN% компьютериңиздин жайгашуусун пайдаланганы жатат
 ky	Mic	%ORIGIN% микрофонуңузду колдонгону жатат
 ky	MidiSysEx	%ORIGIN% MIDI түзмөктөрүңүздү көзөмөлдөп, аларды кайра программалаганы жатат
+ky	Never	Эч качан
+ky	NoDialogs	Бул бет кошумча диалогдорду түзбөсүн
+ky	NoThanks	Жок, рахмат
+ky	PopupBlocked	Бул бетте калкып чыкмалар бөгөттөлгөн.
 ky	Print	&Басып чыгаруу…
+ky	Repost	Изделип жаткан бет сиз жазган маалыматты колдонгон. Ал бетке кайтып барсаңыз, жасалган аракеттердин бардыгы кайталанышы мүмкүн. Улантасызбы?
 ky	Reset	Демейкиге кайтаруу
+ky	Save	Сактоо
+ky	SavePassword	%ORIGIN% үчүн сырсөз сакталсынбы?
+ky	Says	%ORIGIN% мындай дейт:
 ky	Screen	%ORIGIN% колдонмосу экраныңыздагы мазмундарды бөлүшкүсү келет.
 ky	SiteSettings	Сайт параметрлери
 ky	Stop	Бөлүшүүнү токтотуу
 ky	WindowManagement	%ORIGIN% бардык экрандардагы терезелерди тескегиси келет
 lo	Allow	ອະ​ນຸ​ຍາດ​
+lo	AllowAlways	ອະນຸຍາດໃຫ້ໃນທຸກໆການເຂົ້າເບິ່ງ
+lo	AllowOnce	ອະນຸຍາດໃຫ້ໃນເທື່ອນີ້
 lo	Appearance	ລັກສະນະ​ພາຍ​ນອກ
 lo	Block	ບລັອກ
 lo	Both	%ORIGIN% ຕ້ອງການໃຊ້ໂທລະສັບ ແລະ ໄມໂຄຣໂຟນຂອງທ່ານ
 lo	Camera	%ORIGIN% ຕ້ອງການໃຊ້ກ້ອງຖ່າຍຮູບຂອງທ່ານ
+lo	Cancel	ຍົກ​ເລີກ​
 lo	Clipboard	%ORIGIN% ຕ້ອງການເຫັນຂໍ້ຄວາມ ແລະ ຮູບພາບທີ່ສຳເນົາໄວ້ໃນຄລິບບອດ
+lo	Continue	ສືບຕໍ່
 lo	Dark	ມືດ
 lo	DeleteData	ລຶບຂໍ້ມູນການທ່ອງເວັບ
 lo	EntireScreen	ທັງໜ້າຈໍ
 lo	Find	ຊອກຫາ...
 lo	IdleDetection	%ORIGIN% ຕ້ອງການຮູ້ເມື່ອທ່ານກຳລັງໃຊ້ອຸປະກອນນີ້ຢູ່
 lo	Inspect	ກວດ​ກາ
+lo	Leave	ອອກ​ໄປ
+lo	LeaveText	ການປ່ຽນແປງທີ່ທ່ານເຮັດອາດຈະບໍ່ຖືກບັນທຶກໄວ້.
+lo	LeaveTitle	ອອກຈາກເວັບໄຊບໍ?
 lo	Light	ໜ້ອຍ
+lo	LoadConnect	ກໍາລັງ​ເຊື່ອມ​ຕໍ່ ...
+lo	LoadPage	ກໍາລັງໂຫຼດ ...
 lo	Location	%ORIGIN% ຕ້ອງການໃຊ້ສະຖານທີ່ຂອງຄອມພິວເຕີຂອງທ່ານ
 lo	Mic	%ORIGIN% ຕ້ອງການໃຊ້ໄມໂຄຣໂຟນຂອງທ່ານ
 lo	MidiSysEx	%ORIGIN% ຕ້ອງການຄວບຄຸມ ແລະ ຕັ້ງໂປຣແກຣມໃໝ່ໃນອຸປະກອນ MIDI ຂອງທ່ານ
+lo	Never	ບໍ່​ເລີຍ
+lo	NoDialogs	ປ້ອງກັນບໍ່ໃຫ້ໜ້ານີ້ສ້າງກ່ອງເພີ່ມເຕີມ
+lo	NoThanks	ບໍ່​, ​ຂອບ​ໃຈ
+lo	PopupBlocked	ປັອບອັບຖືກບລັອກຢູ່​ເທິງ​ຫນ້າ​ນີ້.
 lo	Print	ພິມ...
+lo	Repost	ໜ້າທີ່ທ່ານກໍາລັງຊອກຫາຂໍ້ມູນໃຊ້ແລ້ວທີ່ທ່ານປ້ອນເຂົ້າໄປ. ການກັບຄືນມາຫາໜ້ານັ້ນອາດຈະເຮັດໃຫ້ການກະທໍາໃດໜຶ່ງທີ່ທ່ານເຮັດແລ້ວຖືກເຮັດຊໍ້າຄືນ. ທ່ານຕ້ອງການສືບຕໍ່ບໍ?
 lo	Reset	ຕັ້ງຄ່າເປັນມາດຕະຖານຄືນໃໝ່
+lo	Save	ບັນທຶກ
+lo	SavePassword	ບັນທຶກລະຫັດຜ່ານສຳລັບ %ORIGIN% ບໍ?
+lo	Says	%ORIGIN% ບອກວ່າ
 lo	Screen	%ORIGIN% ຕ້ອງການແບ່ງປັນເນື້ອຫາໜ້າຈໍຂອງທ່ານ.
 lo	SiteSettings	ການຕັ້ງຄ່າເວັບໄຊທ໌
 lo	Stop	ຢຸດການແຊຣ໌
 lo	WindowManagement	%ORIGIN% ຕ້ອງການຈັດການໜ້າຈໍຕ່າງໆຢູ່ຈໍສະແດງຜົນທັງໝົດຂອງທ່ານ
 lt	Allow	Leisti
+lt	AllowAlways	Leisti per kiekvieną apsilankymą
+lt	AllowOnce	Leisti šį kartą
 lt	Appearance	Išvaizda
 lt	Block	Blokuoti
 lt	Both	%ORIGIN% nori naudoti kamerą ir mikrofoną
 lt	Camera	%ORIGIN% nori naudoti fotoaparatą
+lt	Cancel	Atšaukti
 lt	Clipboard	%ORIGIN% nori matyti tekstą ir vaizdus, nukopijuotus į iškarpinę
+lt	Continue	Tęskite
 lt	Dark	Tamsu
 lt	DeleteData	Ištrinti naršymo duomenis
 lt	EntireScreen	Visas ekranas
 lt	Find	Rasti...
 lt	IdleDetection	%ORIGIN% nori žinoti, kada aktyviai naudojate šį įrenginį
 lt	Inspect	A&pžiūrėti
+lt	Leave	Išeiti
+lt	LeaveText	Atlikti pakeitimai gali nebūti išsaugoti.
+lt	LeaveTitle	Išeiti iš svetainės?
 lt	Light	Šviesu
+lt	LoadConnect	Jungiamasi...
+lt	LoadPage	Įkeliama...
 lt	Location	%ORIGIN% nori naudoti kompiuterio vietovę
 lt	Mic	%ORIGIN% nori naudoti mikrofoną
 lt	MidiSysEx	%ORIGIN% nori valdyti ir iš naujo suprogramuoti MIDI įrenginius
+lt	Never	Niekada
+lt	NoDialogs	Neleisti šiam puslapiui kurti papildomų dialogo langų
+lt	NoThanks	Ačiū, ne
+lt	PopupBlocked	Šiame puslapyje iššokantieji langai buvo užblokuoti.
 lt	Print	&Spausdinti...
+lt	Repost	Jūsų ieškomas puslapis ieškojo informacijos, kurią įvedėte. Grįžus į tą puslapį bet kokie jūsų atliekami veiksmai gali būti kartojami. Ar norite tęsti?
 lt	Reset	Nustatyti iš naujo numatytąjį
+lt	Save	Išsaugoti
+lt	SavePassword	Išsaugoti %ORIGIN% slaptažodį?
+lt	Says	Svetainėje %ORIGIN% nurodyta:
 lt	Screen	„%ORIGIN%“ nori bendrinti ekrano turinį.
 lt	SiteSettings	Svetainės nustatymai
 lt	Stop	Nebebendrinti
 lt	WindowManagement	%ORIGIN% nori tvarkyti langus visuose ekranuose
 lv	Allow	Atļaut
+lv	AllowAlways	Atļaut katrā apmeklējuma reizē
+lv	AllowOnce	Atļaut šajā reizē
 lv	Appearance	Izskats
 lv	Block	Bloķēt
 lv	Both	%ORIGIN% vēlas lietot jūsu kameru un mikrofonu.
 lv	Camera	Vietnē %ORIGIN% tiek pieprasīta atļauja lietot jūsu kameru.
+lv	Cancel	Atcelt
 lv	Clipboard	Vietne %ORIGIN% vēlas skatīt starpliktuvē kopēto tekstu un attēlus.
+lv	Continue	Turpināt
 lv	Dark	Tumšais
 lv	DeleteData	Dzēst pārlūkošanas datus
 lv	EntireScreen	Viss ekrāns
 lv	Find	&Atrast...
 lv	IdleDetection	Vietne %ORIGIN% vēlas zināt, kad jūs aktīvi lietojat šo ierīci
 lv	Inspect	Pārbaudīt
+lv	Leave	Iziet
+lv	LeaveText	Veiktās izmaiņas, iespējams, netiks saglabātas.
+lv	LeaveTitle	Vai aizvērt vietni?
 lv	Light	Gaišais
+lv	LoadConnect	Pievienojas...
+lv	LoadPage	Notiek ielāde...
 lv	Location	Vietnē %ORIGIN% tiek pieprasīta atļauja izmantot jūsu datora atrašanās vietu.
 lv	Mic	Vietnē %ORIGIN% tiek pieprasīta atļauja lietot jūsu mikrofonu.
 lv	MidiSysEx	Vietnē %ORIGIN% tiek pieprasīta atļauja kontrolēt un pārprogrammēt jūsu MIDI ierīces
+lv	Never	Nekad
+lv	NoDialogs	Neļaut šai lapai veidot papildu dialoglodziņus
+lv	NoThanks	Nē, paldies
+lv	PopupBlocked	Uznirstošie logi šajā lapā tika bloķēti.
 lv	Print	Drukāt...
+lv	Repost	Lapa, ko meklējāt, izmantoja jūsu ievadīto informāciju. Atgriešanās lapā var radīt jebkuras jūsu darbības atkārtojumu. Vai vēlaties turpināt?
 lv	Reset	Atiestatīt noklusējuma iestatījumus
+lv	Save	Saglabāt
+lv	SavePassword	Vai saglabāt paroli vietnei %ORIGIN%?
+lv	Says	Vietnē %ORIGIN% ir rakstīts
 lv	Screen	%ORIGIN% vēlas kopīgot jūsu ekrāna saturu.
 lv	SiteSettings	Vietnes iestatījumi
 lv	Stop	Pārtraukt kopīgošanu
 lv	WindowManagement	Vietne %ORIGIN% pieprasa atļauju pārvaldīt logus visos jūsu displejos
 mk	Allow	Дозволи
+mk	AllowAlways	Дозволувај при секоја посета
+mk	AllowOnce	Дозволи овој пат
 mk	Appearance	Изглед
 mk	Block	Блокирај
 mk	Both	%ORIGIN% сака да ги користи вашата камера и микрофон
 mk	Camera	%ORIGIN% сака да ја користи вашата камера
+mk	Cancel	Откажи
 mk	Clipboard	%ORIGIN% сака да гледа текст и слики копирани на привремената меморија
+mk	Continue	Продолжи
 mk	Dark	Темен
 mk	DeleteData	Избришете го прелистувањето
 mk	EntireScreen	Цел екран
 mk	Find	&Најди...
 mk	IdleDetection	%ORIGIN% сака да знае кога активно го користите уредов
 mk	Inspect	Провери&
+mk	Leave	Напушти
+mk	LeaveText	Измените што ги направивте можеби нема да се зачуваат.
+mk	LeaveTitle	Да се напушти ли сајтот?
 mk	Light	Светол
+mk	LoadConnect	Се поврзува…
+mk	LoadPage	Се вчитува...
 mk	Location	%ORIGIN% сака да ја користи локацијата на вашиот компјутер
 mk	Mic	%ORIGIN% сака да го користи вашиот микрофон
 mk	MidiSysEx	%ORIGIN% сака да ги контролира и репрограмира вашите MIDI-уреди
+mk	Never	Никогаш
+mk	NoDialogs	Спречете ја страницата да направи дополнителни дијалози
+mk	NoThanks	Не, фала
+mk	PopupBlocked	На оваа страница се блокирани појавни прозорци.
 mk	Print	&Печати...
+mk	Repost	Страницата што ја барате ги искористи информациите што ги внесовте. Враќањето на страницата може да предизвика да се повтори некое дејство. Дали сакате да продолжитe?
 mk	Reset	Ресетирај на стандардна вредност
+mk	Save	Зачувај
+mk	SavePassword	Дали да се зачува лозинката за %ORIGIN%?
+mk	Says	%ORIGIN% вели
 mk	Screen	%ORIGIN% сака да ги сподели содржините од вашиот екран.
 mk	SiteSettings	Поставки на локација
 mk	Stop	Запри споделување
 mk	WindowManagement	%ORIGIN% сака да управува со прозорците на сите ваши екрани
 ml	Allow	അനുവദിക്കൂ
+ml	AllowAlways	സന്ദർശിക്കുമ്പോഴല്ലാം അനുവദിക്കുക
+ml	AllowOnce	ഇത്തവണ അനുവദിക്കുക
 ml	Appearance	കാഴ്ച്ച
 ml	Block	തടയുക
 ml	Both	നിങ്ങളുടെ ക്യാമറയും മൈക്രോഫോണും ഉപയോഗിക്കാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
 ml	Camera	നിങ്ങളുടെ ക്യാമറ ഉപയോഗിക്കാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Cancel	റദ്ദാക്കൂ
 ml	Clipboard	ക്ലിപ്പ്‌ബോർഡിലേക്ക് പകർത്തിയിട്ടുള്ള ടെക്‌സ്റ്റും ചിത്രങ്ങളും കാണാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Continue	തുടരുക
 ml	Dark	ഡാർക്ക്
 ml	DeleteData	ബ്രൗസിംഗ് ഡാറ്റ ഇല്ലാതാക്കൂ
 ml	EntireScreen	മുഴുവൻ സ്‌ക്രീൻ
 ml	Find	&കണ്ടെത്തുക...
 ml	IdleDetection	നിങ്ങൾ ഈ ഉപകരണം സജീവമായി ഉപയോഗിക്കുന്നത് അറിയാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
 ml	Inspect	പരിശോധിക്കുക
+ml	Leave	ഉപേക്ഷിക്കുക
+ml	LeaveText	നിങ്ങൾ വരുത്തിയ മാറ്റങ്ങൾ സംരക്ഷിക്കപ്പെട്ടിരിക്കാനിടയില്ല.
+ml	LeaveTitle	സൈറ്റ് വിടണോ?
 ml	Light	ലൈറ്റ്
+ml	LoadConnect	കണക്റ്റിംഗ്...
+ml	LoadPage	ലോഡ്ചെയ്യുന്നു...
 ml	Location	നിങ്ങളുടെ കമ്പ്യൂട്ടറിന്‍റെ ലൊക്കേഷൻ ഉപയോഗിക്കാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
 ml	Mic	നിങ്ങളുടെ മൈക്രോഫോൺ ഉപയോഗിക്കാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു
 ml	MidiSysEx	നിങ്ങളുടെ MIDI ഉപകരണങ്ങൾ നിയന്ത്രിക്കാനും റീപ്രോഗ്രാം ചെയ്യാനും %ORIGIN% ആഗ്രഹിക്കുന്നു
+ml	Never	ഒരിക്കലും
+ml	NoDialogs	കൂടുതൽ ഡയലോഗുകൾ സൃഷ്‌ടിക്കുന്നതിൽ നിന്നും ഈ പേജിനെ തടയുക
+ml	NoThanks	വേണ്ട
+ml	PopupBlocked	ഈ പേജില്‍‌ പോപ്പ്-അപ്പുകളെ തടഞ്ഞു.
 ml	Print	&അച്ചടിക്കൂ...
+ml	Repost	നിങ്ങൾ തിരയുന്ന പേജ് നിങ്ങൾ നൽകിയ വിവരങ്ങൾ ഉപയോഗിക്കുന്നു. ആ പേജിലേയ്‌ക്ക് തിരികെ പോകുന്നത് നിങ്ങളുടെ എല്ലാ പ്രവർത്തനങ്ങളും ആവർത്തിക്കുന്നതിന് ഇടയാക്കാം. തുടരണോ?
 ml	Reset	ഡിഫോൾട്ടിലേക്ക് റീസെറ്റ് ചെയ്യുക
+ml	Save	സംരക്ഷിക്കുക
+ml	SavePassword	%ORIGIN% എന്നതിനായി പാസ്‌വേഡുകൾ സംരക്ഷിക്കണോ?
+ml	Says	%ORIGIN% പറയുന്നത്:
 ml	Screen	നിങ്ങളുടെ സ്ക്രീനിലെ ഉള്ളടക്കങ്ങൾ പങ്കിടാൻ %ORIGIN% ആഗ്രഹിക്കുന്നു.
 ml	SiteSettings	സൈറ്റ് ക്രമീകരണങ്ങൾ
 ml	Stop	പങ്കിടൽ നിർത്തുക
 ml	WindowManagement	നിങ്ങളുടെ എല്ലാ ഡിസ്‌പ്ലേകളിലും വിൻഡോകൾ മാനേജ് ചെയ്യണമെന്ന് %ORIGIN% ആഗ്രഹിക്കുന്നു
 mn	Allow	Зөвшөөрөх
+mn	AllowAlways	Зочлох бүрд зөвшөөрөх
+mn	AllowOnce	Энэ удаад зөвшөөрөх
 mn	Appearance	Харагдах байдал
 mn	Block	Блоклох
 mn	Both	%ORIGIN% таны камер болон микрофоныг ашиглах хүсэлтэй байна
 mn	Camera	%ORIGIN% таны камерыг ашиглах хүсэлтэй байна
+mn	Cancel	Болих
 mn	Clipboard	%ORIGIN% түр санах ойд хуулсан текст, зургийг харах хүсэлтэй байна
+mn	Continue	Цааш
 mn	Dark	Бараан
 mn	DeleteData	Интернэтээр үзсэн өгөгдлийг устгах
 mn	EntireScreen	Бүтэн дэлгэц
 mn	Find	&Олох...
 mn	IdleDetection	%ORIGIN% таныг энэ төхөөрөмжийг хэзээ идэвхтэй ашиглаж буйг мэдэхийг хүсэж байна
 mn	Inspect	Шалгах
+mn	Leave	Үлдээх
+mn	LeaveText	Таны хийсэн өөрчлөлтийг хадгалаагүй байж болзошгүй.
+mn	LeaveTitle	Сайтыг орхих уу?
 mn	Light	Цайвар
+mn	LoadConnect	Холбож байна...
+mn	LoadPage	Уншиж байна...
 mn	Location	%ORIGIN% таны компьютерийн байршлыг ашиглах хүсэлтэй байна
 mn	Mic	%ORIGIN% таны микрофоныг ашиглах хүсэлтэй байна
 mn	MidiSysEx	%ORIGIN% таны MIDI төхөөрөмжүүдийг хянаж, дахин программчлахыг хүсэж байна
+mn	Never	Хэзээ ч
+mn	NoDialogs	Энэ хуудсыг нэмэлт хэлэлцүүлэг үүсгэхээс нь урьдчилан сэргийлэх
+mn	NoThanks	Үгүй, баярлалаа
+mn	PopupBlocked	Зар сурталчилгааг энэ хуудсанд хориглосон байна.
 mn	Print	&Хэвлэх ...
+mn	Repost	Таны хайж буй хуудас нь таны оруулсан мэдээллийг ашиглаж байна.  Энэ хуудас руу буцсанаар та хийсэн үйлдлээ дахин давтах хэрэгтэй болж магадгүй. Та үргэлжлүүлэхийг хүсч байна уу?
 mn	Reset	Өгөгдмөл горимыг дахин тохируулах
+mn	Save	Хадгалах
+mn	SavePassword	Нууц үгийг %ORIGIN%-д хадгалах уу?
+mn	Says	%ORIGIN% хэлэхдээ
 mn	Screen	%ORIGIN% таны дэлгэцийн контентыг хуваалцахыг хүсэж байна.
 mn	SiteSettings	Сайтын тохиргоо
 mn	Stop	Хуваалцахыг зогсоо
 mn	WindowManagement	%ORIGIN% таны бүх дэлгэц дээрх цонхыг удирдахыг хүсэж байна
 mr	Allow	परवानगी द्या
+mr	AllowAlways	प्रत्येक भेटीला अनुमती द्या
+mr	AllowOnce	यावेळेस अनुमती द्या
 mr	Appearance	स्वरूप
 mr	Block	ब्लॉक करा
 mr	Both	%ORIGIN% ला तुमचा कॅमेरा आणि मायक्रोफोन वापरायचा आहे
 mr	Camera	%ORIGIN% ला तुमचा कॅमेरा वापरायचा आहे
+mr	Cancel	रद्द करा
 mr	Clipboard	%ORIGIN% ला क्लिपबोर्डवर कॉपी केलेला मजकूर आणि इमेज पहायच्या आहेत
+mr	Continue	सुरू ठेवा
 mr	Dark	गडद
 mr	DeleteData	ब्राउझिंग डेटा हटवा
 mr	EntireScreen	संपूर्ण स्क्रीन
 mr	Find	&शोधा...
 mr	IdleDetection	तुम्ही हे डिव्हाइस ॲक्टिव्हपणे कधी वापरता हे %ORIGIN% ला जाणून घ्यायचे आहे
 mr	Inspect	तपासा
+mr	Leave	सोडा
+mr	LeaveText	तुम्ही केलेले बदल कदाचित सेव्ह केले जाणार नाहीत.
+mr	LeaveTitle	साइट सोडायची?
 mr	Light	फिकट
+mr	LoadConnect	कनेक्ट होतय...
+mr	LoadPage	लोड करीत आहे...
 mr	Location	%ORIGIN% ला तुमच्या काँप्युटरचे स्थान वापरायचे आहे
 mr	Mic	%ORIGIN% ला तुमचा मायक्रोफोन वापरायचा आहे
 mr	MidiSysEx	%ORIGIN% ला तुमची MIDI डिव्‍हाइस नियंत्रित आणि रीप्रोग्राम करायची आहेत
+mr	Never	कधीही नाही
+mr	NoDialogs	या पृष्ठास अतिरिक्त संवाद तयार करण्यापासून प्रतिबंधित करा
+mr	NoThanks	नाही, नको
+mr	PopupBlocked	या पेजवर पॉप-अप ब्लॉक केलेले होते.
 mr	Print	&मुद्रण...
+mr	Repost	तुम्ही जे पेज शोधत आहत ते तुम्ही एंटर केलेली माहिती वापरत आहे. त्या पेजकडे परत गेल्यास कदाचित तुम्ही केलेल्या कोणत्याही क्रियेची पुनरावृत्ती होईल. तुम्ही सुरू ठेवू इच्छिता?
 mr	Reset	डीफॉल्टवर रीसेट करा
+mr	Save	सेव्ह करा
+mr	SavePassword	%ORIGIN% साठी पासवर्ड सेव्ह करायचा आहे का?
+mr	Says	%ORIGIN% चे म्हणणे हे आहे की
 mr	Screen	%ORIGIN% ला तुमच्या स्क्रीनचा आशय शेअर करायचा आहे.
 mr	SiteSettings	साइट सेटिंग्ज
 mr	Stop	शेअरिंग थांबवा
 mr	WindowManagement	%ORIGIN% ला तुमच्या सर्व डिस्प्लेवर विंडो व्यवस्थापित करायच्या आहेत
 ms	Allow	Benarkan
+ms	AllowAlways	Benarkan setiap kali melawat
+ms	AllowOnce	Benarkan kali ini sahaja
 ms	Appearance	Tampilan
 ms	Block	Sekat
 ms	Both	%ORIGIN% mahu menggunakan kamera dan mikrofon anda
 ms	Camera	%ORIGIN% mahu menggunakan kamera anda
+ms	Cancel	Batal
 ms	Clipboard	%ORIGIN% ingin melihat teks dan imej yang disalin ke papan keratan
+ms	Continue	Teruskan
 ms	Dark	Gelap
 ms	DeleteData	Padamkan data semakan imbas
 ms	EntireScreen	Seluruh skrin
 ms	Find	&Cari...
 ms	IdleDetection	%ORIGIN% ingin mengetahui waktu anda menggunakan peranti ini dengan aktif
 ms	Inspect	S&emak
+ms	Leave	Tinggalkan
+ms	LeaveText	Perubahan yang anda buat mungkin tidak disimpan.
+ms	LeaveTitle	Tinggalkan tapak?
 ms	Light	Sedikit
+ms	LoadConnect	Menyambung...
+ms	LoadPage	Memuatkan...
 ms	Location	%ORIGIN% mahu menggunakan lokasi komputer anda
 ms	Mic	%ORIGIN% ingin menggunakan mikrofon anda
 ms	MidiSysEx	%ORIGIN% mahu mengawal dan mengatur cara semula peranti MIDI anda
+ms	Never	Tidak sama sekali
+ms	NoDialogs	Halang halaman ini daripada mencipta dialog tambahan
+ms	NoThanks	Tidak, terima kasih
+ms	PopupBlocked	Pop muncul disekat pada halaman ini.
 ms	Print	&Cetak...
+ms	Repost	Halaman yang anda cari untuk maklumat terpakai yang anda masukkan. Kembali ke halaman tersebut mungkin menyebabkan mana-mana tindakan yang anda ambil akan diulang. Adakah anda mahu teruskan?
 ms	Reset	Tetapkan semula kepada lalai
+ms	Save	Simpan
+ms	SavePassword	Simpan kata laluan untuk %ORIGIN%?
+ms	Says	%ORIGIN% menyatakan
 ms	Screen	%ORIGIN% mahu berkongsi kandungan skrin anda.
 ms	SiteSettings	Tetapan tapak
 ms	Stop	Berhenti berkongsi
 ms	WindowManagement	%ORIGIN% dibenarkan untuk mengurus tetingkap pada semua paparan anda
 my	Allow	ခွင့်ပြုရန်
+my	AllowAlways	ဝင်ကြည့်တိုင်း ခွင့်ပြုရန်
+my	AllowOnce	ဤတစ်ကြိမ် ခွင့်ပြုရန်
 my	Appearance	ပုံပန်း
 my	Block	ပိတ်ဆို့ရန်
 my	Both	%ORIGIN% သည် သင့်ကင်မရာနှင့် မိုက်ခရိုဖုန်းကို အသုံးပြုလိုသည်
 my	Camera	%ORIGIN% သည် သင်၏ကင်မရာကို အသုံးပြုလိုသည်
+my	Cancel	မလုပ်တော့
 my	Clipboard	ကလစ်ဘုတ်သို့ မိတ္တူကူးထားသည့် စာသားနှင့် ပုံများကို %ORIGIN% က ကြည့်လိုသည်
+my	Continue	ဆက်လုပ်ရန်
 my	Dark	အမှောင်
 my	DeleteData	ဖွင့်ကြည့်ထားသည့်မှတ်တမ်းဒေတာ ဖျက်ရန်
 my	EntireScreen	စခရင် တစ်ခုလုံး
 my	Find	&ရှာရန်...
 my	IdleDetection	ဤကိရိယာသုံးနေချိန်ကို %ORIGIN% က သိလိုသည်
 my	Inspect	စုံ&စမ်းပါ
+my	Leave	ထွက်ခွာရန်
+my	LeaveText	သင်ပြုလုပ်ခဲ့သည့် ပြောင်းလဲချက်များကို သိမ်းဆည်းမည်မဟုတ်ပါ။
+my	LeaveTitle	ဝဘ်ဆိုက်မှ ထွက်လိုပါသလား။
 my	Light	အလင်း
+my	LoadConnect	ချိတ်ဆက်ရန်...
+my	LoadPage	တင်ပေးနေ...
 my	Location	%ORIGIN% သည် သင့်ကွန်ပျူတာ၏ တည်နေရာကို အသုံးပြုလိုသည်
 my	Mic	%ORIGIN% သည် သင်၏မိုက်ခရိုဖုန်းကို အသုံးပြုလိုသည်
 my	MidiSysEx	%ORIGIN% က သင့် MIDI စက်များကို စီမံပြီး ပရိုဂရမ်ပြန်လုပ်လိုသည်
+my	Never	ဘယ်သောအခါမှ
+my	NoDialogs	ဤစာမျက်နှာကို နောက်ထပ် စကားကွက်များထပ်မံ ဖန်တီးခြင်းမှ ကာကွယ်မည်။
+my	NoThanks	မလိုပါ
+my	PopupBlocked	ဤစာမျက်နှာတွင် ပေါ့ပ်အာ့ပ်များ ပိတ်ဆို့ထားသည်။
 my	Print	&ပရင့်ထုတ်ရန်...
+my	Repost	သင်က ရိုက်ထည့် အသုံးပြုခဲ့သည့် အချက်အလက်များကို ကြည့်ရှုရနိုင်သည့် စာမျက်နှာပါ။ သင်က ထပ်လုပ်ရန် တစ်ခုခု လုပ်ဆောင်ခဲ့လျှင် ထိုစာမျက်နှာသို့ ပြန်ရောက်သွားနိုင်သည်။ သင်သည် ဆက်ပြီး လုပ်ကိုင်လိုပါသလား?
 my	Reset	ပုံသေသို့ ပြန်လည်သတ်မှတ်
+my	Save	သိမ်းရန်
+my	SavePassword	%ORIGIN% အတွက် စကားဝှက်ကို သိမ်းဆည်းလိုပါသလား။
+my	Says	%ORIGIN% က ဆိုထားသည်မှာ
 my	Screen	%ORIGIN% သည် သင့်ဖန်သားပြင် အကြောင်းအရာများကို မျှဝေလိုသည်။
 my	SiteSettings	ဝက်ဆိုက် ဆက်တင်များ
 my	Stop	မျှဝေမှု ရပ်ရန်
 my	WindowManagement	%ORIGIN% က သင့်ဖန်သားပြင်အားလုံးတွင် ဝင်းဒိုးများကို စီမံလိုသည်
 ne	Allow	अनुमति दिनुहोस्
+ne	AllowAlways	हरेक पटक अनुमति दिनुहोस्
+ne	AllowOnce	यस पटक अनुमति दिनुहोस्
 ne	Appearance	रूपरंग
 ne	Block	रोक्नुहोस्
 ne	Both	%ORIGIN% तपाईंको क्यामेरा र माइक्रोफोन प्रयोग गर्न चाहन्छ
 ne	Camera	%ORIGIN% तपाईंको क्यामेरा प्रयोग गर्न चाहन्छ
+ne	Cancel	रद्द गर्नुहोस्
 ne	Clipboard	%ORIGIN% क्लिपबोर्डमा प्रतिलिपि गरिएको पाठ र फोटो हेर्न चाहन्छ
+ne	Continue	जारी राख्नुहोस्
 ne	Dark	अँध्यारो
 ne	DeleteData	ब्राउजिङ डेटा मेटाउनुहोस्
 ne	EntireScreen	सबै स्क्रिन
 ne	Find	&फेला पार्नुहोस्...
 ne	IdleDetection	%ORIGIN% ले तपाईं यो डिभाइस चलाउँदै हुनुहुन्छ कि हुनुहुन्छ भन्ने कुराको जानकारी माग्दै छ
 ne	Inspect	निरीक्षण गर्नुहोस्
+ne	Leave	छोड्नुहोस्
+ne	LeaveText	तपाईँले गर्नुभएका परिवर्तनहरू सुरक्षित नहुन सक्छन्।
+ne	LeaveTitle	साइट छाड्ने हो?
 ne	Light	उज्यालो
+ne	LoadConnect	जडान गर्दै...
+ne	LoadPage	लोड गर्दै...
 ne	Location	%ORIGIN% तपाईंको कम्प्युटरको स्थान प्रयोग गर्न चाहन्छ
 ne	Mic	%ORIGIN% तपाईंको माइक्रोफोन प्रयोग गर्न चाहन्छ
 ne	MidiSysEx	%ORIGIN% ले तपाईंका MIDI डिभाइसहरू नियन्त्रण गर्ने र रिप्रोग्राम गर्ने अनुमति माग्दै छ
+ne	Never	कहिल्यै पनि होइन
+ne	NoDialogs	यो पृष्ठलाई अतिरिक्त संवादहरू सिर्जना गर्नबाट रोक्नुहोस्
+ne	NoThanks	पर्दैन, धन्यवाद
+ne	PopupBlocked	पप-अप यो पेजमा अवरुद्ध भएको थियो ।
 ne	Print	&छाप्नुहोस्...
+ne	Repost	तपाईंले खोजिरहनुभएको पृष्ठले तपाईंले प्रविष्ट गर्नुभएको जानकारी प्रयोग गर्‍यो। त्यस पृष्ठमा फर्किनाले तपाईंले दोहोरिनका लागि लिनुभएको कुनैपनि  प्रवेश कि प्रयोग जानकारी खोज्दै हुनुहुन्छ पृष्ठ कि। कि पृष्ठ फर्केपछि तिमी ले कुनै पनि काम नदोहोरिने गर्न लगाउँछ। तपाईं जारी राख्न चाहनुहुन्छ?
 ne	Reset	रिसेट गरी डिफल्ट बनाउनुहोस्
+ne	Save	बचत गर्नुहोस्
+ne	SavePassword	%ORIGIN% को पासवर्ड सुरक्षित गर्ने हो?
+ne	Says	%ORIGIN% यसो भन्छ
 ne	Screen	%ORIGIN% तपाईंको डिभाइसको स्क्रिनमा भएको सामग्री सेयर गर्न चाहन्छ।
 ne	SiteSettings	साइट सेटिङहरू
 ne	Stop	साझा गर्न बन्द गर्नुहोस्
 ne	WindowManagement	%ORIGIN% तपाईंका सबै डिस्प्लेमा विन्डोहरू व्यवस्थापन गर्न चाहन्छ
 nl	Allow	Toestaan
+nl	AllowAlways	Toestaan bij elk bezoek
+nl	AllowOnce	Deze keer toestaan
 nl	Appearance	Vormgeving
 nl	Block	Blokkeren
 nl	Both	%ORIGIN% wil gebruikmaken van je camera en microfoon
 nl	Camera	%ORIGIN% wil gebruikmaken van je camera
+nl	Cancel	Annuleren
 nl	Clipboard	%ORIGIN% wil tekst en afbeeldingen bekijken die naar het klembord zijn gekopieerd
+nl	Continue	Doorgaan
 nl	Dark	Donker
 nl	DeleteData	Browsegegevens verwijderen
 nl	EntireScreen	Volledig scherm
 nl	Find	&Zoeken...
 nl	IdleDetection	%ORIGIN% wil weten wanneer je dit apparaat actief gebruikt
 nl	Inspect	I&nspecteren
+nl	Leave	Verlaten
+nl	LeaveText	Wijzigingen die je hebt aangebracht, worden mogelijk niet opgeslagen.
+nl	LeaveTitle	Site verlaten?
 nl	Light	Licht
+nl	LoadConnect	Verbinden...
+nl	LoadPage	Bezig met laden...
 nl	Location	%ORIGIN% wil de locatie van je computer gebruiken
 nl	Mic	%ORIGIN% wil gebruikmaken van je microfoon
 nl	MidiSysEx	%ORIGIN% wil je MIDI-apparaten bedienen en herprogrammeren
+nl	Never	Nooit
+nl	NoDialogs	Voorkomen dat deze pagina extra dialoogvensters toont
+nl	NoThanks	Nee, bedankt
+nl	PopupBlocked	Er zijn pop-ups op deze pagina geblokkeerd
 nl	Print	&Afdrukken...
+nl	Repost	De pagina die je zoekt, heeft informatie gebruikt die je hebt opgegeven Als je terugkeert naar deze pagina, worden acties die je hebt uitgevoerd, mogelijk herhaald. Wil je doorgaan?
 nl	Reset	Terugzetten naar standaardinstelling
+nl	Save	Opslaan
+nl	SavePassword	Wachtwoord opslaan voor %ORIGIN%?
+nl	Says	%ORIGIN% meldt het volgende
 nl	Screen	%ORIGIN% wil de content van je scherm delen.
 nl	SiteSettings	Site-instellingen
 nl	Stop	Delen stoppen
 nl	WindowManagement	%ORIGIN% wil vensters beheren op al je schermen
 no	Allow	Tillat
+no	AllowAlways	Tillat for alle besøk
+no	AllowOnce	Tillat denne gangen
 no	Appearance	Utseende
 no	Block	Blokkér
 no	Both	%ORIGIN% ber om å bruke kameraet ditt og mikrofonen din
 no	Camera	%ORIGIN% ber om å bruke kameraet ditt
+no	Cancel	Avbryt
 no	Clipboard	%ORIGIN% ber om å se tekst og bilder som er kopiert til utklippstavlen
+no	Continue	Fortsett
 no	Dark	Mørk
 no	DeleteData	Slett nettlesingsdata
 no	EntireScreen	Hele skjermen
 no	Find	&Finn
 no	IdleDetection	%ORIGIN% vil vite når du bruker denne enheten aktivt
 no	Inspect	I&nspiser
+no	Leave	Gå ut
+no	LeaveText	Det kan hende endringene dine ikke er lagret.
+no	LeaveTitle	Vil du forlate nettstedet?
 no	Light	Lys
+no	LoadConnect	Kobler til …
+no	LoadPage	Laster inn ...
 no	Location	%ORIGIN% ber om å bruke posisjonen til enheten din
 no	Mic	%ORIGIN% ber om å bruke mikrofonen din
 no	MidiSysEx	%ORIGIN% vil kontrollere og programmere MIDI-enhetene dine
+no	Never	Aldri
+no	NoDialogs	Hindre denne siden i å opprette flere dialogruter
+no	NoThanks	Nei takk
+no	PopupBlocked	Forgrunnsvinduer er blokkert på siden.
 no	Print	&Skriv ut...
+no	Repost	Siden du ser etter, brukte informasjon som du anga. Hvis du går tilbake til denne siden, kan det føre til at handlinger som er utført, blir gjentatt. Vil du fortsette?
 no	Reset	Tilbakestill til standard
+no	Save	Lagre
+no	SavePassword	Vil du lagre passord for %ORIGIN%?
+no	Says	På %ORIGIN% står det
 no	Screen	%ORIGIN% vil dele innholdet på skjermen din.
 no	SiteSettings	Nettstedsinnstillinger
 no	Stop	Stopp deling
 no	WindowManagement	%ORIGIN% vil administrere vinduer på alle skjermene dine
 or	Allow	ଅନୁମତି
+or	AllowAlways	ପ୍ରତ୍ୟେକ ଭିଜିଟ ସମୟରେ ଅନୁମତି ଦିଅନ୍ତୁ
+or	AllowOnce	ଏହି ଥର ଅନୁମତି ଦିଅନ୍ତୁ
 or	Appearance	ଦୃଶ୍ୟମାନତା
 or	Block	ଅବରୋଧ କରନ୍ତୁ
 or	Both	%ORIGIN% ଆପଣଙ୍କର କ୍ୟାମେରା ଏବଂ ମାଇକ୍ରୋଫୋନ୍‌ ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛନ୍ତି
 or	Camera	%ORIGIN%, ଆପଣଙ୍କର କ୍ୟାମେରା ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛି
+or	Cancel	ବାତିଲ
 or	Clipboard	%ORIGIN% କ୍ଲିପ୍‍‍ବୋର୍ଡରେ କପି କରାଯାଇଥିବା ଟେକ୍ସଟ୍ ଓ ଛବିକୁ ଦେଖିବାକୁ ଚାହୁଁଛି
+or	Continue	ଜାରି ରଖନ୍ତୁ
 or	Dark	ଡାର୍କ
 or	DeleteData	ବ୍ରାଉଜିଂ ଡାଟାକୁ ଡିଲିଟ କର
 or	EntireScreen	ସମ୍ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନ୍
 or	Find	&ଖୋଜନ୍ତୁ...
 or	IdleDetection	ଆପଣ କେତେବେଳେ ଏହି ଡିଭାଇସକୁ ସକ୍ରିୟ ଭାବରେ ବ୍ୟବହାର କରୁଛନ୍ତି ତାହା %ORIGIN% ଜାଣିବାକୁ ଚାହୁଁଛି
 or	Inspect	ନି&ରୀକ୍ଷଣ କରନ୍ତୁ
+or	Leave	ଛାଡ଼ନ୍ତୁ
+or	LeaveText	ଆପଣ କରିଥିବା ପରିବର୍ତ୍ତନଗୁଡ଼ିକ ସେଭ୍ ହୋଇନପାରେ।
+or	LeaveTitle	ସାଇଟ୍ ଛାଡ଼ିବେ?
 or	Light	ଲାଇଟ
+or	LoadConnect	ସଂଯୋଗ କରୁଛି...
+or	LoadPage	ଲୋଡ୍ କରୁଛି...
 or	Location	%ORIGIN% ଆପଣଙ୍କର କମ୍ପ୍ୟୁଟର୍‌ର ଲୋକେସନ୍‌ ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛି
 or	Mic	%ORIGIN% ଆପଣଙ୍କର ମାଇକ୍ରୋଫୋନ୍ ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛି
 or	MidiSysEx	%ORIGIN% ଆପଣଙ୍କ MIDI ଡିଭାଇସଗୁଡ଼ିକୁ ନିୟନ୍ତ୍ରଣ କରି ପୁଣି ପ୍ରୋଗ୍ରାମ କରିବାକୁ ଚାହେଁ
+or	Never	ଆଦୌ ନୁହେଁ
+or	NoDialogs	ଅତିରିକ୍ତ ସଂଳାପଗୁଡିକ ସୃଷ୍ଟି କରିବା କାର୍ଯ୍ୟରୁ ଏହି ପୃଷ୍ଠାକୁ ପ୍ରତିରୋଧ କରନ୍ତୁ
+or	NoThanks	ନା, ଧନ୍ୟବାଦ
+or	PopupBlocked	ଏହି ପୃଷ୍ଠାରେ ପପ୍‌-ଅପ୍‌ଗୁଡ଼ିକ ଅବରୋଧ କରାଯାଇଥିଲା।
 or	Print	&ମୁଦ୍ରଣ...
+or	Repost	ଆପଣ ଯେଉଁ ପୃଷ୍ଠାଟି ଦେଖନ୍ତି ତାହା ଆପଣ ପ୍ରବିଷ୍ଟ କରିବା ବ୍ୟବହୃତ ସୂଚନା ଅଟେ । ସେହି ପୃଷ୍ଠାଟିକୁ ଫେରିବା ଦ୍ଵାରା ପୁନରାବୃତ୍ତି ଲାଗି ଆପଣ ରଖିଥିବା ଯେକୌଣସିଟି ନିଶ୍ଚିତରୂପେ ଘଟିପାରେ । ଆପଣ ଜାରି ରଖିବାକୁ ଚାହାଁନ୍ତି କି?
 or	Reset	ଡିଫଲ୍ଟକୁ ରିସେଟ୍ କରନ୍ତୁ
+or	Save	ସେଭ କରନ୍ତୁ
+or	SavePassword	%ORIGIN% ପାଇଁ ପାସ୍‌ୱାର୍ଡ ସେଭ୍ କରିବେ?
+or	Says	%ORIGIN% କୁହେ
 or	Screen	%ORIGIN% ଆପଣଙ୍କ ସ୍କ୍ରିନର ବିଷୟବସ୍ତୁକୁ ସେୟାର୍ କରିବାକୁ ଚାହେଁ।
 or	SiteSettings	ସାଇଟ୍‍ ସେଟିଂସ୍‌
 or	Stop	ସେୟାର୍ କରିବା ବନ୍ଦ କରନ୍ତୁ
 or	WindowManagement	ଆପଣଙ୍କ ସମସ୍ତ ଡିସପ୍ଲେରେ ୱିଣ୍ଡୋଗୁଡ଼ିକୁ ପରିଚାଳନା କରିବା ପାଇଁ %ORIGIN% ଅନୁମତି ଚାହୁଁଛି
 pa	Allow	ਆਗਿਆ ਦਿਓ
+pa	AllowAlways	ਹਰੇਕ ਫੇਰੀ 'ਤੇ ਆਗਿਆ ਦਿਓ
+pa	AllowOnce	ਇਸ ਵਾਰੀ ਆਗਿਆ ਦਿਓ
 pa	Appearance	ਪ੍ਰਗਟਾਅ
 pa	Block	ਬਲਾਕ ਕਰੋ
 pa	Both	%ORIGIN% ਦੀ ਤੁਹਾਡਾ ਕੈਮਰਾ ਅਤੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਰਤਣ ਦੀ ਇੱਛਾ ਹੈ
 pa	Camera	%ORIGIN% ਦੀ ਤੁਹਾਡਾ ਕੈਮਰਾ ਵਰਤਣ ਦੀ ਇੱਛਾ ਹੈ
+pa	Cancel	ਰੱਦ ਕਰੋ
 pa	Clipboard	%ORIGIN% ਦੀ ਕਲਿੱਪਬੋਰਡ 'ਤੇ ਕਾਪੀ ਕੀਤੇ ਚਿੱਤਰ ਅਤੇ ਲਿਖਤ ਨੂੰ ਦੇਖਣ ਦੀ ਇੱਛਾ ਹੈ
+pa	Continue	ਜਾਰੀ ਰੱਖੋ
 pa	Dark	ਗੂੜ੍ਹਾ
 pa	DeleteData	ਬ੍ਰਾਊਜ਼ਿੰਗ ਡਾਟਾ ਮਿਟਾਓ
 pa	EntireScreen	ਪੂਰੀ ਸਕ੍ਰੀਨ
 pa	Find	&ਲੱਭੋ...
 pa	IdleDetection	%ORIGIN% ਜਾਣਨਾ ਚਾਹੁੰਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕਿਰਿਆਸ਼ੀਲ ਤੌਰ 'ਤੇ ਇਸ ਡੀਵਾਈਸ ਦੀ ਵਰਤੋਂ ਕਦੋਂ ਕਰਦੇ ਹੋ
 pa	Inspect	ਜਾਂ&ਚ ਕਰੋ
+pa	Leave	ਛੱਡੋ
+pa	LeaveText	ਹੋ ਸਕਦਾ ਹੈ ਕਿ ਤੁਹਾਡੇ ਵੱਲੋਂ ਕੀਤੇ ਗਏ ਬਦਲਾਅ ਰੱਖਿਅਤ ਨਾ ਕੀਤੇ ਜਾਣ।
+pa	LeaveTitle	ਕੀ ਸਾਈਟ ਛੱਡਣੀ ਹੈ?
 pa	Light	ਹਲਕਾ
+pa	LoadConnect	ਕਨੈਕਟ ਕਰ ਰਿਹਾ ਹੈ...
+pa	LoadPage	ਲੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...
 pa	Location	%ORIGIN% ਦੀ ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਦੀ ਟਿਕਾਣਾ ਜਾਣਕਾਰੀ ਵਰਤਣ ਦੀ ਇੱਛਾ ਹੈ
 pa	Mic	%ORIGIN% ਦੀ ਤੁਹਾਡੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੂੰ ਵਰਤਣ ਦੀ ਇੱਛਾ ਹੈ
 pa	MidiSysEx	%ORIGIN% ਤੁਹਾਡੇ MIDI ਡੀਵਾਈਸਾਂ ਨੂੰ ਕੰਟਰੋਲ ਅਤੇ ਰੀ-ਪ੍ਰੋਗਰਾਮ ਕਰਨਾ ਚਾਹੁੰਦਾ ਹੈ
+pa	Never	ਕਦੇ ਨਹੀਂ
+pa	NoDialogs	ਇਸ ਸਫ਼ੇ ਨੂੰ ਵਾਧੂ ਡਾਇਲੌਗ ਬਣਾਉਣ ਤੋਂ ਰੋਕੋ
+pa	NoThanks	ਨਹੀਂ ਧੰਨਵਾਦ
+pa	PopupBlocked	ਪੌਪ-ਅਪਸ ਇਸ ਸਫ਼ੇ ਤੇ ਬਲੌਕ ਕੀਤੇ ਗਏ ਸੀ।
 pa	Print	&ਪ੍ਰਿੰਟ...
+pa	Repost	ਪੰਨਾ ਜੋ ਤੁਸੀਂ ਵਰਤੀ ਗਈ ਜਾਣਕਾਰੀ ਲਈ ਖੋਜ ਰਹੇ ਹੋ, ਉਹ ਤੁਸੀਂ ਦਰਜ ਕੀਤਾ ਸੀ। ਉਸ ਪੰਨਾ 'ਤੇ ਵਾਪਸ ਜਾਣ ਨਾਲ ਤੁਹਾਡੇ ਵੱਲੋਂ ਕੀਤੀ ਗਈ ਕੋਈ ਵੀ ਕਾਰਵਾਈ ਦੁਹਰਾਈ ਜਾ ਸਕਦੀ ਹੈ। ਕੀ ਤੁਸੀਂ ਜਾਰੀ ਰੱਖਣਾ ਚਾਹੁੰਦੇ ਹੋ?
 pa	Reset	ਪੂਰਵ-ਨਿਰਧਾਰਤ 'ਤੇ ਰੀਸੈੱਟ ਕਰੋ
+pa	Save	ਰੱਖਿਅਤ ਕਰੋ
+pa	SavePassword	ਕੀ %ORIGIN% ਲਈ ਪਾਸਵਰਡ ਰੱਖਿਅਤ ਕਰਨਾ ਹੈ?
+pa	Says	%ORIGIN% ਦੇ ਮੁਤਾਬਕ
 pa	Screen	%ORIGIN% ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ ਦੀਆਂ ਸਮੱਗਰੀਆਂ ਨੂੰ ਸਾਂਝਾ ਕਰਨਾ ਚਾਹੁੰਦੀ ਹੈ।
 pa	SiteSettings	ਸਾਈਟ ਸੈਟਿੰਗਾਂ
 pa	Stop	ਸ਼ੇਅਰਿੰਗ ਰੋਕੋ
 pa	WindowManagement	%ORIGIN% ਸਾਈਟ ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਡਿਸਪਲੇਆਂ 'ਤੇ ਵਿੰਡੋਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰਨਾ ਚਾਹੁੰਦੀ ਹੈ
 pl	Allow	Zezwalaj
+pl	AllowAlways	Zezwalaj przy każdej wizycie
+pl	AllowOnce	Zezwól tym razem
 pl	Appearance	Wygląd
 pl	Block	Blokuj
 pl	Both	%ORIGIN% chce korzystać z kamery i mikrofonu
 pl	Camera	%ORIGIN% chce korzystać z kamery
+pl	Cancel	Anuluj
 pl	Clipboard	%ORIGIN% chce mieć dostęp do tekstu i obrazów skopiowanych do schowka
+pl	Continue	Dalej
 pl	Dark	Ciemny
 pl	DeleteData	Usuń dane przeglądania
 pl	EntireScreen	Cały ekran
 pl	Find	&Znajdź
 pl	IdleDetection	%ORIGIN% chce wiedzieć, kiedy używasz urządzenia
 pl	Inspect	&Zbadaj
+pl	Leave	Wyjdź
+pl	LeaveText	Wprowadzone zmiany mogą nie zostać zapisane.
+pl	LeaveTitle	Opuścić stronę?
 pl	Light	Jasny
+pl	LoadConnect	Łączę...
+pl	LoadPage	Ładuję...
 pl	Location	%ORIGIN% chce używać lokalizacji Twojego komputera
 pl	Mic	%ORIGIN% chce korzystać z mikrofonu
 pl	MidiSysEx	%ORIGIN% chce sterować urządzeniami MIDI i je przeprogramowywać
+pl	Never	Nigdy
+pl	NoDialogs	Zapobiegaj wyświetlaniu dodatkowych okien dialogowych na tej stronie
+pl	NoThanks	Nie, dziękuję
+pl	PopupBlocked	Wyskakujące okienka na tej stronie zostały zablokowane.
 pl	Print	&Drukuj...
+pl	Repost	Strona, na której wyszukiwane są wprowadzone przez Ciebie informacje. Powrót do tej strony może spowodować konieczność powtórzenia wykonanych czynności. Czy chcesz kontynuować?
 pl	Reset	Przywróć domyślne
+pl	Save	Zapisz
+pl	SavePassword	Zapisać hasło do: %ORIGIN%?
+pl	Says	Komunikat ze strony %ORIGIN%
 pl	Screen	%ORIGIN% chce udostępnić zawartość Twojego ekranu.
 pl	SiteSettings	Ustawienia witryn
 pl	Stop	Zatrzymaj udostępnianie
 pl	WindowManagement	%ORIGIN% chce zarządzać oknami na wszystkich wyświetlaczach
 pt-BR	Allow	Permitir
+pt-BR	AllowAlways	Permitir em todos os acessos
+pt-BR	AllowOnce	Permitir desta vez
 pt-BR	Appearance	Aparência
 pt-BR	Block	Bloquear
 pt-BR	Both	%ORIGIN% quer usar sua câmera e seu microfone
 pt-BR	Camera	%ORIGIN% quer usar sua câmera
+pt-BR	Cancel	Cancelar
 pt-BR	Clipboard	%ORIGIN% quer ver os textos e imagens copiados para a área de transferência
+pt-BR	Continue	Continuar
 pt-BR	Dark	Escuro
 pt-BR	DeleteData	Excluir dados de navegação
 pt-BR	EntireScreen	Tela cheia
 pt-BR	Find	&Localizar...
 pt-BR	IdleDetection	%ORIGIN% quer saber quando você está usando ativamente este dispositivo
 pt-BR	Inspect	I&nspecionar
+pt-BR	Leave	Sair
+pt-BR	LeaveText	É possível que as alterações feitas não sejam salvas.
+pt-BR	LeaveTitle	Sair do site?
 pt-BR	Light	Claro
+pt-BR	LoadConnect	Conectando...
+pt-BR	LoadPage	Carregando...
 pt-BR	Location	%ORIGIN% quer acessar o local do seu computador
 pt-BR	Mic	%ORIGIN% quer usar seu microfone
 pt-BR	MidiSysEx	%ORIGIN% quer controlar e reprogramar seus dispositivos MIDI
+pt-BR	Never	Nunca
+pt-BR	NoDialogs	Impedir que esta página crie caixas de diálogo adicionais
+pt-BR	NoThanks	Agora não
+pt-BR	PopupBlocked	As pop-ups foram bloqueadas nesta página.
 pt-BR	Print	&Imprimir...
+pt-BR	Repost	A página que você está procurando usou as informações inseridas. Voltar à essa página poderá fazer com que todas as ações realizadas antes sejam repetidas. Quer continuar?
 pt-BR	Reset	Redefinir para os valores padrão
+pt-BR	Save	Salvar
+pt-BR	SavePassword	Salvar senha para %ORIGIN%?
+pt-BR	Says	%ORIGIN% diz
 pt-BR	Screen	O app %ORIGIN% quer compartilhar o conteúdo da sua tela.
 pt-BR	SiteSettings	Configurações de sites
 pt-BR	Stop	Parar de compartilhar
 pt-BR	WindowManagement	%ORIGIN% quer gerenciar janelas em todas as suas telas
 pt-PT	Allow	Permitir
+pt-PT	AllowAlways	Permitir em cada visita
+pt-PT	AllowOnce	Permitir desta vez
 pt-PT	Appearance	Aspeto
 pt-PT	Block	Bloquear
 pt-PT	Both	%ORIGIN% quer utilizar a câmara e o microfone.
 pt-PT	Camera	%ORIGIN% quer utilizar a câmara.
+pt-PT	Cancel	Cancelar
 pt-PT	Clipboard	%ORIGIN% quer ver o texto e as imagens copiados para a área de transferência.
+pt-PT	Continue	Continuar
 pt-PT	Dark	Escuro
 pt-PT	DeleteData	Eliminar dados de navegação
 pt-PT	EntireScreen	Ecrã inteiro
 pt-PT	Find	&Localizar...
 pt-PT	IdleDetection	%ORIGIN% quer saber quando está a utilizar ativamente este dispositivo.
 pt-PT	Inspect	I&nspecionar
+pt-PT	Leave	Sair
+pt-PT	LeaveText	É possível que as alterações não tenham sido efetuadas.
+pt-PT	LeaveTitle	Quer sair do site?
 pt-PT	Light	Claro
+pt-PT	LoadConnect	A ligar...
+pt-PT	LoadPage	A carregar...
 pt-PT	Location	%ORIGIN% quer utilizar a localização do seu computador.
 pt-PT	Mic	%ORIGIN% quer utilizar o seu microfone.
 pt-PT	MidiSysEx	%ORIGIN% quer controlar e reprogramar os seus dispositivos MIDI
+pt-PT	Never	Nunca
+pt-PT	NoDialogs	Evitar que esta página crie caixas de diálogo adicionais
+pt-PT	NoThanks	Não, obrigado
+pt-PT	PopupBlocked	Os pop-ups foram bloqueados nesta página.
 pt-PT	Print	Im&primir...
+pt-PT	Repost	A página que procura utilizou informações introduzidas por si. Regressar a essa página poderá originar a repetição de qualquer ação que tenha efetuado. Quer continuar?
 pt-PT	Reset	Repor predefinição
+pt-PT	Save	Guardar
+pt-PT	SavePassword	Quer guardar a palavra-passe para %ORIGIN%?
+pt-PT	Says	%ORIGIN% diz
 pt-PT	Screen	A app %ORIGIN% quer partilhar o conteúdo do seu ecrã.
 pt-PT	SiteSettings	Definições de sites
 pt-PT	Stop	Parar partilha
 pt-PT	WindowManagement	%ORIGIN% quer gerir janelas em todos os seus ecrãs
 ro	Allow	Permite
+ro	AllowAlways	Permite la fiecare accesare
+ro	AllowOnce	Permite de această dată
 ro	Appearance	Aspect
 ro	Block	Blochează
 ro	Both	%ORIGIN% dorește să utilizeze camera foto și microfonul
 ro	Camera	%ORIGIN% dorește să utilizeze camera foto
+ro	Cancel	Anulează
 ro	Clipboard	%ORIGIN% dorește să vadă textul și imaginile copiate în clipboard
+ro	Continue	Continuă
 ro	Dark	Întunecat
 ro	DeleteData	Șterge datele de navigare
 ro	EntireScreen	Tot ecranul
 ro	Find	&Caută...
 ro	IdleDetection	%ORIGIN% vrea să afle când folosești activ dispozitivul
 ro	Inspect	I&nspectează
+ro	Leave	Ieși
+ro	LeaveText	Este posibil ca modificările să nu se salveze.
+ro	LeaveTitle	Ieși de pe site?
 ro	Light	Luminos
+ro	LoadConnect	Se conectează
+ro	LoadPage	Se încarcă…
 ro	Location	%ORIGIN% dorește să utilizeze locația computerului
 ro	Mic	%ORIGIN% dorește să utilizeze microfonul
 ro	MidiSysEx	%ORIGIN% solicită permisiunea să controleze și să reprogrameze dispozitivele MIDI
+ro	Never	Niciodată
+ro	NoDialogs	Restricționați capacitatea acestei pagini de a crea casete de dialog suplimentare
+ro	NoThanks	Nu, mulțumesc
+ro	PopupBlocked	Ferestrele pop-up au fost blocate pe această pagină.
 ro	Print	&Printează...
+ro	Repost	Pagina pe care o cauți a utilizat informațiile pe care le-ai introdus. Întoarcerea la acea pagină ar putea face ca orice acțiune să fie repetată. Vrei să continui?
 ro	Reset	Resetați la valorile prestabilite
+ro	Save	Salvează
+ro	SavePassword	Salvezi parola pentru %ORIGIN%?
+ro	Says	%ORIGIN% afișează mesajul
 ro	Screen	%ORIGIN% solicită permisiunea de a trimite conținut de pe ecran.
 ro	SiteSettings	Setări pentru site-uri
 ro	Stop	Opriți accesul la ecran
 ro	WindowManagement	%ORIGIN% vrea să gestioneze ferestre pe toate ecranele
 ru	Allow	Разрешить
+ru	AllowAlways	Разрешать при каждом посещении
+ru	AllowOnce	Разрешить в этот раз
 ru	Appearance	Внешний вид
 ru	Block	Блокировать
 ru	Both	Сайт %ORIGIN% запрашивает доступ к камере и микрофону
 ru	Camera	Сайт %ORIGIN% запрашивает доступ к камере
+ru	Cancel	Отмена
 ru	Clipboard	Сайт %ORIGIN% запрашивает доступ к тексту и изображениям, скопированным в буфер обмена.
+ru	Continue	Продолжить
 ru	Dark	Тёмная
 ru	DeleteData	Удалить данные о работе в браузере
 ru	EntireScreen	Весь экран
 ru	Find	&Найти...
 ru	IdleDetection	Разрешить сайту %ORIGIN% доступ к информации об использовании устройства?
 ru	Inspect	П&росмотреть код
+ru	Leave	Выйти
+ru	LeaveText	Изменения могут не сохраниться.
+ru	LeaveTitle	Закрыть сайт?
 ru	Light	Светлая
+ru	LoadConnect	Подключение…
+ru	LoadPage	Загрузка...
 ru	Location	Сайт %ORIGIN% запрашивает данные о местоположении вашего компьютера.
 ru	Mic	Сайт %ORIGIN% запрашивает доступ к микрофону.
 ru	MidiSysEx	%ORIGIN% запрашивает разрешение на управление вашими MIDI-устройствами и их перепрограммирование.
+ru	Never	Никогда
+ru	NoDialogs	Запретить создание дополнительных диалоговых окон на этой странице
+ru	NoThanks	Нет, спасибо
+ru	PopupBlocked	Всплывающие окна были заблокированы.
 ru	Print	&Печать...
+ru	Repost	На странице, которую вы ищете, использовалась введенная вами информация. При возврате на эту страницу может потребоваться повторить выполненные ранее действия. Продолжить?
 ru	Reset	Сбросить
+ru	Save	Сохранить
+ru	SavePassword	Сохранить пароль для %ORIGIN%?
+ru	Says	Подтвердите действие на %ORIGIN%
 ru	Screen	Приложение "%ORIGIN%" запрашивает разрешение на доступ к вашему экрану.
 ru	SiteSettings	Настройки сайтов
 ru	Stop	Закрыть доступ
 ru	WindowManagement	Сайт %ORIGIN% запрашивает разрешение управлять окнами на всех ваших экранах.
 si	Allow	ඉඩදෙන්න
+si	AllowAlways	සෑම පැමිණීමකම ඉඩ දෙන්න
+si	AllowOnce	මෙම වතාවේ ඉඩ දෙන්න
 si	Appearance	පෙනුම
 si	Block	අවහිර කරන්න
 si	Both	%ORIGIN% හට ඔබේ කැමරාව සහ මයික්‍රෆෝනය භාවිතා කිරීමට අවශ්‍යයි
 si	Camera	%ORIGIN% හට ඔබේ කැමරාව භාවිතා කිරීමට අවශ්‍යයි
+si	Cancel	අවලංගු කරන්න
 si	Clipboard	%ORIGIN% හට පසුරු පුවරුවට පිටපත් කළ පෙළ සහ රූප බැලීමට අවශ්‍යයි
+si	Continue	කරගෙන යන්න
 si	Dark	අඳුර
 si	DeleteData	බ්‍රවුස් කිරීමේ දත්ත මකන්න
 si	EntireScreen	සම්පූර්ණ තිරය
 si	Find	සොයන්න... (&F)
 si	IdleDetection	%ORIGIN% හට ඔබ මෙම උපාංගය සක්‍රියව භාවිත කරන අවස්ථාව දැන ගැනීමට අවශ්‍යයි
 si	Inspect	පරීක්ෂා කරන්න
+si	Leave	හැර යන්න
+si	LeaveText	ඔබ සිදු කළ වෙනස්කම් සුරැකීම නොවනු ඇත.
+si	LeaveTitle	අඩවියෙන් ඉවත් වන්න ද?
 si	Light	සැහැල්ලු
+si	LoadConnect	සම්බන්ධ වෙමින්...
+si	LoadPage	පූරණය වේ...
 si	Location	%ORIGIN% හට ඔබේ පරිගණකයේ පිහිටීම භාවිතා කිරීමට අවශ්‍යයි
 si	Mic	%ORIGIN% හට ඔබේ මයික්‍රෆෝනය භාවිතා කිරීමට අවශ්‍යයි
 si	MidiSysEx	%ORIGIN% හට ඔබේ MIDI උපාංග පාලන කිරීමට සහ නැවත ක්‍රමලේඛන කිරීමට අවශ්‍යයි
+si	Never	කිසිවිට එපා
+si	NoDialogs	මෙම පිටුව අමතර දෙබස්කවුළු සෑදීම වළක්වන්න
+si	NoThanks	එපා ස්තූතියි
+si	PopupBlocked	මෙම පිටුව මත පොප්-අප් බාධාවිය.
 si	Print	&මුද්‍රණය...
+si	Repost	ඔබ සොයමින් සිටින පිටුව ඔබ ඇතුළු කළ තොරතුරු භාවිතා කරන ලදි. එම පිටුව වෙත ආපසු යාමෙන් ඔබ ගත් කිසියම් ක්‍රියාමාර්ගයක් නැවත සිදු කෙරෙනු ඇත. ඔබට ඉදිරියට යාමට අවශ්‍යද?
 si	Reset	පෙරනිමියට යළි සකසන්න
+si	Save	සුරකින්න
+si	SavePassword	%ORIGIN% සඳහා මුරපදය සුරකින්න ද?
+si	Says	%ORIGIN% කියයි
 si	Screen	%ORIGIN% හට ඔබගේ තිරයේ තොරතුරු බෙදා ගැනීමට අවශ්‍යයි.
 si	SiteSettings	අඩවි සැකසුම්
 si	Stop	බෙදාගැනීම නවතන්න
 si	WindowManagement	%ORIGIN% හට ඔබේ සියලු සංදර්ශකවල කවුළු කළමනාකරණය කිරීමට අවශ්‍යයි
 sk	Allow	Povoliť
+sk	AllowAlways	Povoliť pri každej návšteve
+sk	AllowOnce	Povoliť teraz
 sk	Appearance	Vzhľad
 sk	Block	Blokovať
 sk	Both	%ORIGIN% chce použiť váš fotoaparát a mikrofón
 sk	Camera	%ORIGIN% chce použiť váš fotoaparát
+sk	Cancel	Zrušiť
 sk	Clipboard	Web %ORIGIN% chce získať prístup k textu a obrázkom pridaným do schránky
+sk	Continue	Pokračovať
 sk	Dark	Tmavý
 sk	DeleteData	Odstrániť dáta prehliadania
 sk	EntireScreen	Celá obrazovka
 sk	Find	&Nájsť...
 sk	IdleDetection	%ORIGIN% chce zistiť, či aktívne používate toto zariadenie
 sk	Inspect	P&reskúmať
+sk	Leave	Odísť
+sk	LeaveText	Zmeny, ktoré ste vykonali, sa nemusia uložiť.
+sk	LeaveTitle	Chcete odísť z tohto webu?
 sk	Light	Svetlý
+sk	LoadConnect	Pripája sa...
+sk	LoadPage	Načítava sa...
 sk	Location	%ORIGIN% chce použiť polohu vášho počítača
 sk	Mic	Web %ORIGIN% chce používať mikrofón
 sk	MidiSysEx	%ORIGIN% chce ovládať a preprogramovávať vaše zariadenia MIDI
+sk	Never	Nikdy
+sk	NoDialogs	Zakázať tejto stránke otvárať ďalšie dialógové okná
+sk	NoThanks	Nie, ďakujem
+sk	PopupBlocked	Na tejto stránke boli zablokované kontextové okná.
 sk	Print	&Tlačiť...
+sk	Repost	Vami hľadaná stránka použila informácie, ktoré ste zadali. Návrat na túto stránku môže spôsobiť zopakovanie akcie, ktorú ste vykonali. Chcete pokračovať?
 sk	Reset	Obnoviť na predvolené hodnoty
+sk	Save	Uložiť
+sk	SavePassword	Chcete uložiť heslo pre web %ORIGIN%?
+sk	Says	Správa z webu %ORIGIN%
 sk	Screen	%ORIGIN% chce zdieľať obsah vašej obrazovky.
 sk	SiteSettings	Nastavenia webu
 sk	Stop	Zastaviť zdieľanie
 sk	WindowManagement	Web %ORIGIN% chce spravovať okná na všetkých obrazovkách
 sl	Allow	Dovoli
+sl	AllowAlways	Dovoli ob vsakem obisku
+sl	AllowOnce	Dovoli tokrat
 sl	Appearance	Videz
 sl	Block	Blokiraj
 sl	Both	%ORIGIN% želi uporabiti kamero in mikrofon
 sl	Camera	%ORIGIN% želi uporabljati kamero
+sl	Cancel	Prekliči
 sl	Clipboard	%ORIGIN% si želi ogledati besedilo in slike, kopirane v odložišče
+sl	Continue	Naprej
 sl	Dark	Temno
 sl	DeleteData	Brisanje podatkov brskanja
 sl	EntireScreen	Celoten zaslon
 sl	Find	&Iskanje ...
 sl	IdleDetection	%ORIGIN% želi vedeti, kdaj aktivno uporabljate to napravo.
 sl	Inspect	Preglej
+sl	Leave	Zapusti
+sl	LeaveText	Spremembe, ki ste jih naredili, morda niso shranjene.
+sl	LeaveTitle	Želite zapustiti spletno mesto?
 sl	Light	Svetlo
+sl	LoadConnect	Povezovanje …
+sl	LoadPage	Nalaganje ...
 sl	Location	%ORIGIN% želi uporabljati lokacijo vašega računalnika
 sl	Mic	%ORIGIN% želi uporabiti vaš mikrofon
 sl	MidiSysEx	%ORIGIN% želi upravljati in reprogramirati vaše naprave MIDI
+sl	Never	Nikoli
+sl	NoDialogs	Tej strani prepreči, da bi ustvarila dodatna pogovorna okna
+sl	NoThanks	Ne, hvala
+sl	PopupBlocked	Pojavna okna na tej strani so blokirana.
 sl	Print	&Natisni ...
+sl	Repost	Stran, ki jo iščete, je uporabila informacije, ki ste jih vnesli. Z vrnitvijo na to stran se bodo morda ponovila vsa vaša dejanja, ki ste jih opravili. Ali želite nadaljevati?
 sl	Reset	Ponastavi na privzeto
+sl	Save	Shrani
+sl	SavePassword	Želite shraniti geslo za %ORIGIN%?
+sl	Says	%ORIGIN% sporoča:
 sl	Screen	Aplikacija %ORIGIN% želi deliti vsebino vašega zaslona.
 sl	SiteSettings	Nastavitve spletnih mest
 sl	Stop	Ustavi souporabo
 sl	WindowManagement	%ORIGIN% želi upravljati okna na vseh zaslonih
 sq	Allow	Lejo
+sq	AllowAlways	Lejo në çdo vizitë
+sq	AllowOnce	Lejo këtë herë
 sq	Appearance	Pamja
 sq	Block	Bllokoje
 sq	Both	%ORIGIN% kërkon të përdorë kamerën dhe mikrofonin
 sq	Camera	%ORIGIN% kërkon të përdorë kamerën
+sq	Cancel	Anulo
 sq	Clipboard	%ORIGIN% dëshiron të shikojë tekstin dhe imazhet e kopjuara te kujtesa e fragmenteve
+sq	Continue	Vazhdo
 sq	Dark	I errët
 sq	DeleteData	Fshi të dhënat e shfletimit
 sq	EntireScreen	Ekrani i plotë
 sq	Find	&Gjej...
 sq	IdleDetection	%ORIGIN% dëshiron të dijë kur ti e përdor këtë pajisje në mënyrë aktive
 sq	Inspect	I&nspekto
+sq	Leave	Largohu
+sq	LeaveText	Ndryshimet që ke bërë mund të mos ruhen.
+sq	LeaveTitle	Dëshiron të largohesh nga sajti?
 sq	Light	I ndriçuar
+sq	LoadConnect	Po lidhet...
+sq	LoadPage	Po ngarkon...
 sq	Location	%ORIGIN% do të përdorë vendndodhjen e kompjuterit tënd
 sq	Mic	%ORIGIN% kërkon të përdorë mikrofonin
 sq	MidiSysEx	%ORIGIN% dëshiron të kontrollojë dhe të riprogramojë pajisjet e tua MIDI
+sq	Never	Asnjëherë
+sq	NoDialogs	Parandalo krijimin e dialogëve shtesë nga kjo faqe
+sq	NoThanks	Jo, faleminderit
+sq	PopupBlocked	Dritaret kërcyese u bllokuan në këtë faqe.
 sq	Print	&Printo...
+sq	Repost	Faqja që po kërkon i përdori informacionet që fute. Kthimi tek ajo faqe mund të bëjë që çdo veprim që bëre të përsëritet përsëri. Dëshiron që të vazhdosh?
 sq	Reset	Rivendos me parazgjedhje
+sq	Save	Ruaj
+sq	SavePassword	Të ruhet fjalëkalimi për %ORIGIN%?
+sq	Says	%ORIGIN% thotë
 sq	Screen	%ORIGIN% dëshiron të ndajë përmbajtjen e ekranit tënd.
 sq	SiteSettings	Cilësimet e sajtit
 sq	Stop	Ndalo ndarjen
 sq	WindowManagement	%ORIGIN% lejohen të menaxhojnë dritaret në të gjitha ekranet e tua
 sr	Allow	Дозволи
+sr	AllowAlways	Дозволи при свакој посети
+sr	AllowOnce	Дозволи овај пут
 sr	Appearance	Изглед
 sr	Block	Блокирај
 sr	Both	%ORIGIN% жели да користи камеру и микрофон
 sr	Camera	%ORIGIN% жели да користи камеру
+sr	Cancel	Откажи
 sr	Clipboard	%ORIGIN% жели да види текст и слике који су копирани у привремену меморију
+sr	Continue	Настави
 sr	Dark	Тамна
 sr	DeleteData	Избриши податке прегледања
 sr	EntireScreen	Цео екран
 sr	Find	&Пронађи...
 sr	IdleDetection	%ORIGIN% жели да зна када активно користите овај уређај
 sr	Inspect	П&регледај
+sr	Leave	Затвори
+sr	LeaveText	Промене које сте унели можда неће бити сачуване.
+sr	LeaveTitle	Желите ли да напустите сајт?
 sr	Light	Светла
+sr	LoadConnect	Повезује се...
+sr	LoadPage	Учитава се...
 sr	Location	%ORIGIN% жели да користи локацију рачунара
 sr	Mic	%ORIGIN% жели да користи микрофон
 sr	MidiSysEx	%ORIGIN% жели да контролише и репрограмира MIDI уређаје
+sr	Never	Никад
+sr	NoDialogs	Спречи ову страницу да прави додатне дијалоге
+sr	NoThanks	Не, хвала
+sr	PopupBlocked	Искачући прозори су блокирани на овој страници.
 sr	Print	&Одштампај...
+sr	Repost	Страница коју тражите користила је информације које сте унели. Повратак на ту страницу може да проузрокује потребну понављања радњи које сте извршили. Желите ли да наставите?
 sr	Reset	Врати на подразумевану вредност
+sr	Save	Сачувај
+sr	SavePassword	Желите ли да сачувате лозинку за %ORIGIN%?
+sr	Says	%ORIGIN% наводи:
 sr	Screen	%ORIGIN% жели да дели садржај екрана.
 sr	SiteSettings	Подешавања сајта
 sr	Stop	Заустави дељење
 sr	WindowManagement	%ORIGIN% жели да управља прозорима на свим екранима
 sr-Latn	Allow	Dozvoli
+sr-Latn	AllowAlways	Dozvoli pri svakoj poseti
+sr-Latn	AllowOnce	Dozvoli ovaj put
 sr-Latn	Appearance	Izgled
 sr-Latn	Block	Blokiraj
 sr-Latn	Both	%ORIGIN% želi da koristi kameru i mikrofon
 sr-Latn	Camera	%ORIGIN% želi da koristi kameru
+sr-Latn	Cancel	Otkaži
 sr-Latn	Clipboard	%ORIGIN% želi da vidi tekst i slike koji su kopirani u privremenu memoriju
+sr-Latn	Continue	Nastavi
 sr-Latn	Dark	Tamna
 sr-Latn	DeleteData	Izbriši podatke pregledanja
 sr-Latn	EntireScreen	Ceo ekran
 sr-Latn	Find	&Pronađi...
 sr-Latn	IdleDetection	%ORIGIN% želi da zna kada aktivno koristite ovaj uređaj
 sr-Latn	Inspect	P&regledaj
+sr-Latn	Leave	Zatvori
+sr-Latn	LeaveText	Promene koje ste uneli možda neće biti sačuvane.
+sr-Latn	LeaveTitle	Želite li da napustite sajt?
 sr-Latn	Light	Svetla
+sr-Latn	LoadConnect	Povezuje se...
+sr-Latn	LoadPage	Učitava se...
 sr-Latn	Location	%ORIGIN% želi da koristi lokaciju računara
 sr-Latn	Mic	%ORIGIN% želi da koristi mikrofon
 sr-Latn	MidiSysEx	%ORIGIN% želi da kontroliše i reprogramira MIDI uređaje
+sr-Latn	Never	Nikad
+sr-Latn	NoDialogs	Spreči ovu stranicu da pravi dodatne dijaloge
+sr-Latn	NoThanks	Ne, hvala
+sr-Latn	PopupBlocked	Iskačući prozori su blokirani na ovoj stranici.
 sr-Latn	Print	&Odštampaj...
+sr-Latn	Repost	Stranica koju tražite koristila je informacije koje ste uneli. Povratak na tu stranicu može da prouzrokuje potrebnu ponavljanja radnji koje ste izvršili. Želite li da nastavite?
 sr-Latn	Reset	Vrati na podrazumevanu vrednost
+sr-Latn	Save	Sačuvaj
+sr-Latn	SavePassword	Želite li da sačuvate lozinku za %ORIGIN%?
+sr-Latn	Says	%ORIGIN% navodi:
 sr-Latn	Screen	%ORIGIN% želi da deli sadržaj ekrana.
 sr-Latn	SiteSettings	Podešavanja sajta
 sr-Latn	Stop	Zaustavi deljenje
 sr-Latn	WindowManagement	%ORIGIN% želi da upravlja prozorima na svim ekranima
 sv	Allow	Tillåt
+sv	AllowAlways	Tillåt vid varje besök
+sv	AllowOnce	Tillåt den här gången
 sv	Appearance	Utseende
 sv	Block	Blockera
 sv	Both	%ORIGIN% vill använda kameran och mikrofonen
 sv	Camera	%ORIGIN% vill använda kameran
+sv	Cancel	Avbryt
 sv	Clipboard	%ORIGIN% vill få tillgång till text och bilder som kopierats till Urklipp
+sv	Continue	Fortsätt
 sv	Dark	Mörkt
 sv	DeleteData	Radera webbinformation
 sv	EntireScreen	Hela skärmen
 sv	Find	&Sök...
 sv	IdleDetection	%ORIGIN% vill veta när du använder enheten aktivt
 sv	Inspect	I&nspektera
+sv	Leave	Lämna
+sv	LeaveText	Ändringar som du har gjort kanske inte sparas.
+sv	LeaveTitle	Vill du lämna webbplatsen?
 sv	Light	Ljust
+sv	LoadConnect	Ansluter ...
+sv	LoadPage	Läser in...
 sv	Location	%ORIGIN% vill använda datorns plats
 sv	Mic	%ORIGIN% vill använda din mikrofon
 sv	MidiSysEx	%ORIGIN% vill styra och omprogrammera dina MIDI-enheter
+sv	Never	Aldrig
+sv	NoDialogs	Hindra sidan från att skapa fler dialogrutor
+sv	NoThanks	Nej tack
+sv	PopupBlocked	Popup-fönster är blockerade på den här sidan.
 sv	Print	Skriv &ut...
+sv	Repost	Önskad sida använder information som du har angett. Om du återgår till sidan kan eventuella åtgärder på sidan upprepas. Vill du fortsätta?
 sv	Reset	Återställ standardvärden
+sv	Save	Spara
+sv	SavePassword	Vill du spara lösenordet för %ORIGIN%?
+sv	Says	Från %ORIGIN%:
 sv	Screen	%ORIGIN% vill dela det som visas på skärmen.
 sv	SiteSettings	Webbplatsinställningar
 sv	Stop	Sluta dela
 sv	WindowManagement	%ORIGIN% vill hantera fönster på alla skärmar
 sw	Allow	Ruhusu
+sw	AllowAlways	Ruhusu kila unapotembelea
+sw	AllowOnce	Ruhusu wakati huu
 sw	Appearance	Sura
 sw	Block	Zuia
 sw	Both	%ORIGIN% inataka kutumia kamera na maikrofoni yako
 sw	Camera	%ORIGIN% inataka kutumia kamera yako
+sw	Cancel	Ghairi
 sw	Clipboard	%ORIGIN% ingependa kuona maandishi na pacha zilizonakiliwa kwenye ubao wa kunakili
+sw	Continue	Endelea
 sw	Dark	Nyeusi
 sw	DeleteData	Futa data ya kuvinjari
 sw	EntireScreen	Skrini nzima
 sw	Find	Ta&futa
 sw	IdleDetection	%ORIGIN% inataka kujua wakati unatumia kifaa hiki
 sw	Inspect	Kagua
+sw	Leave	Ondoka
+sw	LeaveText	Huenda mabadiliko uliyofanya hayatahifadhiwa.
+sw	LeaveTitle	Ungependa kufunga tovuti?
 sw	Light	Mwangaza
+sw	LoadConnect	Inaunganisha...
+sw	LoadPage	Inapakia...
 sw	Location	%ORIGIN% inataka kutumia maelezo ya mahali kompyuta yako ilipo
 sw	Mic	%ORIGIN% inataka kutumia maikrofoni yako
 sw	MidiSysEx	%ORIGIN% ingependa kudhibiti na kusanidi upya vifaa vyako vya MIDI
+sw	Never	Katu
+sw	NoDialogs	Zuia ukurasa huu usiunde vidadisi zaidi
+sw	NoThanks	Hapana
+sw	PopupBlocked	Madirisha ibukizi yalizuiwa kwenye ukurasa huu.
 sw	Print	&Chapisha...
+sw	Repost	Ukurasa unaotafuta ulitumia maelezo uliyoyaingiza. Kurudi kwenye ukurasa huo huenda kukasababisha tendo lolote ulilofanya lirudiwe. Je, ungependa kuendelea?
 sw	Reset	Rejesha kwenye chaguomsingi
+sw	Save	Hifadhi
+sw	SavePassword	Ungependa kuhifadhi nenosiri la %ORIGIN%?
+sw	Says	%ORIGIN% inasema
 sw	Screen	%ORIGIN% inataka kushiriki yaliyomo kwenye skrini yako.
 sw	SiteSettings	Mipangilio ya tovuti
 sw	Stop	Acha kushiriki
 sw	WindowManagement	%ORIGIN% ingependa kudhibiti madirisha kwenye skrini zako zote
 ta	Allow	அனுமதி
+ta	AllowAlways	ஒவ்வொரு முறை பார்க்கும்போதும் அனுமதி
+ta	AllowOnce	இந்த முறை அனுமதி
 ta	Appearance	தோற்றம்
 ta	Block	தடு
 ta	Both	%ORIGIN% உங்கள் கேமராவையும் மைக்ரோஃபோனையும் பயன்படுத்த விரும்புகிறது
 ta	Camera	%ORIGIN% உங்கள் கேமராவைப் பயன்படுத்த விரும்புகிறது
+ta	Cancel	ரத்து செய்
 ta	Clipboard	கிளிப்போர்டுக்கு நகலெடுத்த உரையையும் படங்களையும், %ORIGIN% என்ற இணைப்பு பார்க்க விரும்புகிறது
+ta	Continue	தொடர்க
 ta	Dark	டார்க்
 ta	DeleteData	உலாவிய தரவை நீக்கு
 ta	EntireScreen	திரை முழுவதும்
 ta	Find	&கண்டுபிடி...
 ta	IdleDetection	இந்தச் சாதனத்தில் நீங்கள் செயலில் இருப்பது குறித்து %ORIGIN% அறிந்துகொள்ள விரும்புகிறது
 ta	Inspect	க&ண்காணி
+ta	Leave	வெளியேறு
+ta	LeaveText	உங்கள் மாற்றங்கள் சேமிக்கப்படாமல் இருக்கலாம்.
+ta	LeaveTitle	தளத்திலிருந்து வெளியேறவா?
 ta	Light	லைட்
+ta	LoadConnect	இணைக்கிறது...
+ta	LoadPage	ஏற்றுகிறது…
 ta	Location	%ORIGIN% உங்கள் கம்ப்யூட்டரின் இருப்பிடத்தைப் பயன்படுத்த விரும்புகிறது
 ta	Mic	%ORIGIN% உங்கள் மைக்ரோஃபோனைப் பயன்படுத்த விரும்புகிறது
 ta	MidiSysEx	உங்கள் MIDI சாதனங்களைக் கட்டுப்படுத்தவும் மீண்டும் புரோகிராம் செய்யவும் %ORIGIN% விரும்புகிறது
+ta	Never	எப்போதும் இல்லை
+ta	NoDialogs	கூடுதல் உரையாடல்களை உருவாக்குவதிலிருந்து இந்தப் பக்கத்தைத் தடு
+ta	NoThanks	வேண்டாம்
+ta	PopupBlocked	இந்தப் பக்கத்தில் பாப்-அப்கள் தடுக்கப்பட்டன.
 ta	Print	&அச்சிடு...
+ta	Repost	நீங்கள் தேடும் பக்கமானது நீங்கள் உள்ளிட்ட தகவலைப் பயன்படுத்தியது. மீண்டும் அந்த பக்கத்திற்கு திரும்பினால், நீங்கள் செய்த ஏதேனும் செயலை மீண்டும் செய்ய வேண்டியிருக்கலாம். தொடர விரும்புகிறீர்களா?
 ta	Reset	இயல்புநிலைக்கு மீட்டமை
+ta	Save	சேமி
+ta	SavePassword	%ORIGIN%க்கான கடவுச்சொல்லைச் சேமிக்கவா?
+ta	Says	%ORIGIN% தெரிவிப்பது:
 ta	Screen	உங்கள் திரையில் உள்ளவற்றை %ORIGIN% பகிர விரும்புகிறது.
 ta	SiteSettings	இணையதள அமைப்புகள்
 ta	Stop	பகிர்தலை நிறுத்து
 ta	WindowManagement	உங்கள் டிஸ்ப்ளேக்கள் எல்லாவற்றிலும் சாளரங்களை நிர்வகிக்க %ORIGIN% அனுமதி கேட்கிறது
 te	Allow	అనుమతించండి
+te	AllowAlways	సందర్శించిన ప్రతిసారి అనుమతించండి
+te	AllowOnce	ఈ సారికి అనుమతించండి
 te	Appearance	కనిపించే తీరు
 te	Block	నిరోధించు
 te	Both	%ORIGIN% మీ కెమెరాను మరియు మైక్రోఫోన్‌ను ఉపయోగించాలనుకుంటోంది
 te	Camera	%ORIGIN% మీ కెమెరాను ఉపయోగించాలనుకుంటోంది
+te	Cancel	రద్దు చేయండి
 te	Clipboard	%ORIGIN% క్లిప్‌బోర్డ్‌కు కాపీ చేసిన వచనం మరియు చిత్రాలను చూడాలనుకుంటోంది.
+te	Continue	కొనసాగించండి
 te	Dark	డార్క్
 te	DeleteData	బ్రౌజింగ్ డేటాను తొలగించండి
 te	EntireScreen	ఫుల్-స్క్రీన్‌
 te	Find	&కనుగొను...
 te	IdleDetection	మీరు ఈ డివైజ్‌ను యాక్టివ్‌గా ఉపయోగిస్తున్నప్పుడు %ORIGIN% ఆ విషయాన్ని తెలుసుకోవాలనుకుంటుంది
 te	Inspect	ప&ర్యవేక్షించు
+te	Leave	నిష్క్రమించండి
+te	LeaveText	మీరు చేసిన మార్పులు సేవ్ అయ్యి ఉండకపోవచ్చు.
+te	LeaveTitle	సైట్ నుండి నిష్క్రమించాలా?
 te	Light	లేత రంగు
+te	LoadConnect	కనెక్టింగ్...
+te	LoadPage	లోడ్ అవుతోంది...
 te	Location	%ORIGIN% మీ కంప్యూటర్ లొకేషన్‌ను ఉపయోగించాలనుకుంటోంది
 te	Mic	%ORIGIN% మీ మైక్రోఫోన్‌ను ఉపయోగించాలనుకుంటోంది
 te	MidiSysEx	%ORIGIN% మీ MIDI పరికరాలను కంట్రోల్ చేసి, రీప్రోగ్రామ్ చేయాలనుకుంటోంది
+te	Never	ఎప్పుడూ వద్దు
+te	NoDialogs	ఈ పేజీని అదనపు డైలాగ్‌లు సృష్టించనీయకుండా నిరోధించు
+te	NoThanks	వద్దు
+te	PopupBlocked	ఈ పేజీపై పాప్-అప్‌లు నిరోధించబడ్డాయి.
 te	Print	&ముద్రించు...
+te	Repost	మీరు వెతికే పేజీ మీరు ఎంటర్ చేసిన సమాచారాన్ని ఉపయోగించుకుంది. ఆ పేజీకి తిరిగి వెళ్ల‌డం ద్వారా మీరు చేసిన ఏ చర్య అయినా రిపీట్‌ చేయ‌వలసి వస్తుంది. మీరు కొనసాగాలని అనుకుంటున్నారా?
 te	Reset	ఆటోమేటిక్ సెట్టింగ్‌కు రీసెట్ చేయండి
+te	Save	సేవ్ చేయండి
+te	SavePassword	%ORIGIN% కోసం పాస్‌వర్డ్‌ని సేవ్ చేయాలా?
+te	Says	%ORIGIN% ఇలా చెబుతోంది
 te	Screen	%ORIGIN% మీ స్క్రీన్ కంటెంట్‌లను షేర్ చేయాలనుకుంటుంది.
 te	SiteSettings	సైట్ సెట్టింగ్‌లు
 te	Stop	భాగస్వామ్యం చేయడాన్ని ఆపివేయి
 te	WindowManagement	మీ డిస్‌ప్లేలన్నింటిలో విండోలను మేనేజ్ చేయడానికి %ORIGIN% అనుమతి కోరుతోంది
 th	Allow	อนุญาต
+th	AllowAlways	อนุญาตทุกครั้งที่เข้าชม
+th	AllowOnce	อนุญาตในครั้งนี้
 th	Appearance	ลักษณะที่ปรากฏ
 th	Block	บล็อก
 th	Both	%ORIGIN% ต้องการใช้กล้องถ่ายรูปและไมโครโฟนของคุณ
 th	Camera	%ORIGIN% ต้องการใช้กล้องถ่ายรูปของคุณ
+th	Cancel	ยกเลิก
 th	Clipboard	%ORIGIN% ต้องการดูข้อความและรูปภาพที่คัดลอกไปยังคลิปบอร์ด
+th	Continue	ต่อไป
 th	Dark	มืด
 th	DeleteData	ลบข้อมูลการท่องเว็บ
 th	EntireScreen	ทั้งหน้าจอ
 th	Find	&ค้นหา...
 th	IdleDetection	%ORIGIN% ต้องการทราบเวลาที่คุณใช้งานอุปกรณ์นี้อยู่
 th	Inspect	&ตรวจสอบ
+th	Leave	ออก
+th	LeaveText	ระบบอาจไม่ได้บันทึกการเปลี่ยนแปลงของคุณ
+th	LeaveTitle	ออกจากเว็บไซต์ไหม
 th	Light	สว่าง
+th	LoadConnect	กำลังเชื่อมต่อ
+th	LoadPage	กำลังโหลด ...
 th	Location	%ORIGIN% ต้องการใช้ตำแหน่งเครื่องคอมพิวเตอร์ของคุณ
 th	Mic	%ORIGIN% ต้องการใช้ไมโครโฟนของคุณ
 th	MidiSysEx	%ORIGIN% ต้องการควบคุมและตั้งโปรแกรมอุปกรณ์ MIDI ใหม่
+th	Never	ไม่ต้องเลย
+th	NoDialogs	ป้องกันหน้าเว็บนี้จากการสร้างการโต้ตอบเพิ่มเติม
+th	NoThanks	ไม่เป็นไร
+th	PopupBlocked	หน้าเว็บนี้บล็อกป๊อปอัป
 th	Print	&พิมพ์...
+th	Repost	หน้าที่คุณกำลังมองหาใช้ข้อมูลที่คุณได้ป้อนไว้แล้ว การกลับไปสู่หน้านั้นอาจทำให้คุณต้องทำซ้ำการดำเนินการใดๆ ที่คุณทำแล้ว คุณต้องการดำเนินการต่อหรือไม่
 th	Reset	รีเซ็ตเป็นค่าเริ่มต้น
+th	Save	บันทึก
+th	SavePassword	บันทึกรหัสผ่านสำหรับ %ORIGIN% ไหม
+th	Says	%ORIGIN% บอกว่า
 th	Screen	%ORIGIN% ต้องการแชร์เนื้อหาในหน้าจอของคุณ
 th	SiteSettings	การตั้งค่าเว็บไซต์
 th	Stop	หยุดการแชร์
 th	WindowManagement	%ORIGIN% ต้องการจัดการหน้าต่างบนจอแสดงผลทั้งหมด
 tr	Allow	İzin ver
+tr	AllowAlways	Her ziyarette izin ver
+tr	AllowOnce	Bu defalık izin ver
 tr	Appearance	Görünüm
 tr	Block	Engelle
 tr	Both	%ORIGIN% kameranızı ve mikrofonunuzu kullanmak istiyor
 tr	Camera	%ORIGIN% kameranızı kullanmak istiyor
+tr	Cancel	İptal
 tr	Clipboard	%ORIGIN%, panoya kopyalanan metin ve resimleri görmek istiyor
+tr	Continue	Devam
 tr	Dark	Koyu
 tr	DeleteData	Tarama verilerini sil
 tr	EntireScreen	Tüm ekran
 tr	Find	&Bul...
 tr	IdleDetection	%ORIGIN% sitesi, bu cihazı etkin olarak kullandığınızda bilgilendirilmek istiyor
 tr	Inspect	İ&ncele
+tr	Leave	Çık
+tr	LeaveText	Yaptığınız değişiklikler kaydedilmemiş olabilir.
+tr	LeaveTitle	Siteden çıkılsın mı?
 tr	Light	Açık
+tr	LoadConnect	Bağlanıyor...
+tr	LoadPage	Yükleniyor...
 tr	Location	%ORIGIN%, bilgisayarınızın konumunu kullanmak istiyor
 tr	Mic	%ORIGIN%, mikrofonunuzu kullanmak istiyor
 tr	MidiSysEx	%ORIGIN%, MIDI cihazlarınızı kontrol etmek ve yeniden programlamak istiyor
+tr	Never	Hiçbir zaman
+tr	NoDialogs	Bu sayfanın daha fazla iletişim kutusu oluşturmasını önle
+tr	NoThanks	Hayır, teşekkürler
+tr	PopupBlocked	Bu sayfadaki pop-up'lar engellendi.
 tr	Print	Ya&zdır...
+tr	Repost	Aradığınız sayfa, girdiğiniz bilgileri kullandı. O sayfaya dönmeniz, gerçekleştirdiğiniz işlemlerin tekrarlanmasına yol açabilir. Devam etmek istiyor musunuz?
 tr	Reset	Varsayılana sıfırla
+tr	Save	Kaydet
+tr	SavePassword	%ORIGIN% için şifreniz kaydedilsin mi?
+tr	Says	%ORIGIN% web sitesinin mesajı
 tr	Screen	%ORIGIN% ekranınızın içeriğini paylaşmak istiyor.
 tr	SiteSettings	Site ayarları
 tr	Stop	Paylaşmayı durdur
 tr	WindowManagement	%ORIGIN% tüm ekranlarınızda pencereleri yönetmek istiyor
 uk	Allow	Дозволити
+uk	AllowAlways	Дозволити під час кожного відвідування
+uk	AllowOnce	Дозволити цього разу
 uk	Appearance	Стиль і тема
 uk	Block	Блокувати
 uk	Both	Сайт %ORIGIN% хоче отримати доступ до ваших камери й мікрофона
 uk	Camera	Сайт %ORIGIN% хоче отримати доступ до вашої камери
+uk	Cancel	Скасувати
 uk	Clipboard	Сайт %ORIGIN% хоче переглядати тексти й зображення в буфері обміну
+uk	Continue	Продовжити
 uk	Dark	Темна
 uk	DeleteData	Видалити дані вебперегляду
 uk	EntireScreen	Увесь екран
 uk	Find	&Знайти...
 uk	IdleDetection	Сайт %ORIGIN% хоче дізнаватися, чи ви активно використовуєте цей пристрій
 uk	Inspect	Перевірити
+uk	Leave	Вийти
+uk	LeaveText	Внесені зміни, можливо, не буде збережено.
+uk	LeaveTitle	Залишити сайт?
 uk	Light	Світла
+uk	LoadConnect	Підключення…
+uk	LoadPage	Завантаження...
 uk	Location	Сайт %ORIGIN% хоче отримати доступ до геоданих вашого комп’ютера
 uk	Mic	Сайт %ORIGIN% хоче отримати доступ до вашого мікрофона
 uk	MidiSysEx	Сайт %ORIGIN% хоче керувати вашими пристроями MIDI й перепрограмовувати їх
+uk	Never	Ніколи
+uk	NoDialogs	Заборонити цій сторінці створювати додаткові діалогові вікна
+uk	NoThanks	Ні, дякую
+uk	PopupBlocked	На цій сторінці спливаючі вікна заблоковано.
 uk	Print	&Друк...
+uk	Repost	Сторінка, яку ви шукаєте, використовувала інформацію, введену вами. Повернення до такої сторінки може призвести до повторення ваших попередніх дій. Ви дійсно бажаєте продовжити?
 uk	Reset	Відновити тему за умовчанням
+uk	Save	Зберегти
+uk	SavePassword	Зберегти пароль для %ORIGIN%?
+uk	Says	Повідомлення з %ORIGIN%
 uk	Screen	%ORIGIN% хоче показувати вміст вашого екрана.
 uk	SiteSettings	Налаштування сайтів
 uk	Stop	Більше не ділитися
 uk	WindowManagement	Сайт %ORIGIN% запитує дозвіл керувати вікнами на всіх ваших екранах
 ur	Allow	اجازت دیں
+ur	AllowAlways	ہر ملاحظے پر اجازت دیں
+ur	AllowOnce	اس وقت اجازت دیں
 ur	Appearance	موجودگی
 ur	Block	مسدود کریں
 ur	Both	%ORIGIN% آپ کا کیمرا اور مائیکروفون استعمال کرنا چاہتا ہے
 ur	Camera	%ORIGIN% آپ کا کیمرا استعمال کرنا چاہتا ہے
+ur	Cancel	منسوخ کریں
 ur	Clipboard	%ORIGIN% کلپ بورڈ میں کاپی کیے گئے متن اور تصاویر دیکھنا چاہتا ہے
+ur	Continue	جاری رکھیں
 ur	Dark	گہرا
 ur	DeleteData	براؤزنگ ڈیٹا حذف کریں
 ur	EntireScreen	پوری اسکرین
 ur	Find	&تلاش کریں…
 ur	IdleDetection	%ORIGIN% جاننا چاہتا ہے کہ فعال طور پر آپ اس آلہ کا استعمال کب کر رہے ہیں
 ur	Inspect	م&عائنہ کریں
+ur	Leave	چھوڑیں
+ur	LeaveText	ممکن ہے کہ آپ کی تبدیلیاں محفوظ نہ ہوں۔
+ur	LeaveTitle	سائٹ چھوڑیں؟
 ur	Light	لائٹ
+ur	LoadConnect	منسلک ہو رہا ہے…
+ur	LoadPage	لوڈ ہو رہے ہیں…
 ur	Location	%ORIGIN% آپ کے کمپیوٹر کا مقام استعمال کرنا چاہتا ہے
 ur	Mic	%ORIGIN% آپ کا مائیکروفون استعمال کرنا چاہتا ہے
 ur	MidiSysEx	‏%ORIGIN% آپ کے MIDI آلات کو کنٹرول اور دوبارہ پروگرام کرنا چاہتا ہے
+ur	Never	کبھی نہیں
+ur	NoDialogs	اس صفحہ کو اضافی ڈائیلاگز بنانے سے روکیں
+ur	NoThanks	نہیں شکریہ
+ur	PopupBlocked	پاپ اپس کو اس صفحہ پر مسدود کر دیا گیا۔
 ur	Print	&پرنٹ کریں…
+ur	Repost	آپ جو صفحہ تلاش کر رہے ہیں اس نے آپ کی درج کردہ معلومات کا استعمال کیا۔ اس صفحہ پر واپس جانا کسی ایسی کارروائی کا سبب بن سکتا ہے جسے آپ نے دہرائے جانے کیلئے کیا۔ کیا آپ جاری رکھنا چاہتے ہیں؟
 ur	Reset	ڈیفالٹ پر دوبارہ ترتیب دیں
+ur	Save	محفوظ کریں
+ur	SavePassword	%ORIGIN% کے لیے پاس ورڈ کو محفوظ کریں؟
+ur	Says	%ORIGIN% کے مطابق
 ur	Screen	%ORIGIN% آپ کی اسکرین کے مواد کا اشتراک کرنا چاہتی ہے۔
 ur	SiteSettings	سائٹ کی ترتیبات
 ur	Stop	اشتراک روکیں
 ur	WindowManagement	‫%ORIGIN% آپ کے تمام ڈسپلیز پر ونڈوز کا نظم کرنا چاہتی ہے
 uz	Allow	Ruxsat berish
+uz	AllowAlways	Har tashrifda ruxsat berish
+uz	AllowOnce	Bu safar ruxsat berish
 uz	Appearance	Tashqi ko‘rinish
 uz	Block	Taqiqlash
 uz	Both	%ORIGIN% kamera va mikrofoningizdan foydalanishni istaydi
 uz	Camera	%ORIGIN% kamerangizdan foydalanmoqchi
+uz	Cancel	Bekor qilish
 uz	Clipboard	%ORIGIN% klipbordga nusxalangan matn va rasmlarni ko‘rmoqchi
+uz	Continue	Davom etish
 uz	Dark	Tungi
 uz	DeleteData	Brauzer maʼlumotlarini oʻchirish
 uz	EntireScreen	Butun ekran
 uz	Find	&Qidirish...
 uz	IdleDetection	%ORIGIN% qurilmadan foydalanish axborotiga kirmoqchi
 uz	Inspect	Kodini ko‘rish
+uz	Leave	Tark etish
+uz	LeaveText	Kiritilgan o‘zgarishlar saqlanmasligi mumkin.
+uz	LeaveTitle	Sayt tark etilsinmi?
 uz	Light	Kunduzgi
+uz	LoadConnect	Ulanmoqda...
+uz	LoadPage	Yuklanmoqda…
 uz	Location	%ORIGIN% sayti kompyuteringiz joylashuvi ma’lumotlaridan foydalanmoqchi
 uz	Mic	%ORIGIN% mikrofoningizdan foydalanmoqchi
 uz	MidiSysEx	%ORIGIN% MIDI qurilmalaringizni boshqarish va qayta dasturlashni xohlaydi
+uz	Never	Hech qachon
+uz	NoDialogs	Bu sahifada qo‘shimcha muloqot oynalari yaratishni taqiqlash
+uz	NoThanks	Kerak emas
+uz	PopupBlocked	Qalqib chiquvchi oynalar bloklandi.
 uz	Print	&Chop etish...
+uz	Repost	Siz qidirayotgan sahifada o‘zingiz kiritgan ma’lumotlardan foydalanilgan. Unga qaytib borsangiz, u yerda bajargan amallaringiz takrorlanishi mumkin. Davom etasizmi?
 uz	Reset	Standart masshtab
+uz	Save	Saqlash
+uz	SavePassword	%ORIGIN% uchun parol saqlansinmi?
+uz	Says	%ORIGIN% saytidagi amalni tasdiqlang
 uz	Screen	%ORIGIN% ekraningiz kontentini ulashmoqchi
 uz	SiteSettings	Sayt sozlamalari
 uz	Stop	Ruxsatni bekor qilish
 uz	WindowManagement	%ORIGIN% barcha displeylaringizda oynalarni boshqarishga ruxsat olmoqchi
 vi	Allow	Cho phép
+vi	AllowAlways	Cho phép mỗi lần truy cập
+vi	AllowOnce	Cho phép lần này
 vi	Appearance	Giao diện
 vi	Block	Chặn
 vi	Both	%ORIGIN% muốn sử dụng camera và micrô
 vi	Camera	%ORIGIN% muốn sử dụng camera
+vi	Cancel	Huỷ
 vi	Clipboard	%ORIGIN% muốn xem văn bản và hình ảnh đã sao chép sang bảng nhớ tạm
+vi	Continue	Tiếp tục
 vi	Dark	Tối
 vi	DeleteData	Xoá dữ liệu duyệt web
 vi	EntireScreen	Toàn màn hình
 vi	Find	&Tìm...
 vi	IdleDetection	%ORIGIN% muốn biết khi bạn đang sử dụng thiết bị này
 vi	Inspect	K&iểm tra
+vi	Leave	Rời khỏi
+vi	LeaveText	Các thay đổi bạn đã thực hiện có thể không được lưu.
+vi	LeaveTitle	Rời khỏi trang web?
 vi	Light	Sáng
+vi	LoadConnect	Đang kết nối…
+vi	LoadPage	Đang tải...
 vi	Location	%ORIGIN% muốn sử dụng thông tin vị trí máy tính của bạn
 vi	Mic	%ORIGIN% muốn sử dụng micrô của bạn
 vi	MidiSysEx	%ORIGIN% muốn điều khiển và lập trình lại thiết bị MIDI của bạn
+vi	Never	Không bao giờ
+vi	NoDialogs	Ngăn trang này tạo hộp thoại bổ sung
+vi	NoThanks	Không, cảm ơn
+vi	PopupBlocked	Cửa sổ bật lên đã bị chặn trên trang này.
 vi	Print	&In...
+vi	Repost	Trang mà bạn đang tìm sử dụng thông tin bạn đã nhập vào. Việc quay lại trang đó có thể lặp lại bất kỳ tác vụ nào bạn đã thực hiện. Bạn có muốn tiếp tục không?
 vi	Reset	Đặt lại về mặc định
+vi	Save	Lưu
+vi	SavePassword	Bạn có muốn lưu mật khẩu cho %ORIGIN% không?
+vi	Says	%ORIGIN% cho biết
 vi	Screen	%ORIGIN% muốn chia sẻ nội dung trên màn hình của bạn.
 vi	SiteSettings	Cài đặt trang web
 vi	Stop	Dừng chia sẻ
 vi	WindowManagement	%ORIGIN% muốn quản lý các cửa sổ trên tất cả màn hình của bạn
 zh-CN	Allow	允许
+zh-CN	AllowAlways	每次访问时都允许
+zh-CN	AllowOnce	仅此一次
 zh-CN	Appearance	外观
 zh-CN	Block	屏蔽
 zh-CN	Both	%ORIGIN% 想使用您的摄像头和麦克风
 zh-CN	Camera	%ORIGIN% 想使用您的摄像头
+zh-CN	Cancel	取消
 zh-CN	Clipboard	%ORIGIN% 想查看复制到剪贴板的文字和图片
+zh-CN	Continue	继续
 zh-CN	Dark	深色
 zh-CN	DeleteData	删除浏览数据
 zh-CN	EntireScreen	整个屏幕
 zh-CN	Find	查找(&F)...
 zh-CN	IdleDetection	%ORIGIN% 想了解您何时在主动使用此设备
 zh-CN	Inspect	检查(&N)
+zh-CN	Leave	离开
+zh-CN	LeaveText	系统可能不会保存您所做的更改。
+zh-CN	LeaveTitle	离开此网站？
 zh-CN	Light	浅色
+zh-CN	LoadConnect	正在连接…
+zh-CN	LoadPage	正在加载...
 zh-CN	Location	%ORIGIN% 想使用您计算机的位置信息
 zh-CN	Mic	%ORIGIN% 想使用您的麦克风
 zh-CN	MidiSysEx	%ORIGIN% 想控制您的 MIDI 设备以及为其重新编程
+zh-CN	Never	一律不
+zh-CN	NoDialogs	阻止此页创建其他对话框
+zh-CN	NoThanks	不用了
+zh-CN	PopupBlocked	已拦截此网页上的弹出式窗口。
 zh-CN	Print	打印(&P)...
+zh-CN	Repost	您所查找的网页要使用已输入的信息。返回此页可能需要重复已进行的所有操作。是否要继续操作？
 zh-CN	Reset	重置为默认设置
+zh-CN	Save	保存
+zh-CN	SavePassword	要保存 %ORIGIN% 的密码吗？
+zh-CN	Says	%ORIGIN% 显示
 zh-CN	Screen	%ORIGIN%想分享您屏幕上的内容。
 zh-CN	SiteSettings	网站设置
 zh-CN	Stop	停止分享
 zh-CN	WindowManagement	%ORIGIN% 想要管理您的所有显示屏上的窗口
 zh-HK	Allow	允許
+zh-HK	AllowAlways	每次瀏覽時都允許
+zh-HK	AllowOnce	此次允許
 zh-HK	Appearance	外觀
 zh-HK	Block	封鎖
 zh-HK	Both	%ORIGIN% 要求使用相機和麥克風
 zh-HK	Camera	%ORIGIN% 要求使用相機
+zh-HK	Cancel	取消
 zh-HK	Clipboard	%ORIGIN% 要求查看複製到剪貼簿的文字和圖片
+zh-HK	Continue	繼續
 zh-HK	Dark	深色
 zh-HK	DeleteData	刪除瀏覽資料
 zh-HK	EntireScreen	整個螢幕畫面
 zh-HK	Find	尋找(&F)…
 zh-HK	IdleDetection	%ORIGIN% 想知道您是否正在使用此裝置
 zh-HK	Inspect	檢查(&N)
+zh-HK	Leave	離開
+zh-HK	LeaveText	系統可能不會儲存您的變更。
+zh-HK	LeaveTitle	要離開網站嗎？
 zh-HK	Light	淺色
+zh-HK	LoadConnect	連線中…
+zh-HK	LoadPage	載入中…
 zh-HK	Location	%ORIGIN% 要求使用電腦的位置資料
 zh-HK	Mic	%ORIGIN% 要求使用麥克風
 zh-HK	MidiSysEx	%ORIGIN% 要求控制及重設 MIDI 裝置的程式
+zh-HK	Never	從來沒有
+zh-HK	NoDialogs	防止這個網頁產生其他對話方塊
+zh-HK	NoThanks	不用了，謝謝
+zh-HK	PopupBlocked	系統已封鎖此網頁的彈出式視窗。
 zh-HK	Print	列印(&P)…
+zh-HK	Repost	您尋找的網頁使用了您輸入的資料。返回該頁會重複您剛才的動作。您確定要繼續嗎？
 zh-HK	Reset	重設為預設值
+zh-HK	Save	儲存
+zh-HK	SavePassword	要儲存 %ORIGIN% 的密碼嗎？
+zh-HK	Says	%ORIGIN% 顯示
 zh-HK	Screen	「%ORIGIN%」要求分享螢幕內容。
 zh-HK	SiteSettings	網站設定
 zh-HK	Stop	停止共用
 zh-HK	WindowManagement	%ORIGIN% 要求管理所有顯示屏上的視窗
 zh-TW	Allow	允許
+zh-TW	AllowAlways	每次造訪時允許
+zh-TW	AllowOnce	這次允許
 zh-TW	Appearance	外觀
 zh-TW	Block	封鎖
 zh-TW	Both	%ORIGIN% 要求使用攝影機和麥克風
 zh-TW	Camera	%ORIGIN% 要求使用攝影機
+zh-TW	Cancel	取消
 zh-TW	Clipboard	%ORIGIN% 要求讀取已複製到剪貼簿的文字和圖片
+zh-TW	Continue	繼續
 zh-TW	Dark	深色
 zh-TW	DeleteData	刪除瀏覽資料
 zh-TW	EntireScreen	整個螢幕畫面
 zh-TW	Find	尋找(&F)...
 zh-TW	IdleDetection	%ORIGIN% 想知道你使用這部裝置的時間
 zh-TW	Inspect	檢查(&N)
+zh-TW	Leave	離開
+zh-TW	LeaveText	系統可能不會儲存你所做的變更。
+zh-TW	LeaveTitle	要離開網站嗎？
 zh-TW	Light	淺色
+zh-TW	LoadConnect	連線中…
+zh-TW	LoadPage	載入中…
 zh-TW	Location	%ORIGIN% 要求使用電腦的位置資訊
 zh-TW	Mic	%ORIGIN% 要求使用麥克風
 zh-TW	MidiSysEx	%ORIGIN% 想控制 MIDI 裝置及重設程式
+zh-TW	Never	一律不要
+zh-TW	NoDialogs	防止這個網頁產生其他對話方塊
+zh-TW	NoThanks	不用了，謝謝
+zh-TW	PopupBlocked	系統已封鎖此網頁的彈出式視窗。
 zh-TW	Print	列印(&P)...
+zh-TW	Repost	你尋找的網頁使用了你輸入的資料。返回該頁會重複你剛才的行動。你確定要繼續嗎？
 zh-TW	Reset	重設為預設值
+zh-TW	Save	儲存
+zh-TW	SavePassword	要儲存 %ORIGIN% 的密碼嗎？
+zh-TW	Says	%ORIGIN% 顯示
 zh-TW	Screen	「%ORIGIN%」要求分享螢幕內容。
 zh-TW	SiteSettings	網站設定
 zh-TW	Stop	停止分享
 zh-TW	WindowManagement	%ORIGIN% 要求管理所有螢幕上的視窗
 zu	Allow	Vumela
+zu	AllowAlways	Vumela kukho konke ukuvakasha
+zu	AllowOnce	Vumela lesi sikhathi
 zu	Appearance	Ukubonakala
 zu	Block	Vimba
 zu	Both	I-%ORIGIN% ifuna ukusebenzisa ikhamera yakho nemakrofoni
 zu	Camera	I-%ORIGIN% ifuna ukusebenzisa ikhamera yakho
+zu	Cancel	Khansela
 zu	Clipboard	I-%ORIGIN% ifuna ukubona umbhalo nezithombe ezikopishelwe kubhodi lokunamathisela
+zu	Continue	Qhubeka
 zu	Dark	Mnyama
 zu	DeleteData	Sula idatha yopheqululo
 zu	EntireScreen	Sonke isikrini
 zu	Find	&Thola...
 zu	IdleDetection	I-%ORIGIN% ifuna ukwazi lapho usebenzisa le divayisi
 zu	Inspect	H&lola
+zu	Leave	Hamba
+zu	LeaveText	Ushintsho olwenzile kungenzeka lungalondolozwa.
+zu	LeaveTitle	Shiya isayithi?
 zu	Light	Ukukhanya
+zu	LoadConnect	Iyaxhuma...
+zu	LoadPage	Kuyalayisha...
 zu	Location	I-%ORIGIN% ifuna ukusebenzisa indawo yekhompuyutha yakho
 zu	Mic	I-%ORIGIN% ifuna ukusebenzisa imakrofoni yakho
 zu	MidiSysEx	I-%ORIGIN% ifuna ukulawula nokuhlela kabusha amadivayisi akho e-MIDI
+zu	Never	Ngeke
+zu	NoDialogs	Vimbela leli khasi kusukela ekudaleni izingxoxo ezingeziwe
+zu	NoThanks	Cha ngiyabonga
+zu	PopupBlocked	Izigelekeqe ziye zavinjwa kule khasi.
 zu	Print	&Phrinta...
+zu	Repost	Ikhasi olifunayo lisebenzise ulwazi olifakile. Ukubuyela kulelo khasi kungabangela noma yisiphi isenzo osenzile ukuthi siphindwe. Ingabe ufuna ukuqhubeka?
 zu	Reset	Sethela kabusha kokuzenzakalelayo
+zu	Save	Londoloza
+zu	SavePassword	Londolozela amaphasiwedi i-%ORIGIN%?
+zu	Says	I-%ORIGIN% ithi
 zu	Screen	I-%ORIGIN% ifuna ukwabelana ngokuqukethwe kwesikrini sakho.
 zu	SiteSettings	Izilungiselelo zesayithi
 zu	Stop	Misa ukwabelana

@@ -4,7 +4,7 @@ Jade installer release guide
 Build on the configured Windows 11 release workstation from an elevated, native
 64-bit console under the provisioning account. Do not start simultaneous builds.
 
-    cd /d <jade-checkout>\installer
+    cd /d D:\ChromiumFrame_Modern\installer
     python -B Build.py --temporary-trust
 
 Use cmd.exe for these two commands. Python 3.12 x64 with pefile and msilib,
@@ -12,7 +12,7 @@ Windows PowerShell 5.1, the Windows SDK SignTool 10.0.26100.0 x64, WiX 3.14
 with WixUIExtension, Visual Studio 2019 Build Tools with v141 14.16, SDK 7.1A
 and the 10.0.10240.0 static UCRT libraries are build dependencies only.
 Override WIX314, JADE_VCVARS or JADE_SIGNTOOL with the bin directory, vcvarsall
-file or SignTool file when needed. JADE_MSI_VERSION defaults to 1.0.24. Increase
+file or SignTool file when needed. JADE_MSI_VERSION defaults to 1.0.4. Increase
 the three-field MSI version for new releases. Each link gets a fresh ProductCode.
 The UpgradeCode is F4EF1D92-34F7-4FBC-9B22-74CB2736BC31.
 
@@ -107,6 +107,30 @@ For unattended deployment use JADE_ACCEPT_UNTESTED=1 to acknowledge the
 compatibility warning where applicable, and JADE_CLOSE_APPS=1 only when
 authorized to force-close applications. Close IE before repair or removal.
 
+Desktop broker registration
+---------------------------
+
+Protected Mode, EPM and AppContainer tabs cannot create the profile under
+%LOCALAPPDATA%\Jade or write desktop IE history. ModernIEFrameBridge.exe does
+this through COM class {17F89288-2976-49F2-AD27-0366E3CD3573}. IE looks up
+elevation policies by CLSID for COM servers and by AppName and AppPath for
+executables. Setup therefore registers a CLSID policy of 3 for this class on
+Vista and later, in both registry views of the x64 package. The executable
+policy stays at 1. Helpers that a tab starts itself remain at low integrity.
+
+LaunchPermission and AccessPermission admit the interactive user, SYSTEM and
+S-1-15-2-1. From Vista they also carry a low mandatory label. The broker still
+compares the caller's user and session for every call. RunAs stays Interactive
+User, which printing from Vega also relies on. Setup never changes the ACL of a user's profile. The broker creates and labels
+%LOCALAPPDATA%\Jade\User Data for the calling user and package.
+
+IE7 on Vista redirects all Protected Mode writes under LocalAppData, whatever
+the ACL. Jade keeps that profile in LocalLow. An existing LocalLow profile on
+other systems also stays in use, which preserves cookies and logins.
+
+If a tab still reports 0x80080005, see jade_print.log in %TEMP% for the bridge's
+integrity level and the failing step.
+
 Windows 7 and 8.x isolation
 --------------------------
 
@@ -139,7 +163,7 @@ files. See out\verify-*.log, out\packages.txt and out\imports.txt. WiX logs are
 in work\x86 and work\x64. ICE30 reports shared x64 destinations that have
 mutually exclusive OS conditions. Verify.py tests actual file selections and
 rejects destination collisions. ICE61 reflects intentional same-version major
-upgrades. Default inputs use the local tools\audit-pe-imports.py, the XP and
+upgrades. Default inputs use the local logs\audit-pe-imports.py, the XP and
 Vista x86 export trees, and work\audit\xp and work\audit copies of msi.dll.
 The XP VM has Installer 4.5 and Vista RTM has 4.0. For a strict reference run
 set JADE_XP_SYSTEM32, JADE_VISTA_SYSTEM32, JADE_NT52_SYSTEM32 and

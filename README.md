@@ -59,9 +59,9 @@ Jade supports the following Windows and Internet Explorer combinations (the MSI 
 
 ## Known Bugs & Limitations
 
-* **Windows XP x64 BSOD under VirtualBox with WHP (Native Execution Manager):**
-  When running a Windows XP Professional x64 (`NT 5.2`) guest in VirtualBox with Windows 11 **VBS / Core Isolation / Hyper-V** enabled (the green turtle WHP/NEM icon), VirtualBox's hypervisor translation can trigger a kernel BSOD (`BugCheck 0x3B` in `afd.sys` / `afd!AfdBind`, faulting process `svchost.exe` DNS Client) during network requests initiated by IE.
-  *Workaround:* Disable VBS / Core Isolation on the Windows 11 host so VirtualBox uses hardware VT-x/AMD-V.
+* **Windows XP x64 BSOD under VirtualBox with WHP / NEM (external hypervisor limitation, not a Jade bug):**
+  Jade and Vega are confirmed working on Windows XP Professional x64 (`NT 5.2`) **without WHP**: VirtualBox with native VT-x/AMD-V, VMware, or bare metal. When Windows 11 **VBS / Core Isolation / Hyper-V** is enabled on the host, VirtualBox falls back to WHP (green turtle icon). Its interrupt emulation can then deliver a completion too late, and the guest's `afd.sys` stops Windows (`BugCheck 0x3B`, `afd!AfdBind`). Any program that opens a network socket can trigger this, so it cannot be fixed in Jade.
+  *Workaround:* Disable VBS / Core Isolation on the host so that VirtualBox uses native VT-x/AMD-V (this lowers the host's own protection), or use VMware or bare metal.
 * **IE10 / IE11 Metro (Immersive Mode) on Windows 8.x *(Won't Fix due to Architectural Limitation)*:**
   Immersive/Metro Internet Explorer on Windows 8.0 and 8.1 is strictly isolated from the rest of the operating system and does not support conventional browser extensions (`BHO` / `DocObject` / MIME filters). Because of this OS-level restriction, **this limitation cannot be fixed at this time** — Jade supports **Desktop IE only** on Windows 8.x.
 * **IE Protected Mode Alert on First Run:**

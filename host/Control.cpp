@@ -3,7 +3,9 @@
 #include "JadeRuntime.inl"
 HANDLE CreateJadeEvent(const Wide&);
 Wide JadeContainerData();
+Wide JadePrimaryProfile();
 Wide JadeUiText(const Wide& source);
+bool PromptJadeSafeMode(HWND owner);
 bool JadeDirectDownloadUrl(const Wide& url);
 #include <shlobj.h>
 #include <shlguid.h>
@@ -13,10 +15,14 @@ bool JadeDirectDownloadUrl(const Wide& url);
 #define JADE_FAVICON_CACHE_ONLY
 #include "DesktopBroker.inl"
 #undef JADE_FAVICON_CACHE_ONLY
+#include <wincrypt.h>
+#include <atlenc.h>
+#include <delayimp.h>
 #include <mshtmcid.h>
 #include <mshtmhst.h>
 #include <algorithm>
 #include <functional>
+#include <memory>
 #include <set>
 #ifndef BUILD_LEGACY_IE6
 #include <DocObjectService.h>
@@ -27,6 +33,9 @@ Wide FindJadeShell(const Wide& directory);
 WORD IeHostMajorVersion();
 void RecordJadeVisit(const Wide& url, const Wide& title, bool titleOnly);
 HRESULT ShowJadeHistory(IWebBrowser2* browser, HWND view);
+HRESULT CreateDesktopBroker(IDispatch** broker, DWORD timeout);
+Wide StripFrameScheme(const Wide& url, Wide* popup = NULL);
+void RemoveJadeBindHistory(const Wide& url);
 void InstallJadeTravel(FrameControl* control);
 void RemoveJadeTravel(HWND view);
 void UpdateJadeButtons(HWND view, bool back, bool forward);
@@ -65,10 +74,14 @@ namespace
 }
 ULONGLONG JadeSettingsRevision();
 Wide JadeSetting(const wchar_t* name, const wchar_t* fallback);
+Wide JadeOptionText(UINT id);
+bool JadeInPrivate();
+DWORD RemoveJadePrivateProfile(const Wide& profile);
+void SweepJadePrivateProfiles(const Wide& parent, const Wide& except);
 DWORD ClearPendingHistory(const Wide& profile);
 bool HistoryClearPending(const Wide& profile);
 DWORD SiteNavigationId(HWND site);
-static const CLSID desktop = {0x17f89288,0x2976,0x49f2,{0xad,0x27,0x03,0x66,0xe3,0xcd,0x35,0x73}};
+bool HasObservedNavigation(HWND site);
 DWORD CheckProfileHandlePath(HANDLE file, const Wide& requested, const wchar_t* event, bool required);
 DWORD OpenProfileHandle(const Wide& path, Handle& result, DWORD access, DWORD share,
     DWORD disposition, DWORD flags);
@@ -269,6 +282,35 @@ namespace
         return L"\\\\?\\" + path;
     }
 
+    bool OpenStartupState(const Wide& path, Handle& file, bool write, bool restricted)
+    {
+        const DWORD access = write ? GENERIC_WRITE : GENERIC_READ;
+        if (OpenProfileHandle(path, file, access, FILE_SHARE_READ,
+            write ? OPEN_ALWAYS : OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT))
+            return false;
+        BY_HANDLE_FILE_INFORMATION info = {};
+        return GetFileInformationByHandle(file.get(), &info) && info.nNumberOfLinks == 1 &&
+            !(info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
+            !CheckProfileHandlePath(file.get(), path, L"Jade startup state path", restricted);
+    }
+
+    bool HasUncleanVegaStart(const Wide& path, bool restricted)
+    {
+        Handle file;
+        char flag[12];
+        DWORD read = 0;
+        return OpenStartupState(path, file, false, restricted) &&
+            ReadFile(file.get(), flag, sizeof(flag), &read, NULL) &&
+            read == sizeof(flag) && !memcmp(flag, "starting=1\r\n", sizeof(flag));
+    }
+
+    // IE7's Protected Mode shim on Vista redirects every write under
+    // LocalAppData, so only LocalLow can hold the profile there.
+    bool RedirectsLocalAppData()
+    {
+        return JadeOS().major == 6 && JadeOS().minor == 0 && IeHostMajorVersion() == 7 && IsLowIntegrity();
+    }
+
     // Only the browser owns the database lock. Other tabs open it for
     // discovery, then hold a job handle and a lease, never a second SQLite writer.
     struct BrowserPool
@@ -284,12 +326,14 @@ namespace
         Handle mapping_;
         BrowserPool* pool_ = NULL;
         bool leased_ = false;
+        bool denied_ = false;
         int request_ = -1;
         Wide nonce_;
     public:
         ~BrowserLease() { Leave(); }
         bool Active() const { return leased_; }
         bool Joined() const { return request_ >= 0; }
+        bool Denied() const { return denied_; }
 
         bool Leave()
         {
@@ -329,6 +373,7 @@ namespace
         bool Join(const Wide& file, const Wide& nonce, HWND parent, Handle& job, Handle& process,
             DWORD& pid, bool restricted)
         {
+            denied_ = false;
             Handle reader;
             if (OpenProfileHandle(file, reader, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
                 OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT)) return false;
@@ -342,7 +387,11 @@ namespace
                 GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "OpenJobObjectW"));
             if (!openJob) return false;
             job.reset(openJob(JOB_OBJECT_QUERY | JOB_OBJECT_TERMINATE, FALSE, (Wide(L"Jade_") + key).c_str()));
-            if (!job.valid()) return false;
+            if (!job.valid())
+            {
+                denied_ = GetLastError() == ERROR_ACCESS_DENIED;
+                return false;
+            }
             mapping_.reset(OpenFileMappingW(FILE_MAP_WRITE, FALSE, (Wide(L"Local\\JadeTabs_") + key).c_str()));
             if (!mapping_.valid()) return false;
             pool_ = static_cast<BrowserPool*>(MapViewOfFile(mapping_.get(), FILE_MAP_WRITE, 0, 0, sizeof(BrowserPool)));
@@ -400,10 +449,10 @@ namespace
     };
 
     DWORD LockProfile(const Wide& parent, Wide& profile, Handle& lock,
-        DWORD& provision, bool legacy, bool restricted, bool openOnly)
+        DWORD& provision, bool legacy, bool restricted, bool openOnly, const wchar_t* folder = L"User Data")
     {
         Handle parentDirectory, directory;
-        profile = parent + L"\\User Data";
+        profile = parent + L"\\" + folder;
         provision = OpenProfileDirectory(ProfileIoPath(parent, restricted), parentDirectory,
             true, openOnly, legacy);
         if (!provision)
@@ -415,7 +464,7 @@ namespace
             OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT);
         if (err)
         {
-            Trace(L"Jade profile lock open", err, file);
+            if (err != ERROR_SHARING_VIOLATION) Trace(L"Jade profile lock open", err, file);
             return err == ERROR_SHARING_VIOLATION || err == ERROR_LOCK_VIOLATION ? ERROR_BUSY : err;
         }
         err = CheckProfileHandlePath(lock.get(), file, L"Jade profile lock final path", restricted);
@@ -447,7 +496,7 @@ namespace
         for (int attempt = 0; attempt != 2; ++attempt)
         {
             CComPtr<IDispatch> broker;
-            hr = broker.CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER);
+            hr = CreateDesktopBroker(&broker, 15000);
             if (FAILED(hr)) return hr;
             DISPPARAMS params = {};
             CComVariant reply;
@@ -462,23 +511,18 @@ namespace
         return hr;
     }
 
-    DWORD LockPersistentProfile(Wide& profile, Handle& lock, bool legacy, bool restricted)
+    DWORD LockPersistentProfile(Wide& profile, Handle& lock, bool legacy, bool restricted, bool separate)
     {
         if (!JadeOS().identityKnown) return ERROR_ACCESS_DENIED;
         DWORD provision = ERROR_SUCCESS;
         DWORD err;
         if (restricted)
         {
+            const Wide fallback = ProtectedProfileParent();
             Wide parent;
-            const HRESULT hr = PrepareProtectedDesktopProfile(parent);
-            bool useFallback = FAILED(hr);
-            if (useFallback)
-            {
-                err = FolderError(hr);
-                Trace(L"Jade profile broker failed", err, L"LocalAppData");
-            }
-            else
-            {
+            bool useFallback = true;
+            err = ERROR_SUCCESS;
+            const auto lockDesktop = [&] {
                 err = LockProfile(parent, profile, lock, provision, legacy, true, true);
                 // A failed history cleanup leaves the validated lock held.
                 // Keep that failure, and let a busy profile join its owner.
@@ -486,10 +530,29 @@ namespace
                     err == ERROR_ACCESS_DENIED || err == ERROR_NETWORK_ACCESS_DENIED ||
                     err == ERROR_PRIVILEGE_NOT_HELD ||
                     err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND);
+            };
+            if (fallback.empty() || (!separate && !RedirectsLocalAppData()))
+            {
+                // A desktop profile the broker prepared earlier needs no broker now.
+                parent = ProfileParent();
+                if (!parent.empty() && _wcsicmp(fallback.c_str(), parent.c_str())) lockDesktop();
+                // Stay with a LocalLow profile already in use. Moving a user
+                // between locations would look like lost cookies and logins.
+                if (useFallback && (JadeOS().container || fallback.empty() || GetFileAttributesW(
+                    (fallback + L"\\User Data\\ModernIEFrame.lock").c_str()) == INVALID_FILE_ATTRIBUTES))
+                {
+                    parent.clear();
+                    const HRESULT hr = PrepareProtectedDesktopProfile(parent);
+                    if (SUCCEEDED(hr)) lockDesktop();
+                    else
+                    {
+                        err = FolderError(hr);
+                        Trace(L"Jade profile broker failed", err, L"LocalAppData");
+                    }
+                }
             }
             if (useFallback)
             {
-                const Wide fallback = ProtectedProfileParent();
                 if (!fallback.empty() && _wcsicmp(fallback.c_str(), parent.c_str()))
                 {
                     Trace(L"Jade protected profile fallback", err, fallback + L"\\User Data");
@@ -510,6 +573,39 @@ namespace
             Trace(JadeOS().major >= 6 ? L"Jade profile ready, Low label OK" :
                 L"Jade profile ready, label N/A", 0, profile);
         return err;
+    }
+
+    // All tabs of one InPrivate session share a profile, like in IE itself. The
+    // session is the frame process, whose start time rules out a reused number.
+    Wide PrivateSessionFolder(IWebBrowser2* browser, HWND view)
+    {
+        SHANDLE_PTR handle = 0;
+        HWND frame = NULL;
+        if (browser && SUCCEEDED(browser->get_HWND(&handle))) frame = reinterpret_cast<HWND>(handle);
+        if (!frame) frame = ::GetAncestor(view, GA_ROOT);
+        DWORD pid = 0;
+        if (frame) GetWindowThreadProcessId(frame, &pid);
+        // Without a frame this tab stays on its own.
+        if (!pid) return L"InPrivate-" + NewTicket();
+        FILETIME created = {}, ignored;
+        const auto openProcess = reinterpret_cast<decltype(&::OpenProcess)>(
+            GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "OpenProcess"));
+        // 0x1000 is PROCESS_QUERY_LIMITED_INFORMATION, which Vista allows from a
+        // Protected Mode tab to its frame.
+        Handle process(openProcess ? openProcess(JadeOS().major >= 6 ? 0x1000 : PROCESS_QUERY_INFORMATION, FALSE, pid) : NULL);
+        if (process.valid()) GetProcessTimes(process.get(), &created, &ignored, &ignored, &ignored);
+        wchar_t name[48];
+        swprintf_s(name, _countof(name), L"InPrivate-%08lX-%08lX%08lX", pid, created.dwHighDateTime, created.dwLowDateTime);
+        return name;
+    }
+
+    // Never falls back to the ordinary profile. A failure keeps the page closed.
+    DWORD LockPrivateProfile(const Wide& folder, Wide& profile, Handle& lock, bool legacy, bool restricted)
+    {
+        const Wide parent = restricted ? ProtectedProfileParent() : ProfileParent();
+        if (!JadeOS().identityKnown || parent.empty()) return ERROR_PATH_NOT_FOUND;
+        DWORD provision = ERROR_SUCCESS;
+        return LockProfile(parent, profile, lock, provision, legacy, restricted, false, folder.c_str());
     }
 
     Wide Quote(const Wide& value)
@@ -727,33 +823,25 @@ namespace
         }
     }
 
-    Wide GpuArguments(const Wide& directory)
+}
+
+#include "GpuChoice.inl"
+
+namespace
+{
+    // What the Diagnostics page shows. Tabs on several threads write it.
+    CComAutoCriticalSection reportLock;
+    JadeHostReport report;
+    volatile LONG reportRequest = 0;    // Counts the questions of the pages.
+    volatile LONG reportWanted = 0;
+    std::map<DWORD, LONG> reportAsked;  // The last question sent to each Vega.
+
+    void NoteFlush(JadeFlushState::Result result, DWORD elapsed)
     {
-        // Probe drivers outside iexplore. Cache the result for this IE process.
-        static LONG cached = -1;
-        LONG level = InterlockedCompareExchange(&cached, -1, -1);
-        if (level < 0)
-        {
-            PROCESS_INFORMATION pi = {};
-            const Wide bridge = directory + L"\\ModernIEFrameBridge.exe";
-            level = 0;
-            if (StartProcess(bridge, Quote(bridge) + L" --probe-gpu", directory, CREATE_NO_WINDOW, pi))
-            {
-                Handle process(pi.hProcess), thread(pi.hThread);
-                DWORD result = 0;
-                if (WaitForSingleObject(process.get(), 2000) == WAIT_OBJECT_0)
-                {
-                    if (GetExitCodeProcess(process.get(), &result) && (result == 11 || result == 21))
-                        level = result;
-                }
-                else TerminateProcess(process.get(), 0);
-            }
-            InterlockedCompareExchange(&cached, level, -1);
-            Trace(L"Jade GPU probe selected backend", level);
-        }
-        return level == 11 ? L" --use-gl=angle --use-angle=d3d11" :
-               level == 21 ? L" --use-gl=angle --use-angle=gl" :
-                    L" --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader";
+        CComCritSecLock<CComAutoCriticalSection> lock(reportLock);
+        report.flush.result = result;
+        report.flush.elapsed = elapsed;
+        GetLocalTime(&report.flush.when);
     }
 
     bool IsVegaWidget(HWND window)
@@ -802,7 +890,7 @@ namespace
                           WS_EX_DLGMODALFRAME | WS_EX_STATICEDGE)) | WS_EX_TOOLWINDOW;
     }
 
-    struct WindowSearch { DWORD pid; HWND window; ULONGLONG area; bool widgetsOnly; };
+    struct WindowSearch { DWORD pid; HWND window; ULONGLONG area; };
 
     BOOL CALLBACK FindContentShell(HWND window, LPARAM arg)
     {
@@ -810,12 +898,12 @@ namespace
         DWORD pid = 0;
         GetWindowThreadProcessId(window, &pid);
         RECT rect = {0};
-        if (pid != search.pid || IsConsoleWindow(window) ||
+        // The page has a window of its own inside Vega's. In a small pop-up it can
+        // be the larger one, and Chromium destroys it when another page loads.
+        if (pid != search.pid || !IsVegaWidget(window) ||
             ::GetPropW(window, L"Jade.DevToolsWindow") ||
-            (search.widgetsOnly && !IsVegaWidget(window)) ||
             !(GetWindowLongPtrW(window, GWL_STYLE) & WS_VISIBLE) ||
             GetWindow(window, GW_OWNER) ||
-            ((GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) && !IsVegaWidget(window)) ||
             !GetWindowRect(window, &rect) || rect.right <= rect.left || rect.bottom <= rect.top)
             return TRUE;
         const ULONGLONG area = static_cast<ULONGLONG>(rect.right - rect.left) * (rect.bottom - rect.top);
@@ -1134,6 +1222,15 @@ private:
     bool active_ = false;
 };
 
+// Jade's own wording, or Chromium's in the languages Jade does not cover.
+static Wide PopupText(const wchar_t* text, const char* key)
+{
+    const Wide own = JadeUiText(text);
+    if (own != text || HasPrefix(UserUiCulture(), L"en")) return own;
+    const Wide label = JadeChromiumLabel(key);
+    return label.empty() ? own : label;
+}
+
 class JadeMediaBar : public CWindowImpl<JadeMediaBar>
 {
 public:
@@ -1154,6 +1251,7 @@ public:
     int height = 0;
 
     ~JadeMediaBar() { Close(); }
+    bool IsOpen() const { return m_hWnd && !token.empty(); }
     void Close()
     {
         reply_ = nullptr;
@@ -1162,12 +1260,14 @@ public:
         if (background_) DeleteObject(background_);
         font_ = NULL;
         background_ = NULL;
-        label_ = allow_ = block_ = choices_ = icon_ = NULL;
+        label_ = allow_ = block_ = choices_ = icon_ = never_ = NULL;
         owners_.clear();
         token.clear();
         response.clear();
         height = 0;
         live = false;
+        widest_ = 0;
+        popup_ = false;
     }
 
     bool Open(HWND parent, const std::string& id, const std::string& kind,
@@ -1178,11 +1278,20 @@ public:
         live = active;
         token = id;
         const bool display = kind == "Screen" || kind == "Window";
-        const auto label = kind == "LocationApprox" ? "Location" : kind.c_str();
+        const bool password = kind == "Password", repost = kind == "Repost";
+        const bool popup = kind == "Popup";
+        const auto label = kind == "LocationApprox" ? "Location" :
+            password ? "SavePassword" : kind.c_str();
         Wide prompt = active ? origin : JadeChromiumLabel(display ? "Screen" : label);
         if (!active && kind == "Midi")
             prompt = JadeUiText(L"%ORIGIN% wants to access MIDI devices.");
-        if (!active)
+        if (popup)
+        {
+            prompt = PopupText(L"%ORIGIN% wants to open a pop-up window.", "PopupBlocked");
+            if (prompt.find(L"%ORIGIN%") == Wide::npos) prompt = L"%ORIGIN%: " + prompt;
+        }
+        if (repost && prompt.empty()) return false;
+        if (!active && !repost)
         {
             const size_t pos = prompt.find(L"%ORIGIN%");
             if (pos == Wide::npos) return false;
@@ -1208,11 +1317,23 @@ public:
         ::SendMessageW(icon_, STM_SETICON, reinterpret_cast<WPARAM>(
             ::LoadImageW(NULL, IDI_INFORMATION, IMAGE_ICON, 16, 16, LR_SHARED)), 0);
         label_ = Add(L"STATIC", prompt, SS_LEFT | SS_NOPREFIX, 2);
-        block_ = Add(L"BUTTON", JadeChromiumLabel(live ? "Stop" : "Block"),
+        block_ = Add(L"BUTTON", popup ? PopupText(L"Reject", "Block") :
+                     JadeChromiumLabel(live ? "Stop" : password ? "NoThanks" :
+                         repost ? "Cancel" : "Block"),
                      WS_TABSTOP | BS_PUSHBUTTON, 4);
         if (!live)
         {
-            allow_ = Add(L"BUTTON", JadeChromiumLabel("Allow"), WS_TABSTOP | BS_PUSHBUTTON, 3);
+            allow_ = Add(L"BUTTON", popup ? PopupText(L"Allow once", "AllowOnce") :
+                         JadeChromiumLabel(password ? "Save" : repost ? "Continue" :
+                             "Allow"), WS_TABSTOP | BS_PUSHBUTTON, 3);
+            popup_ = popup;
+            if (password || popup)
+            {
+                never_ = Add(L"BUTTON", popup ? PopupText(L"Always allow", "AllowAlways") :
+                             JadeChromiumLabel("Never"), WS_TABSTOP | BS_PUSHBUTTON, 6);
+                if (!never_) return false;
+                if (popup) FitButtons();
+            }
             if (display)
             {
                 choices_ = Add(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, 5);
@@ -1228,8 +1349,10 @@ public:
     {
         if (!m_hWnd) return;
         const int row = unit_ + 12;
-        const int button = (std::min)(unit_ * 8, (std::max)(48, (width - 18) / 2));
-        const int controls = live ? button + 10 : 2 * button + 16;
+        const int button = never_ ? (std::min)((std::max)(unit_ * 7, widest_), (std::max)(48, (width - 24) / 3)) :
+            (std::min)(unit_ * 8, (std::max)(48, (width - 18) / 2));
+        const int third = never_ ? button + 6 : 0;
+        const int controls = (live ? button + 10 : 2 * button + 16) + third;
         const bool wrap = width - controls < unit_ * 22;
         const int textWidth = (std::max)(1, width - 36 - (wrap ? 0 : controls));
         wchar_t text[1024] = {};
@@ -1247,17 +1370,37 @@ public:
         ::MoveWindow(label_, 28, 5, textWidth, titleHeight-7, TRUE);
         const int y = wrap ? titleHeight : (titleHeight-row)/2;
         if (allow_) ::MoveWindow(allow_, width-controls, y+2, button, row-4, TRUE);
-        ::MoveWindow(block_, width-button-6, y+2, button, row-4, TRUE);
+        // The refusal stays last: allow once, always allow, reject.
+        ::MoveWindow(popup_ ? never_ : block_, width-button-6-third, y+2, button, row-4, TRUE);
+        if (never_) ::MoveWindow(popup_ ? block_ : never_, width-button-6, y+2, button, row-4, TRUE);
         if (choices_) ::MoveWindow(choices_, 8, height-row, (std::max)(1,width-16), 10*row, TRUE);
     }
 private:
     Reply reply_;
-    HWND icon_ = NULL, label_ = NULL, allow_ = NULL, block_ = NULL, choices_ = NULL;
+    HWND icon_ = NULL, label_ = NULL, allow_ = NULL, block_ = NULL, choices_ = NULL, never_ = NULL;
     std::map<HWND, DWORD> owners_;
     HFONT font_ = NULL;
     HBRUSH background_ = NULL;
     COLORREF foreground_ = 0;
     int unit_ = 18;
+    int widest_ = 0;
+    bool popup_ = false;
+
+    void FitButtons()
+    {
+        HDC dc = ::GetDC(m_hWnd);
+        HGDIOBJ old = SelectObject(dc, font_);
+        for (HWND button : {allow_, never_, block_})
+        {
+            wchar_t text[128] = {};
+            SIZE size = {};
+            ::GetWindowTextW(button, text, _countof(text));
+            ::GetTextExtentPoint32W(dc, text, static_cast<int>(wcslen(text)), &size);
+            widest_ = (std::max)(widest_, static_cast<int>(size.cx) + unit_);
+        }
+        SelectObject(dc, old);
+        ::ReleaseDC(m_hWnd, dc);
+    }
 
     HWND Add(LPCWSTR type, const Wide& title, DWORD style, UINT id)
     {
@@ -1338,8 +1481,9 @@ private:
             return 0;
         }
         if (HIWORD(w) != BN_CLICKED || !::IsWindowEnabled(button)) return 0;
-        if (button == block_ && LOWORD(w) == 4) Submit(live ? "STOP" : "BLOCK");
-        else if (button == allow_ && LOWORD(w) == 3 && !choices_) Submit("ALLOW");
+        if (button == never_ && LOWORD(w) == 6) Submit(popup_ ? "ALLOW" : "NEVER");
+        else if (button == block_ && LOWORD(w) == 4) Submit(live ? "STOP" : "BLOCK");
+        else if (button == allow_ && LOWORD(w) == 3 && !choices_) Submit(popup_ ? "ONCE" : "ALLOW");
         else if (button == allow_ && LOWORD(w) == 3)
         {
             const LRESULT index = ::SendMessageW(choices_, CB_GETCURSEL, 0, 0);
@@ -1368,6 +1512,193 @@ private:
     }
 };
 
+#include "ScriptDialog.inl"
+
+// Saved user names below a login field. Vega keeps the focus and the passwords.
+// This window reports only the chosen row.
+class JadeLoginList : public CWindowImpl<JadeLoginList>
+{
+public:
+    using Choose = std::function<void(int)>; // -1 when the list closes unused.
+    static const UINT kChoose = WM_APP + 39;
+    DECLARE_WND_CLASS_EX(L"Jade.LoginList", CS_DROPSHADOW | CS_SAVEBITS, COLOR_WINDOW)
+    BEGIN_MSG_MAP(JadeLoginList)
+        MESSAGE_HANDLER(WM_MOUSEACTIVATE, OnMouseActivate)
+        MESSAGE_HANDLER(WM_TIMER, OnTimer)
+        MESSAGE_HANDLER(kChoose, OnChoose)
+    ALT_MSG_MAP(1)
+        MESSAGE_HANDLER(WM_MOUSEACTIVATE, OnMouseActivate)
+        MESSAGE_HANDLER(WM_MOUSEMOVE, OnListMove)
+        MESSAGE_HANDLER(WM_LBUTTONDOWN, OnListDown)
+        MESSAGE_HANDLER(WM_LBUTTONDBLCLK, OnListDown)
+        MESSAGE_HANDLER(WM_LBUTTONUP, OnListUp)
+    END_MSG_MAP()
+
+    JadeLoginList() : list_(this, 1) {}
+    ~JadeLoginList() { Close(); }
+
+    std::string token;
+
+    void Close()
+    {
+        choose_ = nullptr;
+        token.clear();
+        if (list_.m_hWnd) list_.UnsubclassWindow();
+        if (m_hWnd && ::IsWindow(m_hWnd)) DestroyWindow();
+        if (font_) DeleteObject(font_);
+        font_ = NULL;
+    }
+
+    bool Open(HWND view, const RECT& field, const std::string& id,
+              const std::vector<Wide>& names, Choose choose)
+    {
+        Close();
+        if (m_hWnd || !view || names.empty()) return false;
+        MONITORINFO monitor = {sizeof(monitor)};
+        if (!::GetMonitorInfoW(::MonitorFromRect(&field, MONITOR_DEFAULTTONEAREST), &monitor))
+            return false;
+
+        const JadeControlStyles styles; // Common Controls 6, or 5 without a manifest.
+        RECT rect = {};
+        const DWORD extended = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+        if (!Create(view, rect, NULL, WS_POPUP | WS_CLIPCHILDREN, extended) &&
+            !Create(NULL, rect, NULL, WS_POPUP | WS_CLIPCHILDREN, extended)) return false;
+        const bool themed = Themed();
+        const HWND list = ::CreateWindowExW(WS_EX_NOPARENTNOTIFY | (themed ? WS_EX_CLIENTEDGE : 0),
+            L"LISTBOX", L"", WS_CHILD | WS_VISIBLE | WS_VSCROLL | (themed ? 0 : WS_BORDER) |
+            LBS_NOINTEGRALHEIGHT | LBS_HASSTRINGS, 0, 0, 0, 0, m_hWnd, NULL,
+            _AtlBaseModule.GetModuleInstance(), NULL);
+        if (!list || !list_.SubclassWindow(list))
+        {
+            Close();
+            return false;
+        }
+        LOGFONTW face = {};
+        if (SystemParametersInfoW(SPI_GETICONTITLELOGFONT, sizeof(face), &face, 0))
+            font_ = CreateFontIndirectW(&face);
+        const HGDIOBJ font = font_ ? font_ : GetStockObject(DEFAULT_GUI_FONT);
+        list_.SendMessage(WM_SETFONT, reinterpret_cast<WPARAM>(font), FALSE);
+
+        HDC dc = list_.GetDC();
+        const HGDIOBJ old = SelectObject(dc, font);
+        TEXTMETRICW metrics = {};
+        GetTextMetricsW(dc, &metrics);
+        int widest = 0;
+        for (const Wide& name : names)
+        {
+            SIZE size = {};
+            GetTextExtentPoint32W(dc, name.c_str(), static_cast<int>(name.size()), &size);
+            widest = (std::max)(widest, static_cast<int>(size.cx));
+            list_.SendMessage(LB_ADDSTRING, 0, reinterpret_cast<LPARAM>(name.c_str()));
+        }
+        SelectObject(dc, old);
+        list_.ReleaseDC(dc);
+        const int row = metrics.tmHeight + 4;
+        list_.SendMessage(LB_SETITEMHEIGHT, 0, row);
+
+        const RECT& work = monitor.rcWork;
+        RECT frame = {};
+        ::AdjustWindowRectEx(&frame, themed ? 0 : WS_BORDER, FALSE, themed ? WS_EX_CLIENTEDGE : 0);
+        const int edges = frame.bottom - frame.top;
+        const int rows = (std::min)(static_cast<int>(names.size()), 8);
+        const int scroll = names.size() > 8 ? ::GetSystemMetrics(SM_CXVSCROLL) : 0;
+        const int width = (std::min)(static_cast<int>(work.right - work.left), (std::max)(
+            static_cast<int>(field.right - field.left), widest + scroll + edges + 12));
+        const int height = rows * row + edges;
+        const int left = (std::max)(static_cast<int>(work.left),
+            (std::min)(static_cast<int>(field.left), static_cast<int>(work.right) - width));
+        const int top = field.bottom + height <= work.bottom ? field.bottom : field.top - height;
+        list_.SetWindowPos(NULL, 0, 0, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+        SetWindowPos(HWND_TOPMOST, left, top, width, height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+
+        view_ = view;
+        ::GetWindowRect(view, &viewRect_);
+        foreground_ = ::GetForegroundWindow();
+        ::GetCursorPos(&cursor_);
+        token = id;
+        choose_ = std::move(choose);
+        SetTimer(1, 100);
+        return true;
+    }
+
+    // Arrow keys and Enter reach Vega, which holds the focus.
+    void Key(const std::string& key)
+    {
+        if (token.empty()) return;
+        const int count = static_cast<int>(list_.SendMessage(LB_GETCOUNT));
+        const int current = static_cast<int>(list_.SendMessage(LB_GETCURSEL));
+        if (key == "ENTER") { if (current >= 0) Submit(current); }
+        else if (key == "DOWN") list_.SendMessage(LB_SETCURSEL, (current + 1) % count);
+        else if (key == "UP") list_.SendMessage(LB_SETCURSEL, current > 0 ? current - 1 : count - 1);
+    }
+
+private:
+    CContainedWindowT<CWindow> list_;
+    Choose choose_;
+    HWND view_ = NULL, foreground_ = NULL;
+    RECT viewRect_ = {};
+    POINT cursor_ = {};
+    HFONT font_ = NULL;
+
+    static bool Themed()
+    {
+        // Windows Classic keeps the plain border of its own drop-down lists.
+        const HMODULE theme = LoadLibraryW(L"uxtheme.dll");
+        const auto active = theme ? reinterpret_cast<BOOL (WINAPI*)()>(
+            GetProcAddress(theme, "IsThemeActive")) : NULL;
+        const bool themed = active && active();
+        if (theme) FreeLibrary(theme);
+        return themed;
+    }
+    // Leave the message of a child or of this window before destroying either.
+    void Submit(int row) { PostMessage(kChoose, static_cast<WPARAM>(row)); }
+    LRESULT OnChoose(UINT, WPARAM row, LPARAM, BOOL&)
+    {
+        if (!choose_) return 0;
+        const Choose choose = std::move(choose_);
+        KillTimer(1);
+        choose(static_cast<int>(row)); // The owner closes this window.
+        return 0;
+    }
+    LRESULT OnMouseActivate(UINT, WPARAM, LPARAM, BOOL&) { return MA_NOACTIVATE; }
+    LRESULT OnTimer(UINT, WPARAM, LPARAM, BOOL&)
+    {
+        RECT now = {}, own = {};
+        POINT cursor = {};
+        ::GetCursorPos(&cursor);
+        GetWindowRect(&own);
+        const bool pressed = ::GetAsyncKeyState(VK_LBUTTON) < 0 || ::GetAsyncKeyState(VK_RBUTTON) < 0;
+        // Vega reports clicks in the page. The rest of IE's window is ours to watch.
+        if (!::IsWindowVisible(view_) || !::GetWindowRect(view_, &now) || !::EqualRect(&now, &viewRect_) ||
+            ::GetForegroundWindow() != foreground_ ||
+            (pressed && !::PtInRect(&own, cursor) && !::PtInRect(&now, cursor))) Submit(-1);
+        return 0;
+    }
+    int RowAt(LPARAM point) const
+    {
+        const LRESULT hit = ::SendMessageW(list_.m_hWnd, LB_ITEMFROMPOINT, 0, point);
+        return HIWORD(hit) ? -1 : LOWORD(hit);
+    }
+    LRESULT OnListMove(UINT, WPARAM, LPARAM point, BOOL&)
+    {
+        // A window opening under a resting mouse also sends this message.
+        POINT cursor = {};
+        ::GetCursorPos(&cursor);
+        const int row = RowAt(point);
+        if ((cursor.x != cursor_.x || cursor.y != cursor_.y) && row >= 0 &&
+            list_.SendMessage(LB_GETCURSEL) != row)
+            list_.SendMessage(LB_SETCURSEL, row);
+        return 0;
+    }
+    LRESULT OnListDown(UINT, WPARAM, LPARAM, BOOL&) { return 0; } // LISTBOX would take the focus.
+    LRESULT OnListUp(UINT, WPARAM, LPARAM point, BOOL&)
+    {
+        const int row = RowAt(point);
+        if (row >= 0) Submit(row);
+        return 0;
+    }
+};
+
 struct FindLabels {
   const wchar_t *find, *previous, *next, *close, *of;
 };
@@ -1379,6 +1710,8 @@ FindLabels FindLanguage() {
     return {L"Suchen", L"Zur\u00FCck", L"Weiter", L"Schlie\u00DFen", L" von "};
   if (lang == L"ru")
     return {L"\u041D\u0430\u0439\u0442\u0438", L"\u041D\u0430\u0437\u0430\u0434", L"\u0414\u0430\u043B\u0435\u0435", L"\u0417\u0430\u043A\u0440\u044B\u0442\u044C", L" \u0438\u0437 "};
+  if (lang == L"it")
+    return {L"Trova", L"Precedente", L"Successivo", L"Chiudi", L" di "};
   if (lang == L"en")
     return {L"Find", L"Previous", L"Next", L"Close", L" of "};
   return {L"Find", L"Previous", L"Next", L"Close", L" of "};
@@ -1676,15 +2009,318 @@ class JadeFindBar final {
   unsigned generation_ = 0;
 };
 
+// IE's frame hides the lock unless WinInet holds a certificate for the page.
+// Vega has its own network stack, so connect to each secure host once through
+// WinInet. Windows then validates the certificate itself. After a failure, IE
+// gets the certificate that Vega validated. See PageCertificate below.
+struct CertificateProbe
+{
+    volatile LONG refs = 2; // The tab and the thread.
+    volatile LONG done = 0;
+    DWORD error = ERROR_SUCCESS;
+    Wide host;
+    INTERNET_PORT port = INTERNET_DEFAULT_HTTPS_PORT;
+    HMODULE module = NULL;
+    decltype(&::FreeLibraryAndExitThread) exitThread = NULL;
+
+    void Release() { if (!InterlockedDecrement(&refs)) delete this; }
+};
+
+#include "Notification.inl"
+
+DWORD ReadServerCertificate(const Wide& host, INTERNET_PORT port)
+{
+    const HMODULE wininet = GetModuleHandleW(L"wininet.dll");
+    const auto open = reinterpret_cast<decltype(&::InternetOpenW)>(GetProcAddress(wininet, "InternetOpenW"));
+    const auto connect = reinterpret_cast<decltype(&::InternetConnectW)>(GetProcAddress(wininet, "InternetConnectW"));
+    const auto request = reinterpret_cast<decltype(&::HttpOpenRequestW)>(GetProcAddress(wininet, "HttpOpenRequestW"));
+    const auto send = reinterpret_cast<decltype(&::HttpSendRequestW)>(GetProcAddress(wininet, "HttpSendRequestW"));
+    const auto option = reinterpret_cast<decltype(&::InternetSetOptionW)>(GetProcAddress(wininet, "InternetSetOptionW"));
+    const auto close = reinterpret_cast<decltype(&::InternetCloseHandle)>(GetProcAddress(wininet, "InternetCloseHandle"));
+    if (!open || !connect || !request || !send || !option || !close) return ERROR_PROC_NOT_FOUND;
+    DWORD error = ERROR_SUCCESS;
+    const HINTERNET root = open(L"Mozilla/5.0", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
+    if (!root) error = GetLastError();
+    DWORD timeout = 10000;
+    if (root)
+    {
+        option(root, INTERNET_OPTION_CONNECT_TIMEOUT, &timeout, sizeof(timeout));
+        option(root, INTERNET_OPTION_SEND_TIMEOUT, &timeout, sizeof(timeout));
+        option(root, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeout, sizeof(timeout));
+    }
+    const HINTERNET server = root ? connect(root, host.c_str(), port, NULL, NULL,
+        INTERNET_SERVICE_HTTP, 0, 0) : NULL;
+    if (root && !server) error = GetLastError();
+    // No page address, cookies, credentials, prompts or cache entry.
+    const HINTERNET head = server ? request(server, L"HEAD", L"/", NULL, NULL, NULL,
+        INTERNET_FLAG_SECURE | INTERNET_FLAG_NO_COOKIES | INTERNET_FLAG_NO_AUTH | INTERNET_FLAG_NO_UI |
+        INTERNET_FLAG_NO_AUTO_REDIRECT | INTERNET_FLAG_NO_CACHE_WRITE | INTERNET_FLAG_RELOAD, 0) : NULL;
+    if (server && !head) error = GetLastError();
+    if (head && !send(head, NULL, 0, NULL, 0)) error = GetLastError();
+    if (head) close(head);
+    if (server) close(server);
+    if (root) close(root);
+    return error;
+}
+
+DWORD WINAPI RunCertificateProbe(void* context)
+{
+    auto* const probe = static_cast<CertificateProbe*>(context);
+    const HMODULE module = probe->module;
+    const auto exitThread = probe->exitThread;
+    probe->error = ReadServerCertificate(probe->host, probe->port);
+    InterlockedExchange(&probe->done, 1);
+    probe->Release();
+    exitThread(module, 0);
+    return 0;
+}
+
+bool HasWindowsCertificate(const Wide& url)
+{
+    typedef BOOL (WINAPI* GetInfo)(LPWSTR, PCCERT_CHAIN_CONTEXT*, DWORD*);
+    const auto get = reinterpret_cast<GetInfo>(
+        GetProcAddress(GetModuleHandleW(L"wininet.dll"), "InternetGetSecurityInfoByURLW"));
+    PCCERT_CHAIN_CONTEXT chain = NULL;
+    DWORD flags = 0;
+    Wide address(url);
+    const bool found = get && get(&address[0], &chain, &flags) && chain;
+    const auto release = reinterpret_cast<decltype(&::CertFreeCertificateChain)>(
+        GetProcAddress(GetModuleHandleW(L"crypt32.dll"), "CertFreeCertificateChain"));
+    if (chain && release) release(chain);
+    return found;
+}
+
+namespace
+{
+    // IE shows the lock only for a page whose certificate chain it can get from
+    // InternetGetSecurityInfoByURLW. WinInet has no chain when Windows cannot
+    // connect, for example to a TLS 1.2 site on Vista. IE then receives the
+    // chain that Vega validated for the page on screen. No other address, and
+    // no page without valid TLS throughout, ever gets an answer from Jade.
+    struct PageCertificate
+    {
+        const void* tab;
+        Wide origin;
+        PCCERT_CHAIN_CONTEXT chain;
+    };
+    CComAutoCriticalSection g_certificateLock;
+    std::vector<PageCertificate> g_pageCertificates;
+
+    template <class Function>
+    Function* CryptFunction(const char* name)
+    {
+        static const HMODULE crypt = LoadLibraryW(L"crypt32.dll");
+        return crypt ? reinterpret_cast<Function*>(GetProcAddress(crypt, name)) : NULL;
+    }
+
+    bool SameOrigin(const Wide& origin, const wchar_t* url)
+    {
+        const wchar_t kProtocol[] = L"modernie:"; // IE's address before the first update.
+        if (!_wcsnicmp(url, kProtocol, _countof(kProtocol) - 1)) url += _countof(kProtocol) - 1;
+        return !origin.empty() && !_wcsnicmp(url, origin.c_str(), origin.size()) &&
+            (!url[origin.size()] || wcschr(L"/?#", url[origin.size()]));
+    }
+
+    PCCERT_CHAIN_CONTEXT BuildCertificateChain(const std::vector<std::string>& certificates)
+    {
+        const auto open = CryptFunction<decltype(::CertOpenStore)>("CertOpenStore");
+        const auto close = CryptFunction<decltype(::CertCloseStore)>("CertCloseStore");
+        const auto add = CryptFunction<decltype(::CertAddEncodedCertificateToStore)>("CertAddEncodedCertificateToStore");
+        const auto build = CryptFunction<decltype(::CertGetCertificateChain)>("CertGetCertificateChain");
+        const auto release = CryptFunction<decltype(::CertFreeCertificateContext)>("CertFreeCertificateContext");
+        if (!open || !close || !add || !build || !release) return NULL;
+        const HCERTSTORE store = open(CERT_STORE_PROV_MEMORY, 0, 0, 0, NULL);
+        if (!store) return NULL;
+        PCCERT_CONTEXT page = NULL;
+        for (size_t i = 0; i < certificates.size(); ++i)
+            add(store, X509_ASN_ENCODING, reinterpret_cast<const BYTE*>(certificates[i].data()),
+                static_cast<DWORD>(certificates[i].size()), CERT_STORE_ADD_ALWAYS, i ? NULL : &page);
+        PCCERT_CHAIN_CONTEXT chain = NULL;
+        char usage[] = szOID_PKIX_KP_SERVER_AUTH;
+        LPSTR usages[] = {usage};
+        CERT_CHAIN_PARA parameters = {sizeof(parameters)};
+        parameters.RequestedUsage.Usage.cUsageIdentifier = 1;
+        parameters.RequestedUsage.Usage.rgpszUsageIdentifier = usages;
+        // This runs on IE's own thread, so it must not touch the network.
+        if (page) build(NULL, page, NULL, store, &parameters, CERT_CHAIN_CACHE_ONLY_URL_RETRIEVAL |
+            CERT_CHAIN_DISABLE_AUTH_ROOT_AUTO_UPDATE, NULL, &chain);
+        if (page) release(page);
+        close(store, 0);
+        // IE derives the green organization bar from the issuance policies of
+        // the chain. Windows has not checked this site, so claim none.
+        for (DWORD i = 0; chain && i < chain->cChain; ++i)
+            for (DWORD j = 0; j < chain->rgpChain[i]->cElement; ++j)
+                if (chain->rgpChain[i]->rgpElement[j]->pIssuanceUsage)
+                    chain->rgpChain[i]->rgpElement[j]->pIssuanceUsage->cUsageIdentifier = 0;
+        return chain;
+    }
+
+    void WithdrawPageCertificate(const void* tab)
+    {
+        CComCritSecLock<CComAutoCriticalSection> lock(g_certificateLock);
+        const auto release = CryptFunction<decltype(::CertFreeCertificateChain)>("CertFreeCertificateChain");
+        for (size_t i = g_pageCertificates.size(); i--;)
+        {
+            if (g_pageCertificates[i].tab != tab) continue;
+            if (release) release(g_pageCertificates[i].chain);
+            g_pageCertificates.erase(g_pageCertificates.begin() + i);
+        }
+    }
+
+    PCCERT_CHAIN_CONTEXT FindPageCertificate(const wchar_t* url)
+    {
+        CComCritSecLock<CComAutoCriticalSection> lock(g_certificateLock);
+        const auto duplicate = CryptFunction<decltype(::CertDuplicateCertificateChain)>("CertDuplicateCertificateChain");
+        for (const auto& page : g_pageCertificates)
+            if (duplicate && SameOrigin(page.origin, url)) return duplicate(page.chain);
+        return NULL;
+    }
+
+    typedef BOOL (WINAPI* GetSecurityInfo)(LPWSTR, PCCERT_CHAIN_CONTEXT*, DWORD*);
+    typedef BOOL (WINAPI* ShowSecurityInfo)(LPWSTR, HWND);
+
+    BOOL WINAPI GetPageSecurityInfo(LPWSTR url, PCCERT_CHAIN_CONTEXT* chain, DWORD* flags)
+    {
+        const auto native = reinterpret_cast<GetSecurityInfo>(
+            GetProcAddress(GetModuleHandleW(L"wininet.dll"), "InternetGetSecurityInfoByURLW"));
+        const BOOL found = native && native(url, chain, flags);
+        const DWORD error = GetLastError();
+        if (url && chain && flags && !(found && *chain))
+        {
+            if (const PCCERT_CHAIN_CONTEXT page = FindPageCertificate(url))
+            {
+                *chain = page;
+                *flags = 0; // Certificate errors, as WinInet reports them.
+                return TRUE;
+            }
+        }
+        SetLastError(error);
+        return found;
+    }
+
+    // "View certificates" under the lock.
+    BOOL WINAPI ShowPageSecurityInfo(LPWSTR url, HWND parent)
+    {
+        const HMODULE wininet = GetModuleHandleW(L"wininet.dll");
+        const auto native = reinterpret_cast<ShowSecurityInfo>(
+            GetProcAddress(wininet, "InternetShowSecurityInfoByURLW"));
+        const auto release = CryptFunction<decltype(::CertFreeCertificateChain)>("CertFreeCertificateChain");
+        PCCERT_CHAIN_CONTEXT chain = NULL;
+        DWORD flags = 0;
+        const auto get = reinterpret_cast<GetSecurityInfo>(
+            GetProcAddress(wininet, "InternetGetSecurityInfoByURLW"));
+        const bool known = url && get && get(url, &chain, &flags) && chain;
+        if (known && release) release(chain);
+        chain = known || !url ? NULL : FindPageCertificate(url);
+        if (!chain) return native && native(url, parent);
+        typedef BOOL (WINAPI* ViewContext)(DWORD, const void*, HWND, LPCWSTR, DWORD, void*);
+        const HMODULE dialog = LoadLibraryW(L"cryptui.dll");
+        const auto view = dialog ? reinterpret_cast<ViewContext>(
+            GetProcAddress(dialog, "CryptUIDlgViewContext")) : NULL;
+        const BOOL shown = view && view(CERT_STORE_CERTIFICATE_CONTEXT,
+            chain->rgpChain[0]->rgpElement[0]->pCertContext, parent, NULL, 0, NULL);
+        if (dialog) FreeLibrary(dialog);
+        if (release) release(chain);
+        return shown;
+    }
+
+    bool ReplacePointer(void** slot, void* replacement)
+    {
+        MEMORY_BASIC_INFORMATION page = {};
+        DWORD previous = 0;
+        if (!VirtualQuery(slot, &page, sizeof(page))) return false;
+        // Older system DLLs keep this table on a page that also holds code.
+        const DWORD executable = PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+        if (!VirtualProtect(slot, sizeof(*slot),
+            page.Protect & executable ? PAGE_EXECUTE_READWRITE : PAGE_READWRITE, &previous)) return false;
+        InterlockedExchangePointer(slot, replacement);
+        VirtualProtect(slot, sizeof(*slot), previous, &previous);
+        return true;
+    }
+
+    // Redirects one WinInet function that MODULE imports, normally or on demand.
+    bool RedirectWininetImport(HMODULE module, const char* name, void* replacement)
+    {
+        BYTE* const base = reinterpret_cast<BYTE*>(module);
+        const auto* const headers = reinterpret_cast<const IMAGE_NT_HEADERS*>(
+            base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
+        const auto& directories = headers->OptionalHeader.DataDirectory;
+        const auto replace = [&](const char* library, const IMAGE_THUNK_DATA* names, void** slots, bool relative)
+        {
+            if (_stricmp(library, "wininet.dll") || !names || !slots) return false;
+            for (size_t i = 0; names[i].u1.AddressOfData; ++i)
+            {
+                if (IMAGE_SNAP_BY_ORDINAL(names[i].u1.Ordinal)) continue;
+                const auto address = static_cast<ULONG_PTR>(names[i].u1.AddressOfData);
+                const auto* const entry = reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(
+                    relative ? reinterpret_cast<ULONG_PTR>(base) + address : address);
+                if (!strcmp(reinterpret_cast<const char*>(entry->Name), name))
+                    return ReplacePointer(slots + i, replacement);
+            }
+            return false;
+        };
+        if (const DWORD imports = directories[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress)
+            for (const auto* entry = reinterpret_cast<const IMAGE_IMPORT_DESCRIPTOR*>(base + imports);
+                 entry->Name; ++entry)
+                if (entry->OriginalFirstThunk && replace(reinterpret_cast<const char*>(base + entry->Name),
+                    reinterpret_cast<const IMAGE_THUNK_DATA*>(base + entry->OriginalFirstThunk),
+                    reinterpret_cast<void**>(base + entry->FirstThunk), true)) return true;
+        if (const DWORD imports = directories[IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT].VirtualAddress)
+            for (const auto* entry = reinterpret_cast<const ImgDelayDescr*>(base + imports);
+                 entry->rvaDLLName; ++entry)
+            {
+                // Old 32-bit linkers stored addresses instead of offsets.
+                const bool relative = (entry->grAttrs & dlattrRva) != 0;
+                const auto at = [&](DWORD value) -> BYTE* {
+                    return !value ? NULL : relative ? base + value :
+                        reinterpret_cast<BYTE*>(static_cast<ULONG_PTR>(value)); };
+                if (replace(reinterpret_cast<const char*>(at(entry->rvaDLLName)),
+                    reinterpret_cast<const IMAGE_THUNK_DATA*>(at(entry->rvaINT)),
+                    reinterpret_cast<void**>(at(entry->rvaIAT)), relative)) return true;
+            }
+        return false;
+    }
+
+    // Lets IE's frame code see FindPageCertificate. Installed on first use only.
+    bool ServePageCertificates()
+    {
+        static bool tried = false, installed = false;
+        CComCritSecLock<CComAutoCriticalSection> lock(g_certificateLock);
+        if (tried) return installed;
+        tried = true;
+        typedef BOOL (WINAPI* GetModule)(DWORD, LPCWSTR, HMODULE*);
+        const auto pin = reinterpret_cast<GetModule>(
+            GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetModuleHandleExW"));
+        const HMODULE frame = GetModuleHandleW(L"ieframe.dll");
+        HMODULE self = NULL;
+        // IE can call the replacement at any later time, so this DLL has to stay.
+        if (frame && pin && pin(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
+            reinterpret_cast<LPCWSTR>(&GetPageSecurityInfo), &self))
+        {
+            installed = RedirectWininetImport(frame, "InternetGetSecurityInfoByURLW",
+                reinterpret_cast<void*>(&GetPageSecurityInfo));
+            if (installed) RedirectWininetImport(frame, "InternetShowSecurityInfoByURLW",
+                reinterpret_cast<void*>(&ShowPageSecurityInfo));
+        }
+        Trace(L"Jade page certificates available to IE", installed ? ERROR_SUCCESS : ERROR_PROC_NOT_FOUND);
+        return installed;
+    }
+}
+
+#include "ExternalLink.inl"
+
 class TabSession : public CWindowImpl<TabSession>
 {
 public:
     DECLARE_WND_CLASS(L"Jade.TabParking")
     JadeMediaBar mediaBar_;
+    JadeLoginList loginList_;
+    JadeScriptDialog scriptDialog_;
     JadeFindBar findBar_;
 
     BEGIN_MSG_MAP(TabSession)
         MESSAGE_HANDLER(WM_TIMER, OnCleanupTimer)
+        MESSAGE_HANDLER(kExternalLink, OnExternalLink)
         MESSAGE_HANDLER(WM_SETTINGCHANGE, OnSystemColors)
         MESSAGE_HANDLER(WM_SYSCOLORCHANGE, OnSystemColors)
     END_MSG_MAP()
@@ -1717,6 +2353,8 @@ public:
         inDestructor_ = true;
         TerminateShell();
         if (m_hWnd) DestroyWindow();
+        if (certificate_) certificate_->Release();
+        if (notification_) notification_->Close();
     }
 
     void AddRef() { InterlockedIncrement(&refCount_); }
@@ -1745,6 +2383,23 @@ public:
         if (deferDeleteToFinalMessage_)
             delete this;
     }
+
+    // The question runs a modal loop, so it starts outside the pipe handler.
+    static const UINT kExternalLink = WM_APP + 41;
+    struct ExternalRequest { Wide url, site; HWND view; CComPtr<IWebBrowser2> browser; CComPtr<IOleInPlaceFrame> frame; };
+    std::unique_ptr<ExternalRequest> external_;
+    LRESULT OnExternalLink(UINT, WPARAM, LPARAM, BOOL&)
+    {
+        const std::unique_ptr<ExternalRequest> request(std::move(external_));
+        if (request && ::IsWindowVisible(request->view))
+            OpenExternalLink(request->view, request->browser, request->frame, request->url, request->site);
+        return 0;
+    }
+
+    LONG reportSeen_ = 0;
+    unsigned long commits_ = 0;
+    Wide lastError_;
+    bool private_ = false;
 
     LRESULT OnSystemColors(UINT, WPARAM, LPARAM, BOOL&)
     {
@@ -1837,10 +2492,55 @@ public:
         if (m_hWnd) SetTimer(kSessionCleanupTimer, kParkCleanupDelayMs);
     }
 
+    void MarkVegaStart(DWORD pid)
+    {
+        if (startupState_.empty()) return;
+        Handle file;
+        if (!OpenStartupState(startupState_, file, true, startupStateRestricted_)) return;
+        FILETIME now;
+        GetSystemTimeAsFileTime(&now);
+        char state[96];
+        const int length = sprintf_s(state, "starting=1\r\npid=%010lu\r\nutc_filetime=%08lX%08lX\r\n",
+            pid, now.dwHighDateTime, now.dwLowDateTime);
+        DWORD written = 0;
+        startupPending_ = true;
+        if (length <= 0 || !WriteFile(file.get(), state, static_cast<DWORD>(length), &written, NULL) ||
+            written != static_cast<DWORD>(length))
+            Trace(L"Jade startup state write failed", GetLastError());
+    }
+
+    void ClearVegaStart()
+    {
+        if (!startupPending_) return;
+        if (!DeleteFileW(startupState_.c_str()))
+        {
+            const DWORD error = GetLastError();
+            if (error != ERROR_FILE_NOT_FOUND)
+            {
+                Trace(L"Jade startup state clear failed", error);
+                return;
+            }
+        }
+        startupPending_ = false;
+    }
+
     void TerminateShell()
     {
         if (closing_) return;
         closing_ = true;
+        // Only the profile owner can update the marker. Sample the exit before
+        // asking Vega to close so normal teardown cannot look like a crash.
+        if (!startupState_.empty())
+        {
+            DWORD exitCode = 0;
+            if (browserPid_ && process_.valid() &&
+                WaitForSingleObject(process_.get(), 0) == WAIT_OBJECT_0 &&
+                GetExitCodeProcess(process_.get(), &exitCode) && exitCode)
+                MarkVegaStart(browserPid_);
+            else
+                ClearVegaStart();
+        }
+        WithdrawPageCertificate(this);
         const bool guardLifetime = !inDestructor_;
         if (guardLifetime)
             AddRef();
@@ -1869,7 +2569,7 @@ public:
                 if (!ActiveBrowserWindow(window)) window = NULL;
                 if (!window && !shared)
                 {
-                    WindowSearch search = {browserPid_, NULL, 0, ie8_};
+                    WindowSearch search = {browserPid_, NULL, 0};
                     if (::IsWindow(tabHwnd_))
                         ::EnumChildWindows(tabHwnd_, FindContentShell, reinterpret_cast<LPARAM>(&search));
                     if (!search.window) ::EnumWindows(FindContentShell, reinterpret_cast<LPARAM>(&search));
@@ -1880,6 +2580,7 @@ public:
             if (flushRequested)
             {
                 outgoing_ += "FLUSH_AND_CLOSE\n";
+                NoteFlush(JadeFlushState::Pending, 0);
                 Trace(L"Vega requested cookie flush before close", 0, profile_);
             }
             bool waitingForFlush = flushRequested;
@@ -1932,9 +2633,10 @@ public:
                         ::PostMessageW(window, WM_CLOSE, 0, 0);
                     closePosted = true;
                     waitingForFlush = false;
+                    if (flushRequested) NoteFlush(flushed ? JadeFlushState::Saved : JadeFlushState::Unanswered, elapsed);
                     if (flushRequested)
-                        Trace(flushed ? L"Vega confirmed cookie flush" :
-                            L"Vega cookie flush was not acknowledged", elapsed, profile_);
+                        Trace(flushed ? L"Vega confirmed cookie flush" : L"Vega cookie flush was not acknowledged",
+                            flushed ? ERROR_SUCCESS : ERROR_TIMEOUT, std::to_wstring(elapsed) + L" ms");
                 }
                 if (closePosted && !lastBrowserTab) break;
                 JOBOBJECT_BASIC_ACCOUNTING_INFORMATION accounting = {};
@@ -1952,7 +2654,8 @@ public:
                 }
             } while (GetTickCount() - start < (waitingForFlush ? kFlushAckTimeout + 3000 : 8000));
             Trace(!lastBrowserTab ? L"Vega tab released shared browser" : drained ? L"Vega job exited normally" :
-                L"Vega job required forced shutdown", GetTickCount() - start, profile_);
+                L"Vega job required forced shutdown", lastBrowserTab && !drained ? ERROR_TIMEOUT : ERROR_SUCCESS,
+                std::to_wstring(GetTickCount() - start) + L" ms");
         }
         pipe_.reset();
         pipeConnected_ = false;
@@ -1974,12 +2677,27 @@ public:
         guardStop_.reset();
         process_.reset();
         job_.reset();
-        if ((shared || profileLock_.valid()) && !profile_.empty() && drained)
+        if (!private_ && (shared || profileLock_.valid()) && !profile_.empty() && drained)
         {
             const DWORD err = ClearPendingHistory(profile_);
             if (err) Trace(L"Jade browsing data deletion pending", err, profile_);
         }
+        {
+            CComCritSecLock<CComAutoCriticalSection> lock(reportLock);
+            for (size_t i = report.tabs.size(); i--; )
+                if (report.tabs[i].thread == GetCurrentThreadId() && report.tabs[i].engine == browserPid_)
+                    report.tabs.erase(report.tabs.begin() + i);
+            if (lastBrowserTab)
+            {
+                report.engines.erase(browserPid_);
+                reportAsked.erase(browserPid_);
+            }
+        }
         profileLock_.reset();
+        // The last tab of an InPrivate session removes everything. If Vega could
+        // not be stopped, the next start does it.
+        if (private_ && lastBrowserTab && !profile_.empty())
+            Trace(L"Jade InPrivate profile removed", drained || !browserPid_ ? RemoveJadePrivateProfile(profile_) : ERROR_BUSY);
         browserPid_ = 0;
 
         if (erasedFromMap && !inDestructor_)
@@ -2147,10 +2865,10 @@ public:
         return ico;
     }
 
-    static HRESULT WriteFaviconFile(const FaviconIco& ico, Wide& path, Wide& url)
+    static HRESULT WriteFaviconFile(const FaviconIco& ico, const Wide& privateProfile, Wide& path, Wide& url)
     {
         const auto& bytes = ico.bytes;
-        const Wide base = IsLowIntegrity() || JadeOS().container
+        const Wide base = JadeInPrivate() ? privateProfile : IsLowIntegrity() || JadeOS().container
             ? ProtectedProfileParent() : ProfileParent();
         if (base.empty()) return E_ACCESSDENIED;
         const Wide folder = base + L"\\Favicons";
@@ -2236,16 +2954,15 @@ public:
         const wchar_t* route = L"skipped";
         HRESULT brokerStatus = S_OK;
         const bool validUrl = IsFaviconCacheUrl(cacheUrl);
-        const auto privateMode = reinterpret_cast<BOOL (WINAPI*)()>(
-            GetProcAddress(GetModuleHandleW(L"ieframe.dll"), "IEIsInPrivateBrowsing"));
-        const bool inPrivate = privateMode && privateMode();
+        const bool inPrivate = JadeInPrivate();
         if (inPrivate)
             route = L"inprivate";
         else if (validUrl && IsFaviconIco(ico.bytes, sizeof(ico.bytes)))
         {
             CComPtr<IDispatch> broker = frameIcon_;
-            if (!broker && (IsLowIntegrity() || JadeOS().container))
-                brokerStatus = broker.CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER);
+            // IE7 reads the Low cache of this process, like its history.
+            if (!broker && IeHostMajorVersion() != 7 && (IsLowIntegrity() || JadeOS().container))
+                brokerStatus = CreateDesktopBroker(&broker, 5000);
             if (stillCurrent())
             {
                 if (broker)
@@ -2287,6 +3004,11 @@ public:
             }
             field(L"icon-cache-lookup", hr);
         }
+
+        // OLECMDID_SETFAVICON is an IE11 command. Older versions use the tab
+        // window icon and the cached /favicon.ico stored above.
+        if (IeHostMajorVersion() != 11)
+            return route == Wide(L"skipped") || inPrivate ? S_FALSE : HRESULT_FROM_WIN32(cache.commit);
 
         if (IsWebUrl(page))
         {
@@ -2346,7 +3068,7 @@ public:
                 }
                 if (url.empty())
                 {
-                    const HRESULT hr = WriteFaviconFile(ico, faviconFile_, url);
+                    const HRESULT hr = WriteFaviconFile(ico, profile_, faviconFile_, url);
                     field(L"local-ico", hr);
                     if (FAILED(hr)) return hr;
                 }
@@ -2432,7 +3154,8 @@ public:
             {
                 target = w;
                 HWND candidate = ::GetParent(w);
-                if (IeHostMajorVersion() == 11 && candidate &&
+                // IE8 and later keep the tab strip in a separate frame process.
+                if (IeHostMajorVersion() >= 8 && JadeOS().major >= 6 && candidate &&
                     ::GetClassNameW(candidate, cls, _countof(cls)) &&
                     (!_wcsicmp(cls, L"Frame Tab") || !_wcsicmp(cls, L"TabWindowClass")))
                 {
@@ -2455,7 +3178,7 @@ public:
             // The frame process owns this tab's parent. Pass pixels, never a
             // low-integrity USER handle. Keep the broker's icon alive per tab.
             CComPtr<IDispatch> broker;
-            const HRESULT activation = broker.CoCreateInstance(desktop, NULL, CLSCTX_LOCAL_SERVER);
+            const HRESULT activation = CreateDesktopBroker(&broker, 5000);
             wchar_t line[96] = {};
             swprintf_s(line, L"remote=%p CoCreate(IDispatch)=%08X ", remote, static_cast<unsigned>(activation));
             detail += line;
@@ -2482,7 +3205,7 @@ public:
 #endif
         if (!target) detail += L"no-tab-window";
 #if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
-        if (IeHostMajorVersion() == 11 && JadeOS().modern() && tabIcon_ == next && !closing_)
+        if (IeHostMajorVersion() >= 7 && tabIcon_ == next && !closing_)
         {
             Wide cacheDetail;
             const HRESULT command = DeliverIeFavicon(pixels, view, iconBrowser, iconSite, detail, cacheDetail);
@@ -2504,6 +3227,9 @@ public:
     Handle guardStop_;
     Handle process_;
     Handle profileLock_;
+    Wide startupState_;
+    bool startupStateRestricted_ = false;
+    bool startupPending_ = false;
     BrowserLease lease_;
     DWORD browserPid_;
     DWORD started_;
@@ -2583,6 +3309,17 @@ public:
     int pendingTravelEntry_ = 0;
     Wide pendingTravelUrl_;
     bool reloadQuiet_ = false;
+    int securityLock_ = -1; // Unknown until Vega reports the committed page.
+    CertificateProbe* certificate_ = NULL;
+    TextNotification* notification_ = NULL;
+    std::set<Wide> certificateHosts_; // Already asked through WinInet.
+    std::vector<std::string> vegaCertificates_; // DER, the page's own first.
+    Wide vegaOrigin_;
+    Wide zoneUrl_;
+    unsigned zoneQueries_ = 0;
+    Wide hoverUrl_, loadText_, statusShown_;
+    bool loading_ = false, loadingShown_ = false; // Vega's state and IE's copy.
+    int progress_ = 0, progressShown_ = 0;
     struct DepartingSnapshot {
         Wide sessionId;
         Wide url;
@@ -2601,6 +3338,7 @@ public:
     DWORD parkedAt_ = 0;
     DWORD lastSettingsPoll_ = 0;
     ULONGLONG settingsRevision_ = JadeSettingsRevision();
+    Wide permissionsRevision_ = JadeSetting(L"PermissionsRevision", L"");
     Wide updateRequest_ = JadeSetting(L"UpdateLists", L"");
     DWORD systemColors_ = 0;
     struct AddressUpdate { Wide url; bool addEntry; int entryId = 0; int restoreIndex = -1; char kind = 0; };
@@ -2619,6 +3357,7 @@ public:
     bool ie8_ = false;
     bool profileBusy_ = false;
     bool waitingForProfile_ = false;
+    bool separateProfile_ = false;
     DWORD profileWaitStart_ = 0;
     DWORD historyCheck_ = 0;
     bool historyClosed_ = false;
@@ -2628,6 +3367,286 @@ public:
 
 namespace
 {
+    // True when IE can find the certificate now. Otherwise starts one lookup.
+    bool PrepareCertificate(TabSession& tab)
+    {
+        const Wide& url = tab.currentUrl_;
+        if (!HasPrefix(url, L"https://")) return false;
+        if (HasWindowsCertificate(url)) return true;
+        if (tab.certificate_) return false;
+
+        URL_COMPONENTSW parts = {sizeof(parts)};
+        parts.dwHostNameLength = 1;
+        const auto crack = reinterpret_cast<decltype(&::InternetCrackUrlW)>(
+            GetProcAddress(GetModuleHandleW(L"wininet.dll"), "InternetCrackUrlW"));
+        if (!crack || !crack(url.c_str(), 0, 0, &parts) || !parts.lpszHostName || !parts.dwHostNameLength)
+            return false;
+        const Wide host(parts.lpszHostName, parts.dwHostNameLength);
+        if (!tab.certificateHosts_.insert(host + L":" + std::to_wstring(parts.nPort)).second) return false;
+
+        std::unique_ptr<CertificateProbe> probe(new(std::nothrow) CertificateProbe);
+        if (!probe) return false;
+        probe->host = host;
+        probe->port = parts.nPort;
+        probe->exitThread = reinterpret_cast<decltype(&::FreeLibraryAndExitThread)>(
+            GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "FreeLibraryAndExitThread"));
+        // IE can unload this DLL while the connection is still pending.
+        wchar_t path[MAX_PATH] = {};
+        const DWORD length = GetModuleFileNameW(_AtlBaseModule.GetModuleInstance(), path, _countof(path));
+        if (length && length < _countof(path)) probe->module = LoadLibraryW(path);
+        if (!probe->exitThread || !probe->module) return false;
+        const Handle thread(CreateThread(NULL, 0, RunCertificateProbe, probe.get(), 0, NULL));
+        if (!thread.valid())
+        {
+            FreeLibrary(probe->module);
+            return false;
+        }
+        tab.certificate_ = probe.release();
+        return false;
+    }
+
+    std::vector<std::string> SplitFields(const std::string& text)
+    {
+        std::vector<std::string> fields;
+        for (size_t from = 0, end = 0; end != std::string::npos; from = end + 1)
+        {
+            end = text.find('|', from);
+            fields.push_back(text.substr(from, end - from));
+        }
+        return fields;
+    }
+
+    // CERTIFICATE|INDEX|COUNT|ORIGIN|BASE64, the page's own certificate first.
+    void ReceiveCertificate(const std::string& message, TabSession& tab)
+    {
+        const std::vector<std::string> fields = SplitFields(message);
+        const size_t index = fields.size() == 5 ? strtoul(fields[1].c_str(), NULL, 10) : 0;
+        const size_t count = fields.size() == 5 ? strtoul(fields[2].c_str(), NULL, 10) : 0;
+        Wide origin;
+        if (count && count <= 6 && DecodeUtf8(fields[3], origin) && HasPrefix(origin, L"https://") &&
+            origin.back() == L'/')
+        {
+            origin.resize(origin.size() - 1);
+            if (!index)
+            {
+                WithdrawPageCertificate(&tab);
+                tab.vegaCertificates_.clear();
+                tab.vegaOrigin_ = origin;
+            }
+            int size = static_cast<int>(fields[4].size());
+            std::string certificate(size + 1, '\0');
+            if (index < count && index == tab.vegaCertificates_.size() && origin == tab.vegaOrigin_ &&
+                Base64Decode(fields[4].c_str(), size, reinterpret_cast<BYTE*>(&certificate[0]), &size) && size > 0)
+            {
+                certificate.resize(size);
+                tab.vegaCertificates_.push_back(certificate);
+                return;
+            }
+        }
+        tab.vegaCertificates_.clear();
+        tab.vegaOrigin_.clear();
+    }
+
+    // Makes Vega's validated chain visible to IE for the current page.
+    bool PublishPageCertificate(TabSession& tab)
+    {
+        {
+            CComCritSecLock<CComAutoCriticalSection> lock(g_certificateLock);
+            for (const auto& page : g_pageCertificates)
+                if (page.tab == &tab && SameOrigin(page.origin, tab.currentUrl_.c_str())) return true;
+        }
+        WithdrawPageCertificate(&tab);
+        if (tab.vegaCertificates_.empty() || !SameOrigin(tab.vegaOrigin_, tab.currentUrl_.c_str()) ||
+            !ServePageCertificates()) return false;
+        const PCCERT_CHAIN_CONTEXT chain = BuildCertificateChain(tab.vegaCertificates_);
+        if (!chain)
+        {
+            Trace(L"Jade page certificate chain", GetLastError());
+            return false;
+        }
+        const PageCertificate page = {&tab, tab.vegaOrigin_, chain};
+        CComCritSecLock<CComAutoCriticalSection> lock(g_certificateLock);
+        g_pageCertificates.push_back(page);
+        return true;
+    }
+
+    // The hovered link, else the loading stage. Never log this text.
+    void ShowStatusText(IOleInPlaceFrame* frame, FrameBho* owner, const Wide& ticket, TabSession& tab,
+                        bool again = false)
+    {
+        const Wide text = !tab.hoverUrl_.empty() ? tab.hoverUrl_ : tab.loading_ ? tab.loadText_ : Wide();
+        // An empty text leaves the line to IE after the one call that clears it.
+        if (text == tab.statusShown_ && (!again || text.empty())) return;
+        tab.statusShown_ = text;
+        const CComPtr<IOleInPlaceFrame> line(frame); // IE raises StatusTextChange.
+        if (line) line->SetStatusText(text.c_str());
+        else if (owner && !text.empty()) owner->PublishStatus(ticket, text);
+        else if (owner) owner->PublishUrl(ticket, tab.currentUrl_);
+    }
+
+    // The commands that MSHTML sends while it loads a page by itself. IE turns
+    // SETDOWNLOADSTATE into DownloadBegin and DownloadComplete, which drive the
+    // tab animation, and the other two into ProgressChange for the progress bar.
+    void ShowLoading(IOleInPlaceSite* site, IOleClientSite* client, IWebBrowser2* browser,
+                     TabSession& tab, bool loading)
+    {
+        CComQIPtr<IOleCommandTarget> commands(site);
+        if (!commands) commands = client;
+        if (!commands) commands = browser;
+        if (!commands || (!loading && !tab.loadingShown_)) return;
+        tab.AddRef(); // IE raises events from inside these calls.
+        struct ReleaseTab { TabSession& tab; ~ReleaseTab() { tab.Release(); } } hold = {tab};
+        const auto send = [&](DWORD command, LONG value) {
+            CComVariant argument(value);
+            return commands->Exec(NULL, command, OLECMDEXECOPT_DONTPROMPTUSER, &argument, NULL); };
+        if (loading != tab.loadingShown_)
+        {
+            tab.loadingShown_ = loading;
+            tab.progressShown_ = 0;
+            const HRESULT hr = send(OLECMDID_SETDOWNLOADSTATE, loading);
+            Trace(L"Jade IE loading state", hr, loading ? L"loading" : L"complete");
+            if (loading != tab.loadingShown_) return;
+            send(loading ? OLECMDID_SETPROGRESSMAX : OLECMDID_SETPROGRESSPOS, loading ? 100 : -1);
+        }
+        const int progress = (std::max)(tab.progress_, 5);
+        if (!loading || !tab.loadingShown_ || progress <= tab.progressShown_) return;
+        tab.progressShown_ = progress;
+        send(OLECMDID_SETPROGRESSPOS, progress);
+    }
+
+    // Names arrive as hexadecimal UTF-8, so they cannot contain a separator.
+    bool DecodeHexText(const std::string& hex, Wide& text)
+    {
+        std::string bytes;
+        if (hex.size() % 2 || hex.find_first_not_of("0123456789ABCDEF") != std::string::npos) return false;
+        for (size_t i = 0; i < hex.size(); i += 2)
+            bytes.push_back(static_cast<char>(strtoul(hex.substr(i, 2).c_str(), NULL, 16)));
+        return DecodeUtf8(bytes, text);
+    }
+
+    // TOKEN|X|Y|WIDTH|HEIGHT|NAME..., with the field in pixels of Vega's page window.
+    void ShowLoginList(const std::string& request, TabSession& tab, FrameControl* control, HWND view,
+                       HWND child, bool shown, const std::function<void(const std::string&)>& answer)
+    {
+        const std::vector<std::string> fields = SplitFields(request);
+        const std::string& token = fields[0];
+        if (token.size() != 32 ||
+            token.find_first_not_of("0123456789ABCDEFabcdef") != std::string::npos) return;
+        std::vector<Wide> names;
+        for (size_t i = 5; i < fields.size() && names.size() < 20; ++i)
+        {
+            Wide name;
+            if (!DecodeHexText(fields[i], name) || name.empty()) break;
+            names.push_back(name);
+        }
+        HWND page = NULL;
+        if (child) ::EnumChildWindows(child, FindRendererInput, reinterpret_cast<LPARAM>(&page));
+        if (!page) page = child;
+        RECT client = {}, field = {};
+        const bool usable = shown && page && names.size() + 5 == fields.size() && !names.empty() &&
+            !JadeInPrivate() && ::GetClientRect(page, &client);
+        if (usable)
+        {
+            const RECT asked = {atoi(fields[1].c_str()), atoi(fields[2].c_str()),
+                atoi(fields[1].c_str()) + (std::min)(atoi(fields[3].c_str()), 10000),
+                atoi(fields[2].c_str()) + (std::min)(atoi(fields[4].c_str()), 10000)};
+            // The page chooses the field, so keep the list next to a visible one.
+            if (::IntersectRect(&field, &asked, &client))
+                ::MapWindowPoints(page, NULL, reinterpret_cast<POINT*>(&field), 2);
+        }
+        TabSession* const owner = &tab;
+        const bool opened = usable && !::IsRectEmpty(&field) && tab.loginList_.Open(view, field, token, names,
+            [owner, control, token, answer](int row)
+            {
+                owner->loginList_.Close();
+                if (owner->activeView_ != control) return; // The view may be gone.
+                answer(row < 0 ? "LOGIN_END|" + token : "LOGIN_PICK|" + token + "|" + std::to_string(row));
+            });
+        Trace(L"Jade saved login list", opened ? ERROR_SUCCESS : ERROR_CANCELLED,
+            L"entries=" + std::to_wstring(names.size()));
+        if (!opened)
+        {
+            tab.loginList_.Close();
+            answer("LOGIN_END|" + token);
+        }
+    }
+
+    // Reports the lock with the ShellDocView command that MSHTML itself uses.
+    // It carries a SECURELOCKCODE only. IE asks WinInet for the certificate, and
+    // any organization name. Vega's chain is the fallback, without a name.
+    void ShowSecurityLock(IOleInPlaceSite* site, IOleClientSite* client, IWebBrowser2* browser,
+                          TabSession* tab, bool renew = false)
+    {
+        if (!tab || tab->securityLock_ < 0) return;
+        const DWORD kSetSecurityLock = 37;
+        const int state = tab->securityLock_;
+        const bool windows = state > 0 && PrepareCertificate(*tab);
+        const bool vega = !windows && state == 2 && PublishPageCertificate(*tab);
+        if (!vega) WithdrawPageCertificate(tab);
+        const wchar_t* const names[] = {L"site", L"client", L"browser"};
+        const CComQIPtr<IOleCommandTarget> targets[] = {
+            CComQIPtr<IOleCommandTarget>(site), CComQIPtr<IOleCommandTarget>(client),
+            CComQIPtr<IOleCommandTarget>(browser)};
+        HRESULT hr = E_NOINTERFACE;
+        Wide details = state == 2 ? L"secure" : state == 1 ? L"mixed" : L"not secure";
+        details += windows ? L" certificate=windows" : vega ? L" certificate=vega" : state ? L" certificate=no" : L"";
+        for (unsigned i = 0; i != _countof(targets) && FAILED(hr); ++i)
+        {
+            if (targets[i])
+            {
+                // IE looks for the certificate only when the lock changes.
+                CComVariant none(static_cast<LONG>(0)), lock(static_cast<LONG>(state));
+                if (renew) targets[i]->Exec(&CGID_ShellDocView, kSetSecurityLock,
+                    OLECMDEXECOPT_DODEFAULT, &none, NULL);
+                hr = targets[i]->Exec(&CGID_ShellDocView, kSetSecurityLock,
+                    OLECMDEXECOPT_DODEFAULT, &lock, NULL);
+            }
+            wchar_t result[40];
+            swprintf_s(result, L" %s=0x%08lX", names[i], static_cast<DWORD>(targets[i] ? hr : E_NOINTERFACE));
+            details += result;
+        }
+        Trace(L"Jade IE security lock", static_cast<DWORD>(hr), details);
+    }
+
+    // IE asks the document for its zone with this Explorer command, SBCMDID_MIXEDZONE.
+    // The frame sends it without arguments to make the status bar ask again.
+    const DWORD kPageZone = 39;
+
+    DWORD PageZone(const Wide& url)
+    {
+        // The zone that Windows assigns to the address, as for an MSHTML page.
+        typedef HRESULT (WINAPI* CreateManager)(IServiceProvider*, IInternetSecurityManager**, DWORD);
+        const auto create = reinterpret_cast<CreateManager>(
+            GetProcAddress(GetModuleHandleW(L"urlmon.dll"), "CoInternetCreateSecurityManager"));
+        CComPtr<IInternetSecurityManager> manager;
+        DWORD zone = URLZONE_INTERNET;
+        if (!IsWebUrl(url) || !create || FAILED(create(NULL, &manager, 0)) || !manager ||
+            manager->MapUrlToZone(url.c_str(), &zone, 0) != S_OK || zone == URLZONE_LOCAL_MACHINE)
+            return URLZONE_INTERNET;
+        return zone;
+    }
+
+    void RefreshZone(IOleInPlaceSite* site, TabSession& tab)
+    {
+        tab.AddRef();
+        struct ReleaseTab { TabSession& tab; ~ReleaseTab() { tab.Release(); } } hold = {tab};
+        const unsigned queries = tab.zoneQueries_;
+        CComQIPtr<IServiceProvider> services(site);
+        CComPtr<IShellBrowser> top;
+        if (services) services->QueryService(SID_STopLevelBrowser, IID_PPV_ARGS(&top));
+        CComQIPtr<IOleCommandTarget> frame(top), document(site);
+        const HRESULT hr = frame ? frame->Exec(&CGID_Explorer, kPageZone, 0, NULL, NULL) : E_NOINTERFACE;
+        const HRESULT own = FAILED(hr) && queries == tab.zoneQueries_ && document ?
+            document->Exec(&CGID_Explorer, kPageZone, 0, NULL, NULL) : S_FALSE;
+        // IE has no result for this command and returns OLECMDERR_E_NOTSUPPORTED
+        // even after it has read the zone. The question itself is the proof.
+        const bool asked = queries != tab.zoneQueries_;
+        wchar_t details[80] = L"zone read";
+        if (!asked) swprintf_s(details, L"zone not read frame=0x%08lX site=0x%08lX",
+            static_cast<DWORD>(hr), static_cast<DWORD>(own));
+        Trace(L"Jade IE zone refresh", static_cast<DWORD>(asked ? S_OK : hr), details);
+    }
+
     TabSession* GetOrCreateSession(HWND tabHwnd)
     {
         CComCritSecLock<CComAutoCriticalSection> lock(g_sessionsLock);
@@ -3144,11 +4163,9 @@ STDMETHODIMP FrameControl::Load(BOOL, IMoniker* moniker, LPBC bindCtx, DWORD)
     if (FAILED(hr) || !displayUrl)
         return LogResult(this, result, FAILED(hr) ? hr : E_FAIL, L"moniker display name unavailable");
 
-    Wide url(displayUrl);
+    const Wide bound(displayUrl);
     CoTaskMemFree(displayUrl);
-    const Wide bound = url;
-    if (HasPrefix(url, L"modernie:"))
-        url = url.substr(9);
+    const Wide url = StripFrameScheme(bound);
     if (!IsFrameUrl(url)) return LogResult(this, result, E_INVALIDARG, url);
 
     docObjectMode_ = true;
@@ -3271,8 +4288,26 @@ STDMETHODIMP FrameControl::SetRectComplex(LPRECT, LPRECT, LPRECT, LPRECT) { retu
 
 Wide JadePrimaryProfile()
 {
-    const Wide parent = ProfileParent();
+    const Wide parent = RedirectsLocalAppData() ? ProtectedProfileParent() : ProfileParent();
     return parent.empty() ? Wide() : parent + L"\\User Data";
+}
+
+// Existing profiles, the preferred one first. Tabs inside and outside
+// Protected Mode can use different ones.
+std::vector<Wide> JadeProfiles()
+{
+    std::vector<Wide> found;
+    const Wide protectedParent = ProtectedProfileParent();
+    for (const Wide& parent : {RedirectsLocalAppData() ? protectedParent : ProfileParent(), protectedParent})
+    {
+        if (parent.empty()) continue;
+        const Wide profile = L"\\\\?\\" + parent + L"\\User Data";
+        const DWORD attributes = GetFileAttributesW(profile.c_str());
+        if (attributes != INVALID_FILE_ATTRIBUTES &&
+            (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) == FILE_ATTRIBUTE_DIRECTORY &&
+            std::find(found.begin(), found.end(), profile) == found.end()) found.push_back(profile);
+    }
+    return found;
 }
 
 STDMETHODIMP FrameControl::Show(BOOL show)
@@ -3350,6 +4385,8 @@ STDMETHODIMP FrameControl::UIActivate(BOOL activate)
         {
             if (m_hWnd && NeedsRendererFocus()) PostMessage(WM_APP + 37, kAutomaticBrowserInput);
             if (viewShown_ && docUiActive_ && OwnsSession()) session_->ReplayIcon(m_hWnd, tabBrowser_, m_spClientSite);
+            if (docUiActive_ && OwnsSession())
+                ShowSecurityLock(docInPlaceSite_, m_spClientSite, tabBrowser_, session_);
             return S_OK;
         }
         const ScopedDocObjectCall call;
@@ -3374,6 +4411,11 @@ STDMETHODIMP FrameControl::UIActivate(BOOL activate)
         if (uiWindow) uiWindow->SetActiveObject(active, L"Jade");
         if (m_hWnd) PostMessage(WM_APP + 37, kAutomaticBrowserInput);
         if (viewShown_ && docUiActive_ && OwnsSession()) session_->ReplayIcon(m_hWnd, tabBrowser_, m_spClientSite);
+        if (docUiActive_ && OwnsSession())
+        {
+            ShowSecurityLock(docInPlaceSite_, m_spClientSite, tabBrowser_, session_);
+            if (docUiActive_ && OwnsSession()) RefreshZone(docInPlaceSite_, *session_);
+        }
     }
     else if (docUiActive_)
     {
@@ -3803,6 +4845,9 @@ bool FrameControl::AttachOrStartSession()
         session_->current_history_index_ = 0;
         session_->expectedNavUrl_ = target_;
         session_->currentUrl_ = target_;
+        session_->loading_ = true;
+        session_->progress_ = 0;
+        session_->loadText_ = JadeChromiumLabel("LoadConnect");
         navDispatched_ = true;
         Wide error;
         if (!Start(error))
@@ -3818,13 +4863,28 @@ bool FrameControl::AttachOrStartSession()
 void FrameControl::DetachSession()
 {
     RemoveJadeTravel(m_hWnd);
-    if (OwnsSession()) session_->findBar_.Close();
+    if (OwnsSession())
+    {
+        session_->findBar_.Close();
+        if (!session_->loginList_.token.empty())
+            SendCommand("LOGIN_END|" + session_->loginList_.token);
+        session_->loginList_.Close();
+        const std::string dialog = session_->scriptDialog_.Token();
+        session_->scriptDialog_.Close();
+        if (!dialog.empty()) SendCommand("DIALOG_REPLY|" + dialog + "|0|0|");
+    }
     if (OwnsSession() && session_->mediaBar_.m_hWnd)
     {
         SendCommand("MEDIA_REPLY|" + session_->mediaBar_.token + "|DISMISS");
         session_->mediaBar_.Close();
     }
     ResetChildInput();
+    if (OwnsSession()) ShowLoading(docInPlaceSite_, m_spClientSite, tabBrowser_, *session_, false);
+    if (OwnsSession())
+    {
+        session_->hoverUrl_.clear();
+        session_->statusShown_.clear();
+    }
     if (session_)
     {
         if (session_->activeView_ == this && !session_->closing_)
@@ -3952,12 +5012,7 @@ bool JadeTravelToHistoryUrl(FrameControl* view, const Wide& url)
 }
 
 namespace {
-    Wide StripFramePrefix(Wide url)
-    {
-        if (url.size() >= 9 && !_wcsnicmp(url.c_str(), L"modernie:", 9))
-            url.erase(0, 9);
-        return url;
-    }
+    Wide StripFramePrefix(const Wide& url) { return StripFrameScheme(url); }
 
 const ULONG kAddTravelEntry = 60;
 const ULONG kUpdateTravelEntry = 61;
@@ -4111,7 +5166,10 @@ void FrameControl::SyncAddressBar(const Wide& url)
     };
     VARIANT_BOOL busy = VARIANT_FALSE;
     READYSTATE ready = READYSTATE_UNINITIALIZED;
-    if ((SUCCEEDED(browser->get_Busy(&busy)) && busy == VARIANT_TRUE) ||
+    // ShowLoading makes IE report itself busy. Wait only for IE's own work, or
+    // the address, lock and zone stay behind until the page stops loading.
+    const bool onlyVega = tab->loadingShown_ && !serial && HasObservedNavigation(tab->siteWindow_);
+    if ((SUCCEEDED(browser->get_Busy(&busy)) && busy == VARIANT_TRUE && !onlyVega) ||
         (SUCCEEDED(browser->get_ReadyState(&ready)) && ready < READYSTATE_INTERACTIVE))
         return;
     CComPtr<IDispatch> document;
@@ -4171,6 +5229,8 @@ void FrameControl::SyncAddressBar(const Wide& url)
         if (current()) {
             tab->history_[tab->current_history_index_].url = url;
             if (url == tab->currentUrl_) tab->history_[tab->current_history_index_].title = pageTitle_;
+            ShowSecurityLock(docInPlaceSite_, site, browser, tab);
+            if (current()) RefreshZone(docInPlaceSite_, *tab);
         }
         return; // IE already completed this load at the right address.
     }
@@ -4273,6 +5333,9 @@ void FrameControl::SyncAddressBar(const Wide& url)
     }
     else
         Trace(L"DocObject navigation event service unavailable", static_cast<DWORD>(E_NOINTERFACE), url);
+    // IE clears the lock when it processes the navigation events above.
+    if (current()) ShowSecurityLock(docInPlaceSite_, site, browser, tab);
+    if (current()) RefreshZone(docInPlaceSite_, *tab);
     if (current())
     {
         const int activeEntry = tab->EntryId(tab->current_history_index_);
@@ -4320,7 +5383,6 @@ void FrameControl::SyncAddressBar(const Wide& url)
     if (current() && commands)
         commands->Exec(NULL, OLECMDID_UPDATECOMMANDS, 0, NULL, NULL);
 #endif
-    if (current() && owner_) owner_->PublishUrl(ticket_, url);
 }
 
 bool FrameControl::Bind()
@@ -4386,17 +5448,25 @@ bool FrameControl::Start(Wide& error)
     const bool legacyProfile = ie == 7 || ie == 8;
     const bool restrictedProfile = IsLowIntegrity() || JadeOS().container;
     Wide profile;
-    const DWORD profileError =
-        LockPersistentProfile(profile, session_->profileLock_, legacyProfile, restrictedProfile);
+    const bool inPrivate = session_->private_ = JadeInPrivate();
+    const DWORD profileError = inPrivate ?
+        LockPrivateProfile(PrivateSessionFolder(tabBrowser_, m_hWnd), profile, session_->profileLock_,
+            legacyProfile, restrictedProfile) :
+        LockPersistentProfile(profile, session_->profileLock_, legacyProfile, restrictedProfile,
+            session_->separateProfile_);
     const bool joining = profileError == ERROR_BUSY && !session_->profileLock_.valid();
     if (profileError != ERROR_SUCCESS && !joining)
     {
         session_->profileLock_.reset();
         Trace(L"Vega profile preparation failed", profileError, profile);
-        error = L"Could not secure or lock the Jade profile.";
+        error = inPrivate ? L"Could not create the temporary InPrivate profile. Jade did not open the page." :
+            L"Could not secure or lock the Jade profile.";
         return false;
     }
-    const Wide nonce = NewTicket();
+    // The window of an allowed pop-up joins with the token of its page.
+    Wide nonce;
+    if (joining) StripFrameScheme(bindUrl_, &nonce);
+    if (nonce.empty()) nonce = NewTicket();
     if (nonce.empty())
     {
         error = L"Could not create a browser session identifier.";
@@ -4425,7 +5495,23 @@ bool FrameControl::Start(Wide& error)
         session_->process_.reset();
         session_->job_.reset();
         session_->browserPid_ = 0;
-        if (session_->waitingForProfile_ && GetTickCount() - session_->profileWaitStart_ >= kLaunchTimeout)
+        const bool timedOut = session_->waitingForProfile_ &&
+            GetTickCount() - session_->profileWaitStart_ >= kLaunchTimeout;
+        // A tab outside Protected Mode owns this profile. Windows denies its
+        // browser to a Low tab, and that browser must not host Low content. An
+        // AppContainer has its own object names and only sees a missing owner.
+        const Wide separate = ProtectedProfileParent();
+        if (restrictedProfile && !inPrivate && !session_->separateProfile_ &&
+            (session_->lease_.Denied() || timedOut) && !separate.empty() &&
+            _wcsicmp(profile.c_str(), (separate + L"\\User Data").c_str()))
+        {
+            Trace(L"Jade profile owner is outside Protected Mode, using the protected profile",
+                session_->lease_.Denied() ? ERROR_ACCESS_DENIED : ERROR_TIMEOUT, profile);
+            session_->separateProfile_ = true;
+            session_->profileWaitStart_ = GetTickCount();
+            return Start(error);
+        }
+        if (timedOut)
         {
             error = L"The active Jade browser could not accept this tab.";
             return false;
@@ -4452,7 +5538,14 @@ bool FrameControl::Start(Wide& error)
         Trace(L"Vega joined profile owner", browserPid_, profile);
         return true;
     }
-    Trace(L"Vega locked persistent profile", 0, profile);
+    {
+        // Every start of a Vega, private or not, removes what a crashed or killed
+        // InPrivate session has left. Running sessions hold their own lock.
+        const Wide present = inPrivate ? profile.substr(profile.find_last_of(L'\\') + 1) : Wide();
+        SweepJadePrivateProfiles(ProtectedProfileParent(), present);
+        if (!restrictedProfile) SweepJadePrivateProfiles(ProfileParent(), present);
+    }
+    Trace(inPrivate ? L"Vega uses a temporary InPrivate profile" : L"Vega locked persistent profile", 0, profile);
     Trace(L"Vega pipe created");
     session_->job_.reset(CreateJobObjectW(NULL, jobName.c_str()));
     if (!session_->job_.valid() || GetLastError() == ERROR_ALREADY_EXISTS)
@@ -4485,8 +5578,38 @@ bool FrameControl::Start(Wide& error)
         }
     }
 
-    const Wide gpu = GpuArguments(directory);
-    const Wide chromeLog = DiagnosticFile((L"Jade-vega-" + nonce + L".log").c_str());
+    bool safeMode = false, unclean = false;
+    if (vega)
+    {
+        session_->startupState_ = ProfileIoPath(profile + L"\\startup.state", restrictedProfile);
+        session_->startupStateRestricted_ = restrictedProfile;
+        if (HasUncleanVegaStart(session_->startupState_, restrictedProfile))
+        {
+            // The modal prompt can pump IE teardown and document handoff messages.
+            CComPtr<IModernIEFrame> keepView(this);
+            CComPtr<TabSession> pending(session_);
+            safeMode = PromptJadeSafeMode(m_hWnd);
+            if (!OwnsSession() || session_ != pending.p || session_->closing_) return false;
+            unclean = true;
+            if (!safeMode)
+            {
+                session_->startupPending_ = true;
+                session_->ClearVegaStart();
+            }
+        }
+    }
+    const Wide gpu = safeMode ? L" --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" :
+        GpuArguments(directory, unclean);
+    if (safeMode)
+    {
+        Trace(L"Jade Safe Mode active: requesting software rendering");
+        CComCritSecLock<CComAutoCriticalSection> lock(gpuLock);
+        gpuState = JadeGpuState();
+        gpuState.source = JadeGpuState::SafeMode;
+    }
+    // The log of an InPrivate session lives and goes with its profile.
+    const Wide chromeLog = inPrivate ? profile + L"\\vega.log" :
+        DiagnosticFile((L"Jade-vega-" + nonce + L".log").c_str());
     const bool directWrite = HasDirectWrite(exe, shellDirectory);
     if (!directWrite)
         Trace(L"Vega launch uses --disable-direct-write (dwrite.dll unavailable)");
@@ -4503,21 +5626,37 @@ bool FrameControl::Start(Wide& error)
         swprintf_s(heapArg, L" --js-flags=--max-old-space-size=%u", heap);
         heapLimit = heapArg;
         if (memory.ullTotalPhys <= (2560ull << 20))
-            heapLimit += L" --in-process-gpu --renderer-process-limit=2";
+        {
+            // A driver fault in the browser process ends the session. Only
+            // D3D11 drivers are trusted there, which XP and Vista never use.
+            // Chromium can restart or replace a separate GPU process.
+            if (!safeMode && gpu.find(L"--use-angle=d3d11") != Wide::npos)
+                heapLimit += L" --in-process-gpu";
+            heapLimit += L" --renderer-process-limit=2";
+        }
     }
     if (LOBYTE(LOWORD(GetVersion())) < 6)
         heapLimit += L" --disable-accelerated-video-decode --disable-accelerated-video-encode"
                      L" --disable-features=MediaFoundationClearPlayback,MediaFoundationVideoCapture";
+    if (inPrivate)
+    {
+        heapLimit += L" --jade-private --disable-gpu-shader-disk-cache";
+        // Cat's lists are public. An InPrivate session reads them and stores nothing.
+        const Wide lists = JadePrimaryProfile();
+        if (!lists.empty()) heapLimit += L" --jade-rules-dir=" + Quote(lists);
+    }
     const Wide command = Quote(exe) + heapLimit + L" --user-data-dir=" + Quote(profile) +
         L" --parent-hwnd=" + parent +
         (chromeLog.empty() ? Wide() : L" --enable-logging --log-file=" + Quote(chromeLog)) +
         (vega ? L" --jade-pipe=" : L" --modernie-pipe=") + Quote(pipe) + L" --lang=" + Quote(UserUiCulture()) +
-        L" --process-per-site" +
+        // Without an invariant TSC (Core 2, Atom N270), Chromium otherwise picks
+        // QPC or the cheaper tick count at random for each launch.
+        L" --process-per-site --force-high-res-timeticks=disabled" +
         gpu +
         (directWrite ? L"" : L" --disable-direct-write") + L" " + Quote(target_);
     Trace(L"Vega executable located", 0, exe);
     const DWORD launchFlags = CREATE_SUSPENDED | CREATE_NO_WINDOW;
-    const Wide standardLog = chromeLog.empty() ? Wide() : chromeLog + L".stdio";
+    const Wide standardLog = chromeLog.empty() || inPrivate ? Wide() : chromeLog + L".stdio";
     if (session_->ie8_)
         Trace(L"IE8 Vega launch uses widget-only discovery");
     bool breakFirst = false;
@@ -4578,6 +5717,7 @@ bool FrameControl::Start(Wide& error)
             Trace(L"Vega profile publication failed", GetLastError());
             break;
         }
+        session_->MarkVegaStart(pi.dwProcessId);
         if (ResumeThread(thread.get()) != static_cast<DWORD>(-1))
         {
             browserPid_ = pi.dwProcessId;
@@ -4598,7 +5738,7 @@ bool FrameControl::Embed(HWND window)
 {
     if (!OwnsSession()) return false;
     const bool ie8 = session_->ie8_;
-    if (IsConsoleWindow(window) || (ie8 && !IsVegaWidget(window))) return false;
+    if (!IsVegaWidget(window)) return false;
     const LONG_PTR oldStyle = ::GetWindowLongPtrW(window, GWL_STYLE);
     const LONG_PTR oldExStyle = ::GetWindowLongPtrW(window, GWL_EXSTYLE);
     const LONG_PTR embedded =
@@ -4648,7 +5788,7 @@ bool FrameControl::Embed(HWND window)
     CheckFirstAttachFocus();
     PostMessage(WM_APP + 37, kAutomaticBrowserInput);
     Resize();
-    if (owner_ && urlCommitted_) owner_->PublishUrl(ticket_, currentUrl_);
+    if (owner_ && urlCommitted_ && !docObjectMode_) owner_->PublishUrl(ticket_, currentUrl_);
     return true;
 }
 
@@ -4660,6 +5800,13 @@ void FrameControl::Stop()
     pipeConnected_ = false;
     ResetChildInput();
     child_ = NULL;
+    if (OwnsSession())
+    {
+        session_->loading_ = false;
+        session_->hoverUrl_.clear();
+        ShowLoading(docInPlaceSite_, m_spClientSite, tabBrowser_, *session_, false);
+    }
+    if (OwnsSession()) ShowStatusText(docFrame_, owner_, ticket_, *session_);
     if (OwnsSession())
         session_->TerminateShell();
 }
@@ -4689,7 +5836,9 @@ void FrameControl::Resize()
     RECT client;
     if (!child_ || !GetClientRect(&client)) return;
     int top = 0;
-    if (OwnsSession() && session_->mediaBar_.m_hWnd)
+    // A bar that closes from its own button keeps m_hWnd until that message
+    // unwinds. Its token is already empty, so no row stays reserved for it.
+    if (OwnsSession() && session_->mediaBar_.IsOpen())
     {
         session_->mediaBar_.Layout(client.right);
         top = session_->mediaBar_.height;
@@ -4711,24 +5860,9 @@ bool FrameControl::ActiveBrowserWindow(HWND window) const
 void FrameControl::RefreshBrowserChrome()
 {
     lastChromeRefresh_ = GetTickCount();
+    // IE can write its own text while a link is hovered or a page is loading.
+    if (OwnsSession() && viewShown_) ShowStatusText(docFrame_, owner_, ticket_, *session_, true);
     if (pageTitle_.empty()) return;
-    if (tabBrowser_)
-    {
-        SHANDLE_PTR handle = 0;
-        if (SUCCEEDED(tabBrowser_->get_HWND(&handle)) && handle)
-        {
-            // In DocObject mode, update IE's tab/window title via IOleInPlaceFrame or IWebBrowser2
-            CComQIPtr<IOleInPlaceFrame> frame;
-            if (docInPlaceSite_)
-            {
-                RECT pos = {0}, clip = {0};
-                OLEINPLACEFRAMEINFO info = {sizeof(info)};
-                CComPtr<IOleInPlaceUIWindow> docWin;
-                docInPlaceSite_->GetWindowContext(&frame, &docWin, &pos, &clip, &info);
-                if (frame) frame->SetStatusText(CComBSTR(currentUrl_.c_str()));
-            }
-        }
-    }
     if (m_spClientSite)
     {
         CComPtr<IOleContainer> container;
@@ -5299,8 +6433,80 @@ LRESULT FrameControl::OnTimer(UINT, WPARAM id, LPARAM, BOOL&)
         const Wide next = session_->updates_.front().url;
         SyncAddressBar(next);
         if (!OwnsSession()) return 0;
+        // A pop-up may never report a visit, which is what removes the
+        // internal address of other pages from IE's history.
+        Wide popup;
+        StripFrameScheme(bindUrl_, &popup);
+        if (!popup.empty() && session_->updates_.empty()) RemoveJadeBindHistory(bindUrl_);
     }
     if (id == kAddressUpdate) return 0;
+    if (OwnsSession() && session_->notification_)
+    {
+        TextNotification* const notification = session_->notification_;
+        const LONG state = InterlockedCompareExchange(&notification->state, 0, 0);
+        if (state != TextNotification::Shown)
+        {
+            session_->notification_ = NULL;
+            // A click may let the page bring its window to the front.
+            if (state == TextNotification::Clicked) ::AllowSetForegroundWindow(session_->browserPid_);
+            SendCommand("NOTIFY_REPLY|" + notification->token +
+                (state == TextNotification::Clicked ? "|CLICK" : "|END"));
+            notification->Close();
+            if (!OwnsSession()) return 0;
+        }
+    }
+    if (OwnsSession() && session_->certificate_ &&
+        InterlockedCompareExchange(&session_->certificate_->done, 0, 0))
+    {
+        CertificateProbe* const probe = session_->certificate_;
+        session_->certificate_ = NULL;
+        // Vista cannot reach sites that need TLS 1.2 with its own TLS.
+        Trace(probe->error ? L"Jade Windows certificate unavailable, using Vega's" :
+              L"Jade Windows certificate found", probe->error, probe->host);
+        probe->Release();
+        // After a failure, the lock already rests on Vega's certificate.
+        if (docObjectMode_ && viewShown_ && docUiActive_ && session_->securityLock_ > 0 &&
+            HasWindowsCertificate(session_->currentUrl_))
+            ShowSecurityLock(docInPlaceSite_, m_spClientSite, tabBrowser_, session_, true);
+        if (!OwnsSession()) return 0;
+    }
+    if (OwnsSession())
+    {
+        const LONG request = InterlockedCompareExchange(&reportRequest, 0, 0);
+        if (request != session_->reportSeen_)
+        {
+            session_->reportSeen_ = request;
+            JadeTabState state;
+            state.thread = GetCurrentThreadId();
+            state.seen = GetTickCount();
+            state.engine = session_->browserPid_;
+            state.addon = owner_ != NULL;
+            state.document = docObjectMode_;
+            state.shown = viewShown_;
+            state.pipe = session_->pipeConnected_;
+            state.joined = session_->lease_.Joined();
+            state.locked = session_->profileLock_.valid();
+            state.profile = session_->profile_;
+            state.error = session_->lastError_;
+            state.commits = session_->commits_;
+            bool ask = false;
+            {
+                CComCritSecLock<CComAutoCriticalSection> lock(reportLock);
+                bool known = false;
+                for (JadeTabState& tab : report.tabs)
+                    if (tab.thread == state.thread && tab.engine == state.engine) { tab = state; known = true; }
+                if (!known) report.tabs.push_back(state);
+                // Tabs that share a Vega ask it once.
+                LONG& asked = reportAsked[state.engine];
+                ask = state.pipe && asked != request;
+                if (ask) asked = request;
+            }
+            const LONG wanted = InterlockedCompareExchange(&reportWanted, 0, 0);
+            if (ask && (wanted & kAskDiagnostics)) SendCommand("DIAGNOSTICS");
+            if (ask && (wanted & kAskProcesses)) SendCommand("PROCESSES");
+            if (!OwnsSession()) return 0;
+        }
+    }
     if (OwnsSession() && session_->pipeConnected_ && GetTickCount() - session_->lastSettingsPoll_ >= 1500)
     {
         session_->lastSettingsPoll_ = GetTickCount();
@@ -5313,6 +6519,12 @@ LRESULT FrameControl::OnTimer(UINT, WPARAM id, LPARAM, BOOL&)
             {
                 session_->updateRequest_ = request;
                 SendCommand("CAT_UPDATE");
+            }
+            const Wide permissions = JadeSetting(L"PermissionsRevision", L"");
+            if (permissions != session_->permissionsRevision_)
+            {
+                session_->permissionsRevision_ = permissions;
+                SendCommand("PERMISSIONS_RELOAD");
             }
             SendCommand("CAT_RELOAD");
             SendCommand("JADE_THEME");
@@ -5394,14 +6606,21 @@ LRESULT FrameControl::OnTimer(UINT, WPARAM id, LPARAM, BOOL&)
         {
             Trace(L"Vega embedded window closed");
         }
+        const bool windowOnly = processWait == WAIT_TIMEOUT;
         Stop();
         Display(L"Vega exited or its embedded window closed.");
+        Wide popup;
+        StripFrameScheme(bindUrl_, &popup);
+        const CComPtr<IWebBrowser2> browser(tabBrowser_);
+        // A pop-up page can close before it is able to ask IE for it.
+        if (windowOnly && !popup.empty() && browser)
+            Trace(L"Jade closed the empty pop-up window", browser->Quit());
         return 0;
     }
     if (!child_)
     {
         const bool ie8 = session_->ie8_;
-        WindowSearch search = {browserPid_, NULL, 0, ie8};
+        WindowSearch search = {browserPid_, NULL, 0};
         ::EnumChildWindows(m_hWnd, FindContentShell, reinterpret_cast<LPARAM>(&search));
         if (!search.window && session_->m_hWnd)
             ::EnumChildWindows(session_->m_hWnd, FindContentShell, reinterpret_cast<LPARAM>(&search));
@@ -5418,6 +6637,14 @@ LRESULT FrameControl::OnTimer(UINT, WPARAM id, LPARAM, BOOL&)
     }
     PollBridge();
     if (!OwnsSession()) return 0;
+    if (viewShown_ && session_->loading_ && !session_->loadingShown_)
+    {
+        // A cold start, or a view that joined a page which is still loading.
+        ShowLoading(docInPlaceSite_, m_spClientSite, tabBrowser_, *session_, true);
+        if (!OwnsSession()) return 0;
+        ShowStatusText(docFrame_, owner_, ticket_, *session_);
+        if (!OwnsSession()) return 0;
+    }
     if (viewShown_ && docUiActive_ && OwnsSession()) session_->ReplayIcon(m_hWnd, tabBrowser_, m_spClientSite);
     if (!OwnsSession()) return 0;
     if (child_ && GetTickCount() - lastChromeRefresh_ >= 1000)
@@ -5515,6 +6742,12 @@ LRESULT FrameControl::OnAppCommand(UINT, WPARAM, LPARAM command, BOOL& handled)
 
 STDMETHODIMP FrameControl::QueryStatus(const GUID* group, ULONG count, OLECMD commands[], OLECMDTEXT*)
 {
+    if (group && InlineIsEqualGUID(*group, CGID_Explorer) && count == 1 && commands &&
+        commands[0].cmdID == kPageZone)
+    {
+        commands[0].cmdf = OLECMDF_SUPPORTED | OLECMDF_ENABLED;
+        return S_OK;
+    }
     if (!IsBrowserCommandGroup(group)) return OLECMDERR_E_UNKNOWNGROUP;
     if (count && !commands) return E_POINTER;
     for (ULONG i = 0; i < count; ++i)
@@ -5557,6 +6790,23 @@ STDMETHODIMP FrameControl::Exec(const GUID* group, DWORD command, DWORD, VARIANT
         {
             output->vt = VT_I4;
             output->lVal = command == kZoomRange ? MAKELONG(10, 1000) : session_->zoom_;
+        }
+        return S_OK;
+    }
+    if (group && InlineIsEqualGUID(*group, CGID_Explorer) && command == kPageZone)
+    {
+        const Wide url = OwnsSession() ? session_->currentUrl_ : currentUrl_;
+        const DWORD zone = PageZone(url);
+        if (OwnsSession()) ++session_->zoneQueries_;
+        if (output)
+        {
+            output->vt = VT_UI4;
+            output->ulVal = zone;
+        }
+        if (OwnsSession() && session_->zoneUrl_ != url)
+        {
+            session_->zoneUrl_ = url;
+            Trace(L"Jade reported security zone to IE", zone);
         }
         return S_OK;
     }
@@ -6339,14 +7589,29 @@ void FrameControl::PollBridge()
         session_->pipeConnected_ = true;
         pipeConnected_ = true;
         Trace(L"Vega connected to pipe");
+        if (JadeInPrivate()) SendCommand("PRIVATE_TAB");
         SendCommand("REPORT_WINDOW");
-        if (session_->lease_.Joined()) SendCommand("JOIN_NAV|" + EncodeUtf8(target_));
+        if (session_->lease_.Joined())
+        {
+            Wide popup;
+            StripFrameScheme(bindUrl_, &popup);
+            SendCommand(popup.empty() ? "JOIN_NAV|" + EncodeUtf8(target_) : "JOIN_POPUP");
+            // Vega reports the page's own address and title once it has them.
+            if (!popup.empty())
+            {
+                session_->updates_.push_back({target_, false});
+                CComQIPtr<IOleCommandTarget> commands(docInPlaceSite_);
+                CComVariant title(target_.c_str());
+                if (commands) commands->Exec(NULL, OLECMDID_SETTITLE, OLECMDEXECOPT_DONTPROMPTUSER, &title, NULL);
+                if (session_ != polled || !OwnsSession()) return;
+            }
+        }
         if (JadeOS().modern() && session_->zoom_ != 100)
             SendCommand("ZOOM|" + std::to_string(session_->zoom_));
         if (docObjectMode_) SendCommand(viewShown_ ? "VIEW_SHOWN" : "VIEW_HIDDEN");
         if (owner_ && CanHostFlash()) SendCommand("FLASH_ENABLE");
         if (!session_->pipeConnected_) return;
-        if (owner_) owner_->PublishUrl(ticket_, currentUrl_);
+        if (owner_ && !docObjectMode_) owner_->PublishUrl(ticket_, currentUrl_);
         if (session_ != polled || !OwnsSession()) return;
     }
     session_->lease_.Dispatch(session_->outgoing_);
@@ -6386,12 +7651,104 @@ void FrameControl::PollBridge()
     }
 }
 
+void JadeAskEngines(LONG what)
+{
+    InterlockedExchange(&reportWanted, what);
+    InterlockedIncrement(&reportRequest);
+}
+
+void JadeCollectReport(JadeHostReport& copy)
+{
+    {
+        CComCritSecLock<CComAutoCriticalSection> lock(reportLock);
+        copy = report;
+    }
+    CComCritSecLock<CComAutoCriticalSection> lock(gpuLock);
+    copy.gpu = gpuState;
+}
+
+static BOOL CALLBACK FindTabBand(HWND window, LPARAM found)
+{
+    wchar_t name[32] = {};
+    if (!::IsWindowVisible(window) || !::GetClassNameW(window, name, _countof(name)) ||
+        _wcsicmp(name, L"TabBandClass")) return TRUE;
+    *reinterpret_cast<bool*>(found) = true;
+    return FALSE;
+}
+
+static std::vector<std::string> SplitFields(const std::string& message, size_t from)
+{
+    std::vector<std::string> fields;
+    for (;;)
+    {
+        const size_t end = message.find('|', from);
+        fields.push_back(message.substr(from, end - from));
+        if (end == std::string::npos) return fields;
+        from = end + 1;
+    }
+}
+
+static bool DecodeBase64Text(const std::string& encoded, Wide& text)
+{
+    text.clear();
+    if (encoded.empty()) return true;
+    int size = Base64DecodeGetRequiredLength(static_cast<int>(encoded.size()));
+    std::string bytes(size, '\0');
+    if (!Base64Decode(encoded.c_str(), static_cast<int>(encoded.size()),
+            reinterpret_cast<BYTE*>(&bytes[0]), &size)) return false;
+    bytes.resize(size);
+    if (bytes.empty()) return true;
+    // DecodeUtf8 is for addresses and refuses line breaks.
+    const int length = MultiByteToWideChar(CP_UTF8, 0, bytes.data(), size, NULL, 0);
+    if (length <= 0) return false;
+    text.resize(length);
+    return MultiByteToWideChar(CP_UTF8, 0, bytes.data(), size, &text[0], length) == length;
+}
+
 void FrameControl::HandleBridge(const std::string& message)
 {
     const size_t split = message.find('|');
     if (split == std::string::npos || !session_) return;
     const std::string event = message.substr(0, split);
     Wide value;
+    if (event == "DIAGNOSTICS" || event == "PROCESSES")
+    {
+        CComCritSecLock<CComAutoCriticalSection> lock(reportLock);
+        JadeEngineReport& engine = report.engines[session_->browserPid_];
+        const bool processes = event == "PROCESSES";
+        (processes ? engine.processes : engine.diagnostics) = message;
+        (processes ? engine.processesTick : engine.diagnosticsTick) = GetTickCount();
+        return;
+    }
+    if (event == "GPU_FAILED")
+    {
+        // BACKEND|INIT or BACKEND|CRASH
+        const std::vector<std::string> fields = SplitFields(message, split + 1);
+        const DWORD level = fields[0] == "d3d11" ? 11 : fields[0] == "gl" ? 21 : fields[0] == "d3d9" ? 9 : 0;
+        if (level && fields.size() == 2) NoteGpuFailure(level, fields[1] == "CRASH");
+        return;
+    }
+    if (event == "EXTERNAL")
+    {
+        // BASE64 ADDRESS|SITE
+        const std::vector<std::string> fields = SplitFields(message, split + 1);
+        std::unique_ptr<TabSession::ExternalRequest> request(new TabSession::ExternalRequest);
+        if (!OwnsSession() || fields.size() != 2 || !DecodeBase64Text(fields[0], request->url) ||
+            !DecodeUtf8(fields[1], request->site) || !m_hWnd || !viewShown_ || session_->external_) return;
+        if (!request->site.empty() && !IsWebUrl(request->site)) return;
+        if (session_->fullscreen_)
+        {
+            SendCommand("EXIT_FULLSCREEN");
+            session_->SetVideoFullscreen(false);
+            if (!OwnsSession()) return;
+        }
+        request->view = m_hWnd;
+        request->browser = tabBrowser_;
+        request->frame = docFrame_;
+        session_->external_ = std::move(request);
+        if (!session_->PostMessage(TabSession::kExternalLink)) session_->external_.reset();
+        return;
+    }
     if (event == "DOWNLOAD")
     {
         if (!owner_ || !OwnsSession()) return;
@@ -6422,14 +7779,11 @@ void FrameControl::HandleBridge(const std::string& message)
         {
             if (message.size() - sep - 1 > 4096 ||
                 !DecodeUtf8(message.substr(sep + 1), value) || !IsWebUrl(value)) return;
-            if (IeHostMajorVersion() == 11)
-            {
 #if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
-                session_->faviconUrl_ = value;
-                session_->faviconUrlEntry_ = static_cast<int>(id);
+            session_->faviconUrl_ = value;
+            session_->faviconUrlEntry_ = static_cast<int>(id);
+            if (IeHostMajorVersion() == 11 || session_->unsupportedFaviconCommands_) return;
 #endif
-                return;
-            }
             CComQIPtr<IOleCommandTarget> site(docInPlaceSite_);
             CComQIPtr<IOleCommandTarget> client(m_spClientSite.p);
             CComVariant iconUrl(value.c_str());
@@ -6438,6 +7792,10 @@ void FrameControl::HandleBridge(const std::string& message)
             if (result != S_OK && client && client.p != site.p && OwnsSession() &&
                 static_cast<int>(id) == session_->lastCommitEntry_)
                 client->Exec(NULL, 79, OLECMDEXECOPT_DONTPROMPTUSER, &iconUrl, NULL);
+#if !defined(BUILD_LEGACY_X64) && !defined(BUILD_LEGACY_IE6)
+            // Ask an older site once per tab instead of on every page.
+            if (result != S_OK && OwnsSession()) session_->unsupportedFaviconCommands_ = 1;
+#endif
             return;
         }
         const std::string pixels = message.substr(sep + 1);
@@ -6456,18 +7814,36 @@ void FrameControl::HandleBridge(const std::string& message)
         tab->Release();
         return;
     }
-    if ((message == "LOADING|1" || message == "LOADING|0") && OwnsSession())
+    if (((event == "LOADING" && (message == "LOADING|1" || message == "LOADING|0")) ||
+         event == "PROGRESS" || event == "LOADSTATE" || event == "HOVER") && OwnsSession())
     {
-        CComQIPtr<IOleCommandTarget> commands(docInPlaceSite_);
-        if (!commands) commands = m_spClientSite.p;
-        if (!commands) commands = tabBrowser_.p;
-        if (commands)
+        CComPtr<IModernIEFrame> keepAlive(this);
+        const std::string payload = message.substr(split + 1);
+        if (event == "HOVER")
         {
-            CComVariant busy(static_cast<LONG>(message.back() == '1'));
-            const HRESULT hr = commands->Exec(NULL, OLECMDID_SETDOWNLOADSTATE,
-                OLECMDEXECOPT_DONTPROMPTUSER, &busy, NULL);
-            if (FAILED(hr)) Trace(L"Jade IE loading state", hr);
+            session_->hoverUrl_.clear();
+            if (!payload.empty() && DecodeUtf8(payload, value)) session_->hoverUrl_ = value;
         }
+        else if (event == "LOADSTATE")
+        {
+            session_->loadText_ = JadeChromiumLabel(payload == "CONNECT" ? "LoadConnect" : "LoadPage");
+        }
+        else
+        {
+            if (event == "PROGRESS") session_->progress_ = (std::min)(atoi(payload.c_str()), 100);
+            else
+            {
+                session_->loading_ = payload == "1";
+                session_->progress_ = 0;
+            }
+            ShowLoading(docInPlaceSite_, m_spClientSite, tabBrowser_, *session_, session_->loading_);
+        }
+        if (OwnsSession() && viewShown_) ShowStatusText(docFrame_, owner_, ticket_, *session_);
+        return;
+    }
+    if (event == "CERTIFICATE" && OwnsSession())
+    {
+        ReceiveCertificate(message, *session_);
         return;
     }
     if (message == "SHOW_FIND|1" && OwnsSession())
@@ -6479,6 +7855,21 @@ void FrameControl::HandleBridge(const std::string& message)
     {
         if (message.size() == split + 1 || DecodeUtf8(message.substr(split + 1), value))
             session_->findBar_.Result(value);
+        return;
+    }
+    if (event == "SECURITY" && OwnsSession())
+    {
+        const size_t sep = message.find('|', split + 1);
+        if (sep == std::string::npos || sep + 2 != message.size() ||
+            message[sep + 1] < '0' || message[sep + 1] > '2') return;
+        char* end = NULL;
+        const unsigned long id = strtoul(message.c_str() + split + 1, &end, 10);
+        if (end != message.c_str() + sep || !id || id > INT_MAX ||
+            static_cast<int>(id) != session_->lastCommitEntry_) return;
+        session_->securityLock_ = message[sep + 1] - '0';
+        CComPtr<IModernIEFrame> keepAlive(this);
+        if (docObjectMode_ && viewShown_)
+            ShowSecurityLock(docInPlaceSite_, m_spClientSite, tabBrowser_, session_);
         return;
     }
     if (event == "MEDIA_END" && OwnsSession())
@@ -6501,12 +7892,23 @@ void FrameControl::HandleBridge(const std::string& message)
             (kind != "Mic" && kind != "Camera" && kind != "Both" && kind != "Window" &&
              kind != "Screen" && kind != "Location" && kind != "LocationApprox" &&
              kind != "Notifications" && kind != "Clipboard" && kind != "Midi" &&
-             kind != "MidiSysEx" && kind != "IdleDetection" && kind != "WindowManagement"))
+             kind != "MidiSysEx" && kind != "IdleDetection" && kind != "WindowManagement" &&
+             kind != "Password" && kind != "Repost" && kind != "Popup"))
             return;
+        const auto keepPage = [this]
+        {
+            // The reload was not sent, so later titles are ordinary visits again.
+            session_->phase_ = TabSession::TravelPhase::Initial;
+            session_->reloadQuiet_ = false;
+        };
+        // Never offer to save a password in InPrivate or over another prompt.
+        const bool declined = kind == "Password" &&
+            (session_->mediaBar_.m_hWnd || JadeInPrivate());
         const bool active = event == "MEDIA_LIVE";
-        if (!DecodeUtf8(message.substr(second + 1), value) || !IsWebUrl(value) ||
+        if (declined || !DecodeUtf8(message.substr(second + 1), value) || !IsWebUrl(value) ||
             value.size() > 320 || !child_ || (docObjectMode_ && !viewShown_))
         {
+            if (kind == "Repost") keepPage();
             SendCommand("MEDIA_REPLY|" + token + "|DISMISS");
             return;
         }
@@ -6515,12 +7917,22 @@ void FrameControl::HandleBridge(const std::string& message)
             SendCommand("EXIT_FULLSCREEN");
             session_->SetVideoFullscreen(false);
         }
-        const auto reply = [this](JadeMediaBar& bar)
+        const auto reply = [this, kind, keepPage](JadeMediaBar& bar)
         {
             CComPtr<IModernIEFrame> keepAlive(this);
             if (!OwnsSession() || &session_->mediaBar_ != &bar ||
                 ::GetParent(bar.m_hWnd) != m_hWnd) return;
             const std::string answer = "MEDIA_REPLY|" + bar.token + "|" + bar.response;
+            {
+                CComCritSecLock<CComAutoCriticalSection> lock(reportLock);
+                SYSTEMTIME now;
+                GetLocalTime(&now);
+                wchar_t clock[16];
+                swprintf_s(clock, _countof(clock), L", %02u:%02u:%02u", now.wHour, now.wMinute, now.wSecond);
+                report.media = Wide(kind.begin(), kind.end()) + L" " +
+                    Wide(bar.response.begin(), bar.response.begin() + (std::min)(bar.response.size(), bar.response.find(':'))) + clock;
+            }
+            if (kind == "Repost" && bar.response != "ALLOW") keepPage();
             const bool sent = SendCommand(answer);
             Trace(sent ? L"Jade media reply sent" : L"Jade media reply unavailable",
                   sent ? ERROR_SUCCESS : ERROR_NOT_CONNECTED);
@@ -6533,12 +7945,185 @@ void FrameControl::HandleBridge(const std::string& message)
         const bool opened = session_->mediaBar_.Open(m_hWnd, token, kind, value, active, reply);
         if (!opened)
         {
+            if (kind == "Repost") keepPage();
             session_->mediaBar_.Close();
             SendCommand("MEDIA_REPLY|" + token + "|DISMISS");
         }
         Resize();
         if (opened && !active && OwnsSession() && ::IsWindowVisible(session_->mediaBar_.m_hWnd))
             PlayInformationBarSound();
+        return;
+    }
+    if (event == "POPUP_OPEN" && OwnsSession() && owner_)
+    {
+        // TOKEN|PLACED|LEFT|TOP|WIDTH|HEIGHT, in screen pixels. The page waits
+        // in Vega until the new window joins with this token.
+        const std::vector<std::string> fields = SplitFields(message, split + 1);
+        const Wide token(fields[0].begin(), fields[0].end());
+        // This page controls the new window until another one has loaded there,
+        // so IE shows this site and not yet the address the page asked for.
+        size_t host = session_->currentUrl_.find(L"://");
+        if (fields.size() != 6 || !IsTicketId(token) || host == Wide::npos) return;
+        const Wide scheme = session_->currentUrl_.substr(0, host + 3);
+        Wide site = session_->currentUrl_.substr(host + 3);
+        site.erase((std::min)(site.find_first_of(L"/?#"), site.size()));
+        value = scheme + site.substr(site.rfind(L'@') + 1) + L"/";
+        // IE 7 and later show the address of a window without a location bar.
+        // Asking for one adds the travel buttons and the search box.
+        Wide features = L"resizable=1,location=0,toolbar=0,status=0,menubar=0,directories=0";
+        const auto add = [&features](const wchar_t* name, const std::string& number)
+        {
+            features += Wide(L",") + name + L"=" + std::to_wstring(atoi(number.c_str()));
+        };
+        if (atoi(fields[4].c_str()) > 0 && atoi(fields[5].c_str()) > 0)
+        {
+            add(L"width", fields[4]);
+            add(L"height", fields[5]);
+        }
+        if (fields[1] == "1")
+        {
+            add(L"left", fields[2]);
+            add(L"top", fields[3]);
+        }
+        owner_->OpenPopup(ticket_, features + L"\nmodernie:popup:" + token + L":" + value);
+        return;
+    }
+    if ((event == "POPUP_CLOSE" || event == "POPUP_MOVE" || event == "POPUP_SIZE") && OwnsSession() && tabBrowser_)
+    {
+        Wide popup;
+        StripFrameScheme(bindUrl_, &popup);
+        const CComPtr<IWebBrowser2> browser(tabBrowser_);
+        SHANDLE_PTR handle = 0;
+        if (popup.empty() || FAILED(browser->get_HWND(&handle)) || !handle) return;
+        if (event == "POPUP_CLOSE")
+        {
+            RemoveJadeBindHistory(bindUrl_);
+            Trace(L"Jade pop-up page closed its window", browser->Quit());
+            return;
+        }
+        // The user can make IE open pop-ups as tabs. Then the window is not
+        // the page's to move.
+        const std::vector<std::string> fields = SplitFields(message, split + 1);
+        bool tabs = false;
+        ::EnumChildWindows(reinterpret_cast<HWND>(handle), FindTabBand, reinterpret_cast<LPARAM>(&tabs));
+        if (tabs || fields.size() != 2) return;
+        const int x = atoi(fields[0].c_str()), y = atoi(fields[1].c_str());
+        if (event == "POPUP_MOVE")
+        {
+            browser->put_Left(x);
+            browser->put_Top(y);
+        }
+        else
+        {
+            browser->put_Width((std::max)(x, 250));
+            browser->put_Height((std::max)(y, 150));
+        }
+        return;
+    }
+    if (event == "NOTIFY_END" && OwnsSession())
+    {
+        if (session_->notification_ && session_->notification_->token == message.substr(split + 1))
+        {
+            session_->notification_->Close();
+            session_->notification_ = NULL;
+        }
+        return;
+    }
+    if (event == "NOTIFY" && OwnsSession())
+    {
+        // TOKEN|BASE64 TITLE|BASE64 TEXT|SITE
+        const std::vector<std::string> fields = SplitFields(message, split + 1);
+        Wide title, text, site;
+        if (fields.size() != 4 || fields[0].size() != 32 ||
+            fields[0].find_first_not_of("0123456789ABCDEFabcdef") != std::string::npos ||
+            !DecodeBase64Text(fields[1], title) || !DecodeBase64Text(fields[2], text) ||
+            !DecodeUtf8(fields[3], site) || title.empty() || text.empty()) return;
+        if (session_->notification_) session_->notification_->Close();
+        session_->notification_ = StartTextNotification(fields[0], title, text, site);
+        if (!session_->notification_) SendCommand("NOTIFY_REPLY|" + fields[0] + "|END");
+        return;
+    }
+    if (event == "DIALOG_END" && OwnsSession())
+    {
+        if (session_->scriptDialog_.Token() == message.substr(split + 1)) session_->scriptDialog_.Close();
+        return;
+    }
+    if (event == "DIALOG" && OwnsSession())
+    {
+        // TOKEN|KIND|OFFER STOP|ORIGIN|BASE64 TEXT|BASE64 INPUT
+        const std::vector<std::string> fields = SplitFields(message, split + 1);
+        if (fields.size() != 6 || fields[0].size() != 32 ||
+            fields[0].find_first_not_of("0123456789ABCDEFabcdef") != std::string::npos ||
+            (fields[1] != "ALERT" && fields[1] != "CONFIRM" && fields[1] != "PROMPT" && fields[1] != "LEAVE"))
+            return;
+        const std::string refused = "DIALOG_REPLY|" + fields[0] + "|0|0|";
+        const auto request = std::make_shared<JadeScriptDialog::Request>();
+        Wide text;
+        if (!DecodeBase64Text(fields[4], text) || !DecodeBase64Text(fields[5], request->initial) ||
+            !m_hWnd || !child_ || (docObjectMode_ && !viewShown_))
+        {
+            Trace(L"Jade script dialog refused", ERROR_INVALID_STATE, !m_hWnd || !child_ ? L"no page window" :
+                viewShown_ ? L"unreadable" : L"view hidden");
+            SendCommand(refused);
+            return;
+        }
+        for (wchar_t ch : text)
+        {
+            if (ch == L'\n') request->text += L'\r';
+            if (ch != L'\r') request->text += ch;
+        }
+        Wide origin;
+        DecodeUtf8(fields[3], origin);
+        request->caption = JadeChromiumLabel("Says");
+        const size_t site = request->caption.find(L"%ORIGIN%");
+        if (origin.empty() || site == Wide::npos) request->caption = origin.empty() ? L"Jade" : origin;
+        else request->caption.replace(site, 8, origin);
+        if (fields[1] == "LEAVE")
+        {
+            // Yes and No answer this question.
+            request->caption = origin.empty() ? L"Jade" : origin;
+            request->text = JadeChromiumLabel("LeaveTitle") + L"\r\n\r\n" + JadeChromiumLabel("LeaveText");
+        }
+        if (session_->fullscreen_)
+        {
+            SendCommand("EXIT_FULLSCREEN");
+            session_->SetVideoFullscreen(false);
+        }
+        request->token = fields[0];
+        request->kind = fields[1];
+        request->offerStop = fields[2] == "1";
+        request->view = m_hWnd;
+        request->frame = docFrame_;
+        // Detaching this view closes the dialog first and drops this reply.
+        request->reply = [this](const std::string& answer)
+        {
+            CComPtr<IModernIEFrame> keepAlive(this);
+            if (!OwnsSession()) return;
+            SendCommand(answer);
+            if (m_hWnd && viewShown_ && ::IsWindowEnabled(m_hWnd) &&
+                ::GetForegroundWindow() == ::GetAncestor(m_hWnd, GA_ROOT)) ::SetFocus(m_hWnd);
+        };
+        Trace(L"Jade script dialog", ERROR_SUCCESS, Wide(fields[1].begin(), fields[1].end()));
+        if (!session_->scriptDialog_.Open(request)) SendCommand(refused);
+        return;
+    }
+    if ((event == "LOGIN_KEY" || event == "LOGIN_HIDE") && OwnsSession())
+    {
+        JadeLoginList& list = session_->loginList_;
+        const size_t end = message.find('|', split + 1);
+        if (list.token.empty() || message.substr(split + 1, end - split - 1) != list.token) return;
+        if (event == "LOGIN_HIDE") list.Close();
+        else if (end != std::string::npos) list.Key(message.substr(end + 1));
+        return;
+    }
+    if (event == "LOGIN_LIST" && OwnsSession())
+    {
+        ShowLoginList(message.substr(split + 1), *session_, this, m_hWnd, child_,
+            !docObjectMode_ || viewShown_, [this](const std::string& answer)
+        {
+            CComPtr<IModernIEFrame> keepAlive(this);
+            if (OwnsSession()) SendCommand(answer);
+        });
         return;
     }
     if (event == "FULLSCREEN" && OwnsSession())
@@ -6591,7 +8176,11 @@ void FrameControl::HandleBridge(const std::string& message)
         Wide url, title;
         if (end != std::string::npos && DecodeUtf8(message.substr(split + 1, end - split - 1), url) &&
             DecodeUtf8(message.substr(end + 1), title))
+        {
+            const Wide bound = bindUrl_;
             RecordJadeVisit(url, title, event == "HISTORY_TITLE");
+            if (event == "HISTORY") RemoveJadeBindHistory(bound);
+        }
         if (!OwnsSession() || session_->phase_ == TabSession::TravelPhase::Reload ||
             session_->reloadQuiet_) return;
         if (event == "HISTORY_TITLE" && IsWebUrl(url))
@@ -6787,6 +8376,12 @@ void FrameControl::HandleBridge(const std::string& message)
             code.find_first_not_of("0123456789-_:abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") != std::string::npos ||
             !DecodeUtf8(message.substr(codeEnd + 1), value) || !IsWebUrl(value))
             return;
+        // The kind and number of the failure, without the address.
+        session_->lastError_ = Wide(category.begin(), category.end()) + L" " + Wide(code.begin(), code.end());
+        {
+            CComCritSecLock<CComAutoCriticalSection> lock(reportLock);
+            report.navigation = session_->lastError_;
+        }
         session_->fallbackPending_ = true;
         fallbackPending_ = true;
         ClearFlash();
@@ -6887,6 +8482,8 @@ void FrameControl::HandleBridge(const std::string& message)
         Wide url;
         if (!DecodeUtf8(payload.substr(cursor), url) || !IsFrameUrl(url)) return;
         if (sequence <= session_->lastCommitSequence_) return;
+        ++session_->commits_;
+        session_->lastError_.clear();
         const char kind = fields[4][0];
         const bool superseded = session_->pendingTravelSequence_ &&
             static_cast<int>(entryId) != session_->pendingTravelEntry_ &&
@@ -6904,6 +8501,7 @@ void FrameControl::HandleBridge(const std::string& message)
                 L" url=" + (path.find(L'@') == Wide::npos ? path.substr(0, 256) : Wide(L"[redacted]")));
         }
         if (superseded) return;
+        if (session_->pipeConnected_) session_->ClearVegaStart();
         session_->lastCommitSequence_ = static_cast<unsigned>(sequence);
         session_->lastCommitEntry_ = static_cast<int>(entryId);
         session_->vegaBack_ = fields[5] == "1";
@@ -6927,6 +8525,8 @@ void FrameControl::HandleBridge(const std::string& message)
             session_->reloadQuiet_ = true;
         }
         else session_->reloadQuiet_ = false;
+        // The hovered link belongs to the previous document.
+        if (kind != 'S') session_->hoverUrl_.clear();
         session_->incomingEntry_ = static_cast<int>(entryId);
         session_->incomingKind_ = kind;
         value = url;

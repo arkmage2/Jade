@@ -1,6 +1,70 @@
 """Restricted CA smoke test. Never runs install, registration, close or trust writes."""
 from paths import *
-import ctypes as C
+import ctypes as C, uuid, winreg
+
+def scope_upgrade(dll,db,get,set_prop):
+    """Replay provider detection against volatile test hives, never the real SearchScopes."""
+    from Registration import PROVIDERS, RETIRED_PROVIDERS, SCOPES, scope_id, scope_values
+    adv=C.WinDLL('advapi32')
+    adv.RegOverridePredefKey.argtypes=[C.c_void_p,C.c_void_p]
+    index={p[0]:(i,p) for i,p in enumerate(PROVIDERS,1)}
+    hives=[(winreg.HKEY_CURRENT_USER,'user'),(winreg.HKEY_LOCAL_MACHINE,'machine')]
+    def detect(entries):
+        """entries: (hive, view, provider row, scope key)."""
+        base='Software\\JadeSetupTest-'+uuid.uuid4().hex
+        created=[]
+        def create(parent,path,view=0):
+            # Volatile keys need every level created with the same option.
+            handle=C.c_void_p()
+            adv.RegCreateKeyExW.argtypes=[C.c_void_p,C.c_wchar_p,C.c_uint,C.c_wchar_p,C.c_uint,C.c_uint,C.c_void_p,C.POINTER(C.c_void_p),C.c_void_p]
+            assert adv.RegCreateKeyExW(parent,path,0,None,1,0x2001f|view,None,C.byref(handle),None)==0,path
+            return handle.value
+        try:
+            for hive in ('','\\user','\\machine'):
+                created.append((create(winreg.HKEY_CURRENT_USER,base+hive),base+hive))
+            for hive,view,row,key in entries:
+                path=base+'\\'+hive
+                for part in ('Software','Microsoft','Internet Explorer','SearchScopes',key):
+                    path+='\\'+part
+                    if path not in [p for _,p in created]:created.append((create(winreg.HKEY_CURRENT_USER,path),path))
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER,path,0,winreg.KEY_SET_VALUE) as k:
+                    for name,data in scope_values(index[row[0]][0],row).items():
+                        winreg.SetValueEx(k,name,0,winreg.REG_DWORD if isinstance(data,int) else winreg.REG_SZ,data)
+            for code,*_ in PROVIDERS:set_prop('Pick'+code,'')
+            handles={p.rsplit('\\',1)[-1]:h for h,p in created[1:3]}
+            try:
+                # Override the machine hive first. Opening test keys needs the real user hive.
+                assert adv.RegOverridePredefKey(winreg.HKEY_LOCAL_MACHINE,handles['machine'])==0
+                assert adv.RegOverridePredefKey(winreg.HKEY_CURRENT_USER,handles['user'])==0
+                status=dll.DetectProviders(db)
+            finally:
+                for root,_ in hives:adv.RegOverridePredefKey(root,None)
+            assert status==0
+            return {code:tuple(get(p+code) for p in ('Identical','External','Pick')) for code,*_ in PROVIDERS}
+        finally:
+            adv.RegCloseKey.argtypes=[C.c_void_p]
+            for handle,path in reversed(created):
+                adv.RegCloseKey(handle)
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER,path)
+    none=('','','')
+    new,old=index['YANDEX'][1],RETIRED_PROVIDERS[0]
+    own=scope_id('YANDEX')
+    foreign='{00000000-0000-0000-0000-00000000ABCD}'
+    edited=(*old[:2],old[2]+'&custom=1',*old[3:])
+    assert old[0]=='YANDEX'
+    cases=[('clean',[],none),
+           ('retired in user hive',[('user',0,old,own)],('','','1')),
+           ('retired in machine hive',[('machine',0,old,own)],('','','1')),
+           ('retired machine, current user',[('user',0,new,own),('machine',0,old,own)],('','','1')),
+           ('current in both',[('user',0,new,own),('machine',0,new,own)],('1','','1')),
+           ('current from another product',[('user',0,new,foreign)],('1','1','1')),
+           ('edited by the user',[('user',0,edited,own)],none),
+           ('retired definition in a foreign scope',[('user',0,old,foreign)],none)]
+    for title,entries,expected in cases:
+        result=detect(entries)
+        assert result['YANDEX']==expected,(title,result['YANDEX'])
+        assert all(v==none for k,v in result.items() if k!='YANDEX'),(title,result)
+    print(f'{len(cases)} Yandex upgrade cases passed in volatile test hives.')
 
 def test():
     assert C.sizeof(C.c_void_p)==8 and __debug__
@@ -25,6 +89,7 @@ def test():
             assert same in ('','1') and (not same or get('Pick'+code)=='1')
             assert not get('External'+code) or same
         print('Read-only native SearchScopes detection passed.')
+        scope_upgrade(dll,db,get,set_prop)
         original=get('OriginalDatabase')
         saved=get('SOURCELIST')
         assert dll.StageSource(db)==0 and get('SOURCELIST')==saved

@@ -18,7 +18,7 @@ def imports():
             with pefile.PE(str(path),fast_load=True) as pe:
                 assert pe.FILE_HEADER.Machine==(0x8664 if cpu=='x64' and not proxy else 0x14c)
                 checks.append(str(path)+' '+sha(path))
-        proc=subprocess.run([sys.executable,str(BASE.parent/'tools/audit-pe-imports.py'),';'.join(map(str,dirs)),str(WORK/cpu/'JadeInstallerCA.dll')],text=True,capture_output=True)
+        proc=subprocess.run([sys.executable,str(logs/'audit-pe-imports.py'),';'.join(map(str,dirs)),str(WORK/cpu/'JadeInstallerCA.dll')],text=True,capture_output=True)
         checks.append(name+' '+cpu+' '+('PARTIAL, x86 reference plus native Jade unwind imports' if proxy else 'local export reference'))
         checks.append(proc.stdout.strip())
         if proxy:
@@ -92,7 +92,8 @@ def check_acl_conditions(path,conditions,bits):
         m.MsiSetInternalUI(old,None)
 
 def verify_options(path,d,props,comps,hosts,agreement):
-    from Registration import PROVIDERS, SCOPES, BROKER, CL, scope_values, scope_id, local_com_acl
+    from Registration import (PROVIDERS, RETIRED_PROVIDERS, SCOPES, BROKER, BROKER_POLICY,
+        BROKER_ACL_CONDITIONS, BROKER_POLICY_CONDITION, IE, POLICY, CL, scope_values, scope_id, local_com_acl)
     dialog='SearchProvidersDlg'
     events=list(rows(d,'ControlEvent'))
     # Restrict the query before fetching text. The license RTF is too large
@@ -141,12 +142,34 @@ def verify_options(path,d,props,comps,hosts,agreement):
         cls=CL+'\\CLSID\\'+BROKER
         app=CL+'\\AppID\\'+BROKER
         values={(r[2],r[3]):r[4] for r in data if r[1]=='2'}
-        assert values[cls,'AppID']==BROKER
-        assert values[cls+r'\LocalServer32','']=='"[Jade'+hosts[-1]+']ModernIEFrameBridge.exe"'
+        expected={(cls,'AppID'):BROKER,
+                  (cls+r'\LocalServer32',''):'"[Jade'+hosts[-1]+']ModernIEFrameBridge.exe"'}
+        if bit==hosts[-1]: expected[app,'RunAs']='Interactive User'
+        assert values==expected
+        def gated(cid,condition):
+            # Transitive, so a repair after an operating system upgrade re-evaluates it.
+            assert int(comps[cid+bit][3])&64,cid
+            cond,data=check_component(cid+bit,bit)
+            assert cond==condition and all(r[1]=='2' for r in data),cid
+            return {(r[2],r[3]):r[4] for r in data}
         if bit==hosts[-1]:
-            assert values[app,'RunAs']=='Interactive User'
-            for name,mask in [('AccessPermission','0x3'),('LaunchPermission','0xb')]:
-                assert values[app,name].upper()=='#X'+local_com_acl(mask)
+            for suffix,condition,low in BROKER_ACL_CONDITIONS:
+                values=gated('JadeDesktopAcl'+suffix+'x',condition)
+                assert {k:v.upper() for k,v in values.items()}=={
+                    (app,name):'#X'+local_com_acl(mask,low)
+                    for name,mask in [('AccessPermission','0x3'),('LaunchPermission','0xb')]}
+        policy=IE+'\\Low Rights\\ElevationPolicy\\'
+        assert gated('JadeBrokerPolicy',BROKER_POLICY_CONDITION)=={
+            (policy+BROKER_POLICY,'CLSID'):BROKER,(policy+BROKER_POLICY,'Policy'):'#3'}
+        # Medium integrity belongs to the COM class alone, never to an executable.
+        assert BROKER_POLICY not in POLICY[bit]
+        assert all(r[4]=='#1' for r in reg if r[2].startswith(policy) and r[3]=='Policy' and r[2]!=policy+BROKER_POLICY)
+    assert not any(r[2]==CL+'\\AppID\\'+BROKER and not r[5].startswith('JadeDesktop') for r in reg)
+    assert local_com_acl('0xb')!=local_com_acl('0xb',True)
+    current={p[0]:p[1:] for p in PROVIDERS}
+    assert all(code in current and tuple(old)!=current[code] for code,*old in RETIRED_PROVIDERS)
+    assert not any('dzen.ru' in field for r in reg for field in r)
+    for bit in hosts:
         for root,hive in [('HKLM','2'),('HKCU','1')]:
             for index,provider in enumerate(PROVIDERS,1):
                 code=provider[0]
@@ -168,6 +191,12 @@ def verify_options(path,d,props,comps,hosts,agreement):
     old=m.MsiSetInternalUI(2,None)
     try:
         assert m.MsiOpenPackageExW(str(path),1,C.byref(h))==0
+        # Each supported system gets exactly one descriptor pair.
+        for nt in (501,502,600,601,602,603):
+            assert m.MsiSetPropertyW(h,'VersionNT',str(nt))==0
+            def on(condition):return m.MsiEvaluateConditionW(h,condition)==1
+            assert [low for _,condition,low in BROKER_ACL_CONDITIONS if on(condition)]==[nt>=600],nt
+            assert on(BROKER_POLICY_CONDITION)==(nt>=600),nt
         steps=sorted((r for r in events if r[:2]==[dialog,'Next']),key=lambda r:int(r[5]))
         assert len(steps)==18 and steps[-1][2]=='NewDialog'
         for mask,default in [(3,'KEEP'),(255,'KEEP'),(0,'KEEP'),(85,'DUCK')]+[(0,p[0]) for p in PROVIDERS]:

@@ -294,6 +294,11 @@ namespace
 
     bool PublishTicketFile(const std::wstring& key, const std::wstring& target)
     {
+        // The address of an InPrivate page never goes into a file.
+        const HMODULE frame = GetModuleHandleW(L"ieframe.dll");
+        const auto inPrivate = reinterpret_cast<BOOL (WINAPI*)()>(
+            frame ? GetProcAddress(frame, "IEIsInPrivateBrowsing") : NULL);
+        if (inPrivate && inPrivate()) return false;
         TicketSecurity security;
         if (!security.Init(FILE_GENERIC_READ | FILE_GENERIC_WRITE | DELETE)) return false;
         const std::wstring path = TicketFile(key, security.Get());

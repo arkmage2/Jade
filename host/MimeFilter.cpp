@@ -538,6 +538,8 @@ STDMETHODIMP MimeFilter::ReportResult(HRESULT hrResult, DWORD dwError, LPCWSTR s
 }
 
 #ifndef BUILD_LEGACY_IE6
+Wide StripFrameScheme(const Wide& url, Wide* popup = NULL);
+
 // ModernIEProtocol (modernie:<url> TLS 1.3 fallback handler)
 STDMETHODIMP ModernIEProtocol::StartEx(IUri* pUri, IInternetProtocolSink* pOIProtSink,
     IInternetBindInfo* pOIBindInfo, DWORD grfPI, HANDLE_PTR dwReserved)
@@ -558,7 +560,7 @@ STDMETHODIMP ModernIEProtocol::Start(LPCWSTR szUrl, IInternetProtocolSink* pOIPr
     const Wide raw(szUrl);
     if (!HasPrefix(raw, L"modernie:"))
         return INET_E_INVALID_URL;
-    const Wide target = raw.substr(9);
+    const Wide target = StripFrameScheme(raw);
     if (!IsFrameUrl(target))
         return INET_E_INVALID_URL;
 

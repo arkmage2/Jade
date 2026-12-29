@@ -134,8 +134,8 @@ PROVIDERS = (
      'https://duckduckgo.com/favicon.ico', 'https://duckduckgo.com/ac/?q={searchTerms}&type=list'),
     ('YAHOO', 'Yahoo!', 'https://search.yahoo.com/search?p={searchTerms}',
      'https://search.yahoo.com/favicon.ico', 'https://search.yahoo.com/sugg/gossip/gossip-us-ura/?output=fxjson&command={searchTerms}'),
-    ('YANDEX', 'Yandex', 'https://dzen.ru/search?query={searchTerms}',
-     'https://dzen.ru/favicon.ico', 'https://suggest.yandex.ru/suggest-ff.cgi?part={searchTerms}'),
+    ('YANDEX', 'Yandex', 'https://yandex.com/search/?text={searchTerms}',
+     'https://yandex.com/favicon.ico', 'https://suggest.yandex.com/suggest-ff.cgi?part={searchTerms}'),
     ('BAIDU', 'Baidu', 'https://www.baidu.com/s?wd={searchTerms}',
      'https://www.baidu.com/favicon.ico', 'https://suggestion.baidu.com/su?wd={searchTerms}&action=opensearch'),
     ('BRAVE', 'Brave Search', 'https://search.brave.com/search?q={searchTerms}',
@@ -145,7 +145,20 @@ PROVIDERS = (
     ('WIKI', 'Wikipedia', 'https://en.wikipedia.org/wiki/Special:Search?search={searchTerms}',
      'https://en.wikipedia.org/favicon.ico', 'https://en.wikipedia.org/w/api.php?action=opensearch&format=json&search={searchTerms}'),
 )
+# Definitions that earlier packages installed under the same scope IDs. Setup
+# preselects the current provider when it finds one of these unmodified.
+RETIRED_PROVIDERS = (
+    ('YANDEX', 'Yandex', 'https://dzen.ru/search?query={searchTerms}',
+     'https://dzen.ru/favicon.ico', 'https://suggest.yandex.ru/suggest-ff.cgi?part={searchTerms}'),
+)
 BROKER = '{17F89288-2976-49F2-AD27-0366E3CD3573}'
+# IE matches AppName and AppPath for executables and CLSID for COM servers.
+# The bridge executable keeps policy 1, so a tab still starts its helpers at
+# low integrity. Only the validated COM class starts at medium integrity.
+BROKER_POLICY = '{'+str(uuid.uuid5(uuid.NAMESPACE_URL,'https://techvortal.pl/jade/broker/policy')).upper()+'}'
+# NT 5.x has no integrity levels and keeps the unlabelled descriptors.
+BROKER_ACL_CONDITIONS = (('5','VersionNT < 600',False),('6','VersionNT >= 600',True))
+BROKER_POLICY_CONDITION = 'VersionNT >= 600'
 
 def scope_id(code):
     return '{'+str(uuid.uuid5(uuid.NAMESPACE_URL,'https://techvortal.pl/jade/search/'+code)).upper()+'}'
@@ -155,13 +168,14 @@ def scope_values(index, provider):
     return dict(DisplayName=label,URL=url,FaviconURL=icon,SuggestionsURL_JSON=suggest,
                 ShowSearchSuggestions=1,SortIndex=index)
 
-def local_com_acl(mask):
+def local_com_acl(mask, low=False):
     # Local activation/access only. AppContainer callers also have to pass
-    # the broker's impersonated user SID and logon-session checks.
+    # the broker's impersonated user SID and logon-session checks. The label
+    # admits low integrity callers, as in Windows' own AppContainer brokers.
     import ctypes as c
     sd = c.c_void_p()
     size = c.c_ulong()
-    sddl = f'O:SYG:SYD:(A;;{mask};;;IU)(A;;{mask};;;SY)(A;;{mask};;;S-1-15-2-1)'
+    sddl = f'O:SYG:SYD:(A;;{mask};;;IU)(A;;{mask};;;SY)(A;;{mask};;;S-1-15-2-1)'+('S:(ML;;NX;;;LW)' if low else '')
     if not c.windll.advapi32.ConvertStringSecurityDescriptorToSecurityDescriptorW(
             sddl,1,c.byref(sd),c.byref(size)):
         raise c.WinError()
@@ -171,11 +185,13 @@ def local_com_acl(mask):
         c.windll.kernel32.LocalFree(sd)
 
 def add_options(ref, feature, bit, namespace, native):
-    def component(cid,condition=None):
+    def component(cid,condition=None,transitive=False):
         cid += bit
         ET.SubElement(feature,'ComponentRef',Id=cid)
         comp=ET.SubElement(ref,'Component',Id=cid,Guid=str(uuid.uuid5(namespace,cid)).upper(),
                            Win64='yes' if bit=='64' else 'no')
+        if transitive:
+            comp.set('Transitive','yes')
         if condition:
             ET.SubElement(comp,'Condition').text=condition
         return comp
@@ -193,9 +209,18 @@ def add_options(ref, feature, bit, namespace, native):
     value(cls,'AppID',BROKER)
     value(cls+r'\LocalServer32',None,'"['+native+r']ModernIEFrameBridge.exe"',True)
     if native=='Jade'+bit:
+        # Vega prints through this class without IE's shims. RunAs gives that
+        # low integrity caller the user's desktop token too.
         value(app,'RunAs','Interactive User')
-        value(app,'LaunchPermission',local_com_acl('0xb'),binary=True)
-        value(app,'AccessPermission',local_com_acl('0x3'),binary=True)
+        for suffix,condition,low in BROKER_ACL_CONDITIONS:
+            comp=component('JadeDesktopAcl'+suffix+'x',condition,True)
+            value(app,'LaunchPermission',local_com_acl('0xb',low),True,True)
+            value(app,'AccessPermission',local_com_acl('0x3',low),binary=True)
+    # A 32-bit tab and a 64-bit frame each consult their own registry view.
+    comp=component('JadeBrokerPolicy',BROKER_POLICY_CONDITION,True)
+    policy=IE+'\\Low Rights\\ElevationPolicy\\'+BROKER_POLICY
+    value(policy,'CLSID',BROKER,True)
+    value(policy,'Policy',3)
 
     for root in ('HKCU','HKLM'):
         for index,provider in enumerate(PROVIDERS,1):
