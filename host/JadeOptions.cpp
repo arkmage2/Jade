@@ -313,6 +313,32 @@ namespace
         EnumChildWindows(dialog, ApplyDialogFont, reinterpret_cast<LPARAM>(font));
     }
 
+    // Returns a copy of a dialog, in English if |language| has none. Windows
+    // 2000 and XP measure a property sheet with their 8 point font. Pages in
+    // 9 points would be cut off at the right and the bottom.
+    std::vector<DWORD> DialogTemplate(HMODULE module, UINT id, WORD language)
+    {
+        std::vector<DWORD> copy;
+        HRSRC res = FindResourceExW(module, RT_DIALOG, MAKEINTRESOURCEW(id), language);
+        if (!res) res = FindResourceExW(module, RT_DIALOG, MAKEINTRESOURCEW(id), MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT));
+        HGLOBAL data = res ? LoadResource(module, res) : NULL;
+        const void* bytes = data ? LockResource(data) : NULL;
+        if (!bytes) return copy;
+        const DWORD size = SizeofResource(module, res);
+        copy.resize(size / sizeof(DWORD) + 1);
+        memcpy(&copy[0], bytes, size);
+        WORD* field = reinterpret_cast<WORD*>(&copy[0]);
+        // DLGTEMPLATEEX has 13 words, the menu, the class, the title and the point size.
+        if (LOBYTE(LOWORD(GetVersion())) < 6 && field[0] == 1 && field[1] == 0xFFFF)
+        {
+            field += 13;
+            for (int i = 0; i < 3; ++i)
+                field += *field == 0xFFFF ? 2 : wcslen(reinterpret_cast<const wchar_t*>(field)) + 1;
+            if (*field == 9) *field = 8;
+        }
+        return copy;
+    }
+
     INT_PTR CALLBACK ScriptsProc(HWND dialog, UINT msg, WPARAM w, LPARAM l)
     {
         if (msg == WM_NCDESTROY) {
@@ -549,10 +575,9 @@ namespace
         case 530:
             {
                 const HMODULE module=_AtlBaseModule.GetModuleInstance();
-                HRSRC res=FindResourceExW(module,RT_DIALOG,MAKEINTRESOURCEW(550),state->language);
-                HGLOBAL data=res ? LoadResource(module,res) : NULL;
+                const std::vector<DWORD> bytes=DialogTemplate(module,550,state->language);
                 ScriptList scripts;
-                if (data) DialogBoxIndirectParamW(module,static_cast<const DLGTEMPLATE*>(LockResource(data)),
+                if (!bytes.empty()) DialogBoxIndirectParamW(module,reinterpret_cast<const DLGTEMPLATE*>(&bytes[0]),
                     dialog,ScriptsProc,reinterpret_cast<LPARAM>(&scripts));
             }
             return TRUE;
@@ -645,14 +670,8 @@ HRESULT ShowJadeOptions(HWND parent)
         JadeAskEngines(1);
         for (int i = 0; i < _countof(source); ++i)
         {
-            HRSRC res = FindResourceExW(module, RT_DIALOG, MAKEINTRESOURCEW(source[i].dialog), state.language);
-            if (!res) res = FindResourceExW(module, RT_DIALOG, MAKEINTRESOURCEW(source[i].dialog), MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT));
-            HGLOBAL data = res ? LoadResource(module, res) : NULL;
-            const void* bytes = data ? LockResource(data) : NULL;
-            if (!bytes) return HRESULT_FROM_WIN32(GetLastError());
-            const DWORD size = SizeofResource(module, res);
-            templates[i].resize(size / sizeof(DWORD) + 1);
-            memcpy(&templates[i][0], bytes, size);
+            templates[i] = DialogTemplate(module, source[i].dialog, state.language);
+            if (templates[i].empty()) return HRESULT_FROM_WIN32(GetLastError());
             titles[i] = Label(state.language, source[i].title);
             pages[i].dwSize = sizeof(pages[i]);
             pages[i].dwFlags = PSP_DLGINDIRECT | PSP_USETITLE;

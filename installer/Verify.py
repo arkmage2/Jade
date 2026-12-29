@@ -18,7 +18,7 @@ def imports():
             with pefile.PE(str(path),fast_load=True) as pe:
                 assert pe.FILE_HEADER.Machine==(0x8664 if cpu=='x64' and not proxy else 0x14c)
                 checks.append(str(path)+' '+sha(path))
-        proc=subprocess.run([sys.executable,str(logs/'audit-pe-imports.py'),';'.join(map(str,dirs)),str(WORK/cpu/'JadeInstallerCA.dll')],text=True,capture_output=True)
+        proc=subprocess.run([sys.executable,str(BASE.parent/'tools/audit-pe-imports.py'),';'.join(map(str,dirs)),str(WORK/cpu/'JadeInstallerCA.dll')],text=True,capture_output=True)
         checks.append(name+' '+cpu+' '+('PARTIAL, x86 reference plus native Jade unwind imports' if proxy else 'local export reference'))
         checks.append(proc.stdout.strip())
         if proxy:
