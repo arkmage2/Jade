@@ -1,6 +1,6 @@
 # Jade
 
-> **Warning / Disclaimer:** This is an **early experimental release**. Please treat it accordingly and **avoid entering sensitive, financial, or confidential data** at this stage.
+> **Warning / Disclaimer:** This is a **public beta**. Please treat it accordingly and **avoid entering sensitive, financial, or confidential data** at this stage.
 >
 > If you encounter any bugs during testing that you would like to see fixed, please report them with detailed descriptions on **GitHub Issues**. All issues will be carefully reviewed and used to build the fix roadmap for future releases.
 
@@ -40,8 +40,16 @@ Jade supports the following Windows and Internet Explorer combinations (the MSI 
 * **Built-in Adblocker (`Cat`):** Includes **Cat**, an integrated content blocker designed to work similarly to uBlock Origin, with a quick toggle right in the context menu.
 * **Native Adobe Flash Player ActiveX Support:** Supports running Adobe Flash Player ActiveX content natively. *Recommendation:* install **Flash Player 10.x**, as the final Flash releases include a built-in timebomb.
 * **Smart Trident Passthrough:** Automatically leaves legacy endpoints such as `*.legacyupdate.net` and `sidebar.exe` on native Trident.
-* **Native IE-Style Information Bar & Permissions:** Handles site permission prompts (camera, microphone, screen sharing, geolocation, notifications, clipboard, MIDI) via an IE-style Information Bar with per-origin Allow/Block persistence and support for the user's configured Windows Information Bar system sound.
-* **Hardware-First GPU with SwiftShader Fallback:** Prefers native hardware acceleration (D3D11 on Vista+, hardware OpenGL ICD on XP/2003) and automatically falls back to SwiftShader (`--enable-unsafe-swiftshader`) when no 3D acceleration is available.
+* **Native IE-Style Information Bar & Permissions:** Handles site permission prompts (camera, microphone, screen sharing, geolocation, notifications, clipboard, MIDI) via an IE-style Information Bar with support for the user's configured Windows Information Bar system sound. Permissions can be reviewed and changed per site in **Jade Options → Privacy & Security**.
+* **Hardware-First GPU with SwiftShader Fallback:** Prefers native hardware acceleration (D3D11 on Windows 7 and newer, Direct3D 9 or OpenGL on XP and Vista). Remembers the method that works, skips one that failed, and automatically falls back to SwiftShader (`--enable-unsafe-swiftshader`) when no suitable 3D acceleration is available.
+* **Password Saving & Autofill:** Offers to save logins via an IE-style bar and fills them from a native drop-down list. Only on `https://` pages, never in InPrivate, and not on sensitive sites.
+* **InPrivate Support (IE8+):** Uses a temporary profile that is deleted when the last InPrivate tab closes.
+* **Pop-up Blocker & IE-Owned Pop-up Windows:** Blocks unwanted pop-ups with a per-site choice and opens allowed ones in their own IE window without toolbars.
+* **Native Notifications & Dialogs:** Shows website notifications as classic Windows balloon tips, and page dialogs as native Windows message boxes.
+* **Padlock, Certificates & Loading Status:** Shows IE's own padlock and certificate details for secure pages, plus loading progress and link addresses in the status bar.
+* **External Links:** Opens links such as `mailto:` in their own program after confirmation, while dangerous link types stay blocked.
+* **Diagnostics & Performance Tabs:** Shows system, graphics and audio information, saves an anonymized log report, and includes a small task manager for Vega's processes.
+* **Safe Mode:** Offers software rendering after a failed start
 * **Essential Browser Workflows:**
   * **Print** (`File -> Print...`, `Ctrl+P`, context menu `Print`) routed through the native Windows print dialog and PDFium rendering.
   * **Save Page As** (`File -> Save As...`, `Ctrl+S`) supporting Complete HTML (with `*_files` folder) and HTML Only.
@@ -64,8 +72,14 @@ Jade supports the following Windows and Internet Explorer combinations (the MSI 
   *Workaround:* Disable VBS / Core Isolation on the host so that VirtualBox uses native VT-x/AMD-V (this lowers the host's own protection), or use VMware or bare metal.
 * **IE10 / IE11 Metro (Immersive Mode) on Windows 8.x *(Won't Fix due to Architectural Limitation)*:**
   Immersive/Metro Internet Explorer on Windows 8.0 and 8.1 is strictly isolated from the rest of the operating system and does not support conventional browser extensions (`BHO` / `DocObject` / MIME filters). Because of this OS-level restriction, **this limitation cannot be fixed at this time** — Jade supports **Desktop IE only** on Windows 8.x.
-* **IE Protected Mode Alert on First Run:**
-  On first launch, Internet Explorer may display a Protected Mode warning alert. Checking **"Don't ask me again"** will prevent this alert from appearing on subsequent runs.
+* **IE Protected Mode Alert:**
+  Internet Explorer may occasionally display a Protected Mode warning alert, although much less often than in earlier releases. Checking **"Don't ask me again"** will prevent it from appearing again.
+* **InPrivate opens pages in plain IE:**
+  Internet Explorer can turn off add-ons in InPrivate mode, including Jade. To allow them, clear **"Disable toolbars and extensions when InPrivate Browsing starts"** in **Internet Options → Privacy**.
+* **Software Rendering on Older Graphics Chips:**
+  Direct3D 9 acceleration requires Shader Model 3 and hardware vertex processing. Chips without them, such as Intel GMA 900/950, are expected to use the slower SwiftShader renderer.
+* **Installer Signatures Without Timestamp:**
+  Windows may warn about or reject the installers after the signing certificate expires. Compare the SHA-256 checksums on the release page before installing.
 
 ## Building from Source
   
@@ -75,6 +89,6 @@ Create a Chromium gclient checkout at chromium/src, sync the revision in [the pa
 
 Generate and build ModernShell_x86, ModernShell_x64 and ModernShell_legacy_x64 with GN and Siso. Chromium emits content_shell.exe. The release staging script validates it and stages it as vega.exe. Build Modern|Win32, Modern|x64 and Legacy-x64|x64 from host/ModernIEFrame.vcxproj with v141_xp. The host's project reference also builds ModernIEFrameBridge.exe.
 
-Vega is based on Chromium's content_shell. Jade's hardening patches target the baseline Chromium security level relative to stock content_shell. This is a hardening goal, not a verified security equivalence claim. Jade is an early experimental release, and unsupported Windows versions lack current OS security fixes.
+Vega is based on Chromium's content_shell. Jade's hardening patches target the baseline Chromium security level relative to stock content_shell. This is a hardening goal, not a verified security equivalence claim. Jade is a public beta, and unsupported Windows versions lack current OS security fixes.
 
 Prebuilt signed installers are published separately under GitHub Releases. Repository commits contain source and build inputs without signing certificates, private keys or release binaries.
