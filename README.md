@@ -34,6 +34,15 @@ Jade supports the following Windows and Internet Explorer combinations (the MSI 
 *Note: Windows 10/11 and their Server equivalents are **not** officially developed or tested, and some features may not work as expected.*
 *Coming soon: Support for **Windows 2000**, **Windows XP SP0–SP2**, and **Internet Explorer 6** is planned for future releases.*
 
+## Hardware Requirements
+
+* **CPU (32-bit / x86):** Any **SSE2**-capable processor or newer — e.g., Intel Pentium 4 / Pentium M, AMD Athlon 64 (and their Celeron / Sempron equivalents), VIA C7, as well as early ultra-mobile CPUs such as **Intel Atom** and **VIA C7-M**.
+* **CPU (64-bit / x64):** Any 64-bit (`x86-64`) processor (SSE2 is built in on all x64 CPUs).
+* **RAM:**
+  * **Windows XP:** **512 MB** minimum to launch, **1 GB** recommended for reasonably comfortable single-tab browsing.
+  * **Windows Vista and newer:** **1 GB** minimum to launch, **2 GB** recommended for reasonably comfortable single-tab browsing.
+* **Graphics (GPU):** Jade will run on **any** graphics card (with software rendering fallback via SwiftShader when needed). For **hardware-accelerated rendering**, the practical minimum is **Intel GMA X3100**, **NVIDIA GeForce 8000 series (Tesla)**, or **AMD/ATI Radeon HD 2000 series (TeraScale)** or newer.
+
 ## Main Features
 
 * **Modern Chromium Engine (`Vega`) Inside Native IE:** Embeds Chromium `160.x` (`160.0.8195.44` UA / Client Hints identity) inside IE7–IE11 with native browser chrome (address bar, Back/Forward, Refresh, window frame) and zero extra toolbars.
@@ -60,7 +69,7 @@ Jade supports the following Windows and Internet Explorer combinations (the MSI 
 
 ## Multilanguage Support
 
-* **Fully Localized Languages:** English, German, Polish and Russian.
+* **Fully Localized Languages:** English, German, Italian, Polish and Russian.
 * **Partially Localized Languages:** Other languages shipped with Chromium are supported as well, with an **English fallback** on Jade-specific or non-translated sections.
 
 > **Help Translate Jade:** If you are a native speaker of a partially localized language and would like to provide a full translation, contributions are very welcome and will gladly be included in future releases!
